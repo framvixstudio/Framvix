@@ -54,7 +54,7 @@ export function Navbar() {
                 <span>{item.label}</span><small>0{index + 1}</small>
               </NavLink>
             ))}
-            <Link to="/portal/login" onClick={() => setOpen(false)} className="mt-5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.15em] text-white/60">
+            <Link to="/portal/login" onClick={() => setOpen(false)} className="fvx-mobile-client-link mt-5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.15em]">
               <LockKeyhole className="h-4 w-4" /> Client gallery access
             </Link>
           </motion.nav>

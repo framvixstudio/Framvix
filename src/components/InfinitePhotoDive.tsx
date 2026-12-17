@@ -385,19 +385,7 @@ export function InfinitePhotoDive() {
       <AnimatePresence>
         {ready && (
           <>
-            <motion.header className="fvx-dive-nav" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75 }}>
-              <nav className="fvx-dive-nav-left" aria-label="Primary navigation">
-                <Link to="/work">OUR WORK</Link>
-                <Link to="/films">FILMS</Link>
-              </nav>
-              <Link to="/" className="fvx-dive-wordmark" aria-label="FRAMVIX Studio home">
-                <strong>FRAMVIX</strong><span>STUDIO</span>
-              </Link>
-              <nav className="fvx-dive-nav-right" aria-label="Studio navigation">
-                <Link to="/services">SERVICES</Link>
-                <Link to="/contact">GET IN TOUCH <ArrowUpRight className="inline h-3 w-3" /></Link>
-              </nav>
-            </motion.header>
+tion.header>
             <div className="fvx-dive-chapter">
               <AnimatePresence mode="wait">
                 <motion.div key={current.chapter} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.65 }}>

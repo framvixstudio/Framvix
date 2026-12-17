@@ -14,7 +14,7 @@ export function Footer() {
         <div className="fvx-footer-grid">
           <div>
             <Link to="/" aria-label="FRAMVIX Studio home"><img className="fvx-footer-logo" src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" /></Link>
-            <p className="mt-6 max-w-xs font-serif text-3xl leading-tight text-white">Every frame holds <em className="text-[#ff8069]">a story.</em></p>
+            <p className="fvx-footer-statement mt-6 max-w-xs font-serif text-3xl leading-tight">Every frame holds <em className="text-[#ef866e]">a story.</em></p>
             <p className="mt-4 max-w-xs text-[11px] leading-6 text-white/45">Wedding photography and cinematography, made with care in Patna and across India.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={siteConfig.instagramUrl} target="_blank" rel="noreferrer" className="fvx-button-secondary !min-h-[42px] !px-4 !text-[9px]"><Instagram className="mr-2 h-3.5 w-3.5" /> Instagram</a>
