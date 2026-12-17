@@ -1,15 +1,52 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { SectionHeading } from '@/components/SectionHeading';
 import { legalConfig } from '@/data/legalConfig';
 import { siteConfig } from '@/data/siteConfig';
+import { supabase } from '@/lib/supabase';
 
 export function PrivacyPolicyPage() {
+  const [publicLegalDetails, setPublicLegalDetails] = useState({
+    registeredLegalName: legalConfig.businessEntity.registeredLegalName,
+    registeredAddress: legalConfig.businessEntity.registeredAddress,
+    grievanceContactName: legalConfig.grievanceContact.contactPerson,
+    grievanceEmail: legalConfig.grievanceContact.contactEmail,
+  });
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    let active = true;
+    const loadPublicLegalDetails = async () => {
+      try {
+        const { data, error } = await client
+          .from('site_settings')
+          .select('value_json')
+          .eq('key', 'legal_contact_config')
+          .eq('is_public', true)
+          .maybeSingle();
+        if (error || !data || !active) return;
+        const values = data.value_json as Record<string, unknown>;
+        setPublicLegalDetails((current) => ({
+          registeredLegalName: typeof values.legalBusinessName === 'string' ? values.legalBusinessName : current.registeredLegalName,
+          registeredAddress: typeof values.legalAddress === 'string' ? values.legalAddress : current.registeredAddress,
+          grievanceContactName: typeof values.grievanceContactName === 'string' ? values.grievanceContactName : current.grievanceContactName,
+          grievanceEmail: typeof values.grievanceEmail === 'string' ? values.grievanceEmail : current.grievanceEmail,
+        }));
+      } catch {
+        // Keep the published static fallback if the settings endpoint is unavailable.
+      }
+    };
+    void loadPublicLegalDetails();
+    return () => { active = false; };
+  }, []);
+
   const legalDetailsConfigured = Boolean(
-    legalConfig.businessEntity.registeredLegalName.trim() &&
-    legalConfig.businessEntity.registeredAddress.trim() &&
-    legalConfig.grievanceContact.contactPerson.trim() &&
-    legalConfig.grievanceContact.contactEmail.trim()
+    publicLegalDetails.registeredLegalName.trim() &&
+    publicLegalDetails.registeredAddress.trim() &&
+    publicLegalDetails.grievanceContactName.trim() &&
+    publicLegalDetails.grievanceEmail.trim()
   );
 
   return (
