@@ -57,7 +57,7 @@ function wrapIndex(index: number): number {
 export function InfinitePhotoDive() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const progressDotRef = useRef<HTMLElement>(null);
+  const progressDotRef = useRef<HTMLIElement>(null);
   const positionRef = useRef(0.08);
   const speedRef = useRef(0.085);
   const directionRef = useRef(1);
@@ -81,7 +81,6 @@ export function InfinitePhotoDive() {
     let animationFrame = 0;
     let resizeObserver: ResizeObserver | null = null;
     let lastTime = 0;
-    let lastUiUpdate = 0;
     let activeLoads = 0;
     let destroyed = false;
     const loaded = new Map<number, GLScene>();
@@ -221,10 +220,12 @@ export function InfinitePhotoDive() {
       setReady(true);
     }
 
-    storyScenes.forEach((_, index) => requestScene(index));
-    requestScene(0);
-    requestScene(1);
-    requestScene(2);
+    if (gl) {
+      storyScenes.forEach((_, index) => requestScene(index));
+      requestScene(0);
+      requestScene(1);
+      requestScene(2);
+    }
 
     const bindTexture = (unit: number, scene: GLScene | undefined) => {
       if (!gl) return;
@@ -278,7 +279,6 @@ export function InfinitePhotoDive() {
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
 
-      if (time - lastUiUpdate > 140) lastUiUpdate = time;
       animationFrame = requestAnimationFrame(render);
     };
 
@@ -312,7 +312,7 @@ export function InfinitePhotoDive() {
       pointer.pointerId = -1;
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
+      if (event.target instanceof HTMLElement && event.target.closest('a, button, input, textarea, select, [contenteditable="true"]')) return;
       if (event.code === 'Space') {
         event.preventDefault();
         pausedRef.current = !pausedRef.current;
