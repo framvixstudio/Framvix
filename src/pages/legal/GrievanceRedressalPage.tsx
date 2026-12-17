@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Search } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { SectionHeading } from '@/components/SectionHeading';
@@ -8,6 +8,36 @@ import { generateReferenceNumber, isSupabaseConfigured, supabase } from '@/lib/s
 
 export function GrievanceRedressalPage() {
   const { user } = useAuth();
+  const [publicContact, setPublicContact] = useState({
+    contactName: legalConfig.grievanceContact.contactPerson,
+    email: legalConfig.grievanceContact.contactEmail,
+  });
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    let active = true;
+    const loadPublicContact = async () => {
+      try {
+        const { data, error } = await client
+          .from('site_settings')
+          .select('value_json')
+          .eq('key', 'legal_contact_config')
+          .eq('is_public', true)
+          .maybeSingle();
+        if (error || !data || !active) return;
+        const values = data.value_json as Record<string, unknown>;
+        setPublicContact((current) => ({
+          contactName: typeof values.grievanceContactName === 'string' ? values.grievanceContactName : current.contactName,
+          email: typeof values.grievanceEmail === 'string' ? values.grievanceEmail : current.email,
+        }));
+      } catch {
+        // Keep the static fallback if the settings endpoint is unavailable.
+      }
+    };
+    void loadPublicContact();
+    return () => { active = false; };
+  }, []);
   const [name, setName] = useState('');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
@@ -225,11 +255,11 @@ export function GrievanceRedressalPage() {
                 <dl className="mt-4 space-y-2 text-xs text-muted">
                   <div>
                     <dt className="text-ivory">Designated Contact</dt>
-                    <dd>{legalConfig.grievanceContact.contactPerson}</dd>
+                    <dd>{publicContact.contactName}</dd>
                   </div>
                   <div>
                     <dt className="text-ivory">Email</dt>
-                    <dd>{legalConfig.grievanceContact.contactEmail}</dd>
+                    <dd>{publicContact.email}</dd>
                   </div>
                   <div>
                     <dt className="text-ivory">Phone</dt>
