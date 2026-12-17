@@ -96,9 +96,9 @@ export function ContactPage() {
     };
   }, []);
 
-  const whatsappDigits = publicContact.whatsappNumber.replace(/\\D/g, '');
+  const whatsappDigits = publicContact.whatsappNumber.replace(/\D/g, '');
   const whatsappConfigured = whatsappDigits.length >= 8;
-  const emailConfigured = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(publicContact.email.trim());
+  const emailConfigured = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(publicContact.email.trim());
   const buildWhatsAppLink = (prefilledText: string): string | null =>
     whatsappConfigured
       ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(prefilledText)}`
