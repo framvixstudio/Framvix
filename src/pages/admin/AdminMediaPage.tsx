@@ -36,25 +36,39 @@ export function AdminMediaPage() {
   const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase) {
+      setFeedback('Supabase is not configured. Gallery media cannot be loaded.');
+      return;
+    }
     supabase
       .from('albums')
       .select('*, projects(title, client_id, event_date)')
       .order('created_at', { ascending: false })
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) {
+          setFeedback(`Gallery list could not be loaded: ${error.message}`);
+          return;
+        }
         const list = (data as AlbumRow[]) ?? [];
         setAlbums(list);
         if (list[0]) setSelectedAlbumId(list[0].id);
+      })
+      .catch((error: unknown) => {
+        setFeedback(error instanceof Error ? error.message : 'Gallery list could not be loaded.');
       });
   }, []);
 
   const loadAssets = useCallback(async () => {
     if (!supabase || !selectedAlbumId) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('media_assets')
       .select('*')
       .eq('album_id', selectedAlbumId)
       .order('sort_order', { ascending: true });
+    if (error) {
+      setFeedback(`Gallery media could not be loaded: ${error.message}`);
+      return;
+    }
     setAssets((data as MediaAssetRow[]) ?? []);
   }, [selectedAlbumId]);
 
