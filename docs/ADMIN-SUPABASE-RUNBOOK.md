@@ -13,19 +13,19 @@ The project must return to `ACTIVE_HEALTHY` before the database-backed admin por
 
 ## Local and Vercel environment
 
-Set these values in local `.env.local` and in Vercel Project Settings → Environment Variables:
+Set these values in local `.env.local` and in Vercel Project Settings → Environment Variables (Production, Preview and Development as appropriate):
 
 - `VITE_SUPABASE_URL`: the project API URL.
 - `VITE_SUPABASE_ANON_KEY`: the project's publishable key (the current example uses the `sb_publishable_...` format).
-- `VITE_APP_URL`: the canonical public website URL.
+- `VITE_APP_URL`: `https://framvix.in` (the canonical public website URL).
 
 The frontend publishable key is designed for browser use and must be paired with the database's RLS policies. Never put a Supabase secret key or `service_role` key in a `VITE_*` variable, frontend source file, or public repository.
 
 ## Supabase Auth setup
 
 1. Restore/resume the `framvix-production` project and verify status becomes `ACTIVE_HEALTHY`.
-2. In Authentication → URL Configuration, set the Site URL to the confirmed production domain.
-3. Add the production password-setup redirect `https://YOUR_DOMAIN/auth/set-password` and local development redirect `http://localhost:5173/auth/set-password` to the allowed redirect URLs.
+2. In Authentication → URL Configuration, set the Site URL to `https://framvix.in`.
+3. Add these Allowed Redirect URLs: `https://framvix.in/**`, `https://framvix.in/auth/set-password`, `http://localhost:5173/**`, and `http://localhost:5173/auth/set-password`.
 4. Disable public signups when operating invitation-only. The repository migration comment explicitly expects public signup to be disabled.
 5. Keep email delivery configured and test an invitation/reset email before onboarding clients.
 
