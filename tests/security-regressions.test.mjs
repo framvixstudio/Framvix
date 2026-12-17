@@ -67,3 +67,22 @@ test('delivery status UI does not claim success before the database update succe
   assert.match(source, /if \(!data\) throw new Error/);
   assert.match(source, /catch \(error\)/);
 });
+
+test('mobile homepage preserves native page scrolling while the visual story autoplays', () => {
+  const component = read('../src/components/InfinitePhotoDive.tsx');
+  const styles = read('../src/components/InfinitePhotoDive.css');
+  const globalStyles = read('../src/index.css');
+  assert.match(component, /captureWheelForStory = !\([\s\S]{0,180}pointer: coarse/);
+  assert.match(component, /if \(captureWheelForStory\) \{\s*stage\.addEventListener\('wheel'/);
+  assert.match(component, /if \(captureWheelForStory\) \{\s*stage\.removeEventListener\('wheel'/);
+  assert.match(styles, /touch-action:pan-y/);
+  assert.match(globalStyles, /@media\(max-width:760px\)[\s\S]*?\.fvx-home-shell[\s\S]*?overflow:visible[\s\S]*?overflow-y:auto/);
+});
+
+test('homepage exposes clear links to the rest of the studio and client gallery', () => {
+  const source = read('../src/pages/HomePage.tsx');
+  for (const route of ['/work', '/stories', '/films', '/services', '/about', '/contact', '/portal/login']) {
+    assert.ok(source.includes(route), `Expected homepage link for ${route}`);
+  }
+  assert.match(source, /id="studio-explore"/);
+});
