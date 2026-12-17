@@ -83,6 +83,7 @@ export function InfinitePhotoDive() {
     let lastTime = 0;
     let activeLoads = 0;
     let destroyed = false;
+    let pageVisible = !document.hidden;
     const loaded = new Map<number, GLScene>();
     const pending = new Set<number>();
     const queue: number[] = [];
@@ -221,7 +222,8 @@ export function InfinitePhotoDive() {
     }
 
     if (gl) {
-      storyScenes.forEach((_, index) => requestScene(index));
+      // Load the first frames immediately; upcoming scenes are requested just ahead
+      // of the current position so mobile devices do not download the entire story upfront.
       requestScene(0);
       requestScene(1);
       requestScene(2);
@@ -234,7 +236,7 @@ export function InfinitePhotoDive() {
     };
 
     const render = (time: number) => {
-      if (destroyed) return;
+      if (destroyed || !pageVisible) return;
       const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0.016;
       lastTime = time;
 
@@ -331,17 +333,30 @@ export function InfinitePhotoDive() {
       }
     };
 
+    const onVisibilityChange = () => {
+      pageVisible = !document.hidden;
+      if (!pageVisible) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        return;
+      }
+      lastTime = 0;
+      if (!animationFrame) animationFrame = requestAnimationFrame(render);
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
     stage.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerUp);
     window.addEventListener('keydown', onKeyDown);
-    animationFrame = requestAnimationFrame(render);
+    if (pageVisible) animationFrame = requestAnimationFrame(render);
 
     return () => {
       destroyed = true;
       cancelAnimationFrame(animationFrame);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver?.disconnect();
       stage.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('pointerdown', onPointerDown);
