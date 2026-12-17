@@ -4,7 +4,7 @@ Premium wedding photography and cinematography website with a studio workspace a
 
 ## Applications
 
-- Public portfolio: `/`, `/work`, `/stories`, `/films`, `/about`, `/contact`
+- Public portfolio: `/`, `/work`, `/stories`, `/films`, `/services`, `/about`, `/contact`
 - Admin workspace: `/admin/login`, `/admin/dashboard`
 - Client portal: `/portal/login`, `/portal/dashboard`
 - Account invitation/password setup: `/auth/set-password`
@@ -44,7 +44,7 @@ The public key is designed for browser use; Row Level Security is the data bound
 
 ### Database
 
-The current project has 12 applied migrations:
+The live `framvix-production` database was checked on 17 December 2026 and reports all 14 repository migrations applied:
 
 1. `0001_initial_schema`
 2. `0002_rls_policies`
@@ -58,8 +58,10 @@ The current project has 12 applied migrations:
 10. `0010_vault_gallery_passcode_pepper`
 11. `0011_future_proof_media_favourite_guard`
 12. `0012_consent_aware_public_stories`
+13. `security_hardening` (`20261207175732`)
+14. `private_passcode_policy` (`20261207175828`)
 
-All 22 public application tables have RLS enabled.
+The live database check confirmed all 22 public application tables have RLS enabled.
 
 ### Private media storage
 
@@ -96,7 +98,7 @@ For local development, allow:
 - Site URL: `http://localhost:5173`
 - Redirect URL: `http://localhost:5173/**`
 
-Before production, set the Site URL to `https://framvix.in` and allow `https://framvix.in/**`. Keep the local URL in the allow-list for local testing.
+Production Site URL: `https://framvix.in`. Allowed Redirect URLs must include `https://framvix.in/**` and `https://framvix.in/auth/set-password`. Keep `http://localhost:5173/**` and `http://localhost:5173/auth/set-password` for local testing.
 
 The password reset and invitation redirect route is `/auth/set-password`.
 
@@ -124,7 +126,7 @@ Configure production Vercel environment variables with the same public Supabase 
 - Keep public sign-up disabled for this invitation-only portal.
 - Protect owner/admin accounts with a strong unique password and MFA where available.
 - Supabase leaked-password protection is not enabled on the Free plan; current Supabase documentation lists that protection as available on Pro and above.
-- Supabase Security/Health advisors returned no findings in the latest check; the Auth leaked-password setting remains the known warning.
+- The live Supabase advisory check on 17 December 2026 reports leaked-password protection disabled (security warning). Enable it in Auth settings if the current plan supports it; see [Supabase password security](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). Unused-index findings are informational and should be re-evaluated after real traffic.
 - Never claim a private gallery is secure based on an unlisted URL or a client-side hidden button alone.
 
 ## Current product follow-ups
@@ -136,6 +138,12 @@ Configure production Vercel environment variables with the same public Supabase 
 - Album ZIP export is generated as a streamed archive with a 200 MB / 200-file cap. Larger galleries should use individual downloads or a separate studio export.
 - Real client accounts and media need to be supplied before end-to-end gallery delivery testing.
 - Test client-vs-client isolation and file access with two real invited accounts before launch.
+
+## Admin and Supabase runbook
+
+See [`docs/ADMIN-SUPABASE-RUNBOOK.md`](docs/ADMIN-SUPABASE-RUNBOOK.md) for the owner bootstrap procedure, Supabase Auth redirects, client invitation workflow, gallery controls and production environment setup.
+
+The live project was restored and verified as `ACTIVE_HEALTHY` on 17 December 2026. Seven Edge Functions were listed as `ACTIVE`, and both media buckets were confirmed private. Production data exists; do not reset the project or replay migrations against production without a separate backup and migration review.
 
 ## Deployment
 
