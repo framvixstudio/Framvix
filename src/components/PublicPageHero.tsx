@@ -1,5 +1,4 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, Sparkles } from 'lucide-react';
 import { EditorialImage } from '@/components/EditorialImage';
 
 interface PublicPageHeroProps {
@@ -31,7 +30,7 @@ export function PublicPageHero({
       <div className="fvx-public-page-hero-glow" aria-hidden="true" />
       <div className="fvx-public-page-hero-grid">
         <motion.div className="fvx-public-page-hero-copy" initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease: [0.22, 1, 0.36, 1] }}>
-          <span className="fvx-public-kicker"><Sparkles className="h-3 w-3"/>{eyebrow}</span>
+          <span className="fvx-public-kicker">{eyebrow}</span>
           <h1>{title}{accent && <> <em>{accent}</em></>}</h1>
           <p>{description}</p>
           <div className="fvx-public-page-meta">
@@ -40,7 +39,7 @@ export function PublicPageHero({
             <span>Stories worth reliving</span>
           </div>
           <a href="#collection-content" className="fvx-public-page-scroll">
-            Explore the collection <ArrowDown className="h-3.5 w-3.5"/>
+            Explore the collection
           </a>
         </motion.div>
 
@@ -58,7 +57,6 @@ export function PublicPageHero({
               <div className="fvx-public-page-visual-shade" aria-hidden="true"/>
               <div className="fvx-public-page-visual-caption">
                 <span>{imageLabel}</span>
-                <ArrowUpRight className="h-4 w-4"/>
               </div>
             </div>
             <span className="fvx-public-page-visual-ring ring-a" aria-hidden="true"/>

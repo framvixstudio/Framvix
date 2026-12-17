@@ -1976,7 +1976,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   color:#f4f0e8;
   isolation:isolate;
 }
-.fvx-public-shell main { min-width:0; overflow:clip; }
+.fvx-public-shell main { min-width:0; overflow:visible; }
 .fvx-public-shell main h1,
 .fvx-public-shell main h2,
 .fvx-public-shell main h3 {
@@ -2513,3 +2513,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .fvx-public-page-visual-frame { width:min(76%,320px)!important; }
   .fvx-public-page-hero-bottom { width:calc(100% - 36px)!important; margin-top:10px!important; }
 }
+
+/* The public page main keeps overlays (gallery lightbox / video) fully visible. */
+.fvx-public-shell main { overflow:visible!important; }
+.fvx-public-shell main .fvx-public-page-hero { overflow:hidden; }
