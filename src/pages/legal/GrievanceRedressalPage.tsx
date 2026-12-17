@@ -8,7 +8,7 @@ import { generateReferenceNumber, isSupabaseConfigured, supabase } from '@/lib/s
 
 export function GrievanceRedressalPage() {
   const { user } = useAuth();
-  const [publicContact, setPublicContact] = useState({
+  const [publicContact, setPublicContact] = useState<{ contactName: string; email: string }>({
     contactName: legalConfig.grievanceContact.contactPerson,
     email: legalConfig.grievanceContact.contactEmail,
   });
