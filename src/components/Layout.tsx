@@ -21,7 +21,7 @@ export function Layout() {
         Skip to content
       </a>
 
-      <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-30" />
+      <div aria-hidden="true" className="film-grain pointer-events-none absolute inset-0 z-30" />
       <Navbar />
 
       <main id="main-content" className="min-w-0 flex-1">
