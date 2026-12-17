@@ -68,7 +68,7 @@ Never expose service-role credentials or promote an account from client-side cod
 - `/admin/media`: upload and curate media.
 - `/admin/deliveries`: update gallery delivery state and inspect download logs.
 - `/admin/privacy`, `/admin/consents`, `/admin/data-requests`: privacy incidents, consent records, data requests and grievances.
-- `/admin/settings`: persist studio/contact/gallery/privacy configuration in `site_settings`.
+- `/admin/settings`: persist studio/contact/gallery/privacy configuration in `site_settings`. WhatsApp and booking email are exposed through the public `contact_config` row and automatically displayed by the Contact page; the public inquiry form creates rows in `inquiries` for the Admin → Bookings → Inquiries tab.
 
 ## Client onboarding workflow
 
