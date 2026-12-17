@@ -12,6 +12,7 @@ export function AdminSettingsPage() {
   const [brandName, setBrandName] = useState('FRAMVIX Studio');
   const [instagram, setInstagram] = useState('@framvix_studio');
   const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [phoneDisplay, setPhoneDisplay] = useState('');
   const [bookingEmail, setBookingEmail] = useState('');
   const [grievanceName, setGrievanceName] = useState('');
   const [grievanceEmail, setGrievanceEmail] = useState('');
@@ -40,7 +41,10 @@ export function AdminSettingsPage() {
           }
           if (row.key === 'contact_config') {
             if (typeof val.whatsappNumber === 'string') setWhatsappNumber(val.whatsappNumber);
+            if (typeof val.phoneDisplay === 'string') setPhoneDisplay(val.phoneDisplay);
             if (typeof val.email === 'string') setBookingEmail(val.email);
+          }
+          if (row.key === 'legal_contact_config') {
             if (typeof val.grievanceContactName === 'string') setGrievanceName(val.grievanceContactName);
             if (typeof val.grievanceEmail === 'string') setGrievanceEmail(val.grievanceEmail);
             if (typeof val.legalBusinessName === 'string') setLegalName(val.legalBusinessName);
@@ -90,7 +94,19 @@ export function AdminSettingsPage() {
           updated_by: user?.id ?? null,
           value_json: {
             whatsappNumber,
+            phoneDisplay,
             email: bookingEmail,
+          },
+        },
+        { onConflict: 'key' }
+      ),
+      supabase.from('site_settings').upsert(
+        {
+          key: 'legal_contact_config',
+          category: 'LEGAL',
+          is_public: true,
+          updated_by: user?.id ?? null,
+          value_json: {
             grievanceContactName: grievanceName,
             grievanceEmail,
             legalBusinessName: legalName,
@@ -194,6 +210,17 @@ export function AdminSettingsPage() {
               </div>
               <div>
                 <label className="text-[11px] uppercase tracking-editorial text-muted">
+                  Public Phone Display (Optional)
+                </label>
+                <input
+                  value={phoneDisplay}
+                  onChange={(e) => setPhoneDisplay(e.target.value)}
+                  placeholder="+91 98XXX XXXXX"
+                  className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] uppercase tracking-editorial text-muted">
                   Booking Email
                 </label>
                 <input
@@ -211,6 +238,9 @@ export function AdminSettingsPage() {
               <legend className="px-2 text-xs uppercase tracking-widest2 text-copper">
                 Legal &amp; DPDP Governance
               </legend>
+              <p className="text-[10px] leading-relaxed text-muted">
+                These details are published on the public Privacy Policy and Grievance pages. Leave fields blank until the studio owner has verified them.
+              </p>
               <div>
                 <label className="text-[11px] uppercase tracking-editorial text-muted">
                   Registered Legal Name
