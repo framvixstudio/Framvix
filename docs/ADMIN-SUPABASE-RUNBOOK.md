@@ -13,7 +13,7 @@ This guide describes the current admin application wiring and the required first
 - Edge Functions: all seven expected functions are listed as `ACTIVE`.
 - Storage: `framvix-previews` (25 MB) and `framvix-originals` (configured bucket cap 500 MB) are both private. The organization is on Supabase Free, so the effective per-file upload cap is 50 MB and total Storage allowance is 1 GB.
 
-The project was restored after being inactive. `ACTIVE_HEALTHY` confirms platform availability, not end-to-end login, invitation, upload or mobile-browser certification.
+The project was restored after being inactive. Supabase Free projects may pause after one week of inactivity, so this can recur during quiet periods. `ACTIVE_HEALTHY` confirms platform availability, not end-to-end login, invitation, upload or mobile-browser certification.
 
 ## Local and Vercel environment
 
