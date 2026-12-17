@@ -111,6 +111,7 @@ export function AdminSettingsPage() {
             grievanceEmail,
             legalBusinessName: legalName,
             legalAddress,
+            privacyPolicyVersion: policyVersion,
           },
         },
         { onConflict: 'key' }
