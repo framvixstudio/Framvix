@@ -4,21 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        void: '#0B0B0D',
+        void: '#0B0B0C',
         charcoal: '#141416',
-        elevated: '#1B1B1E',
-        ivory: '#F5F0E9',
-        muted: '#AAA6A1',
-        copper: '#C98245',
-        'copper-soft': '#D89B63',
-        hairline: '#29282A',
+        elevated: '#1D1D20',
+        ivory: '#F4F0E8',
+        muted: '#A6A29A',
+        copper: '#FF6347',
+        'copper-soft': '#FF8B73',
+        hairline: '#343437',
+        bone: '#F2EFE8',
+        ink: '#171716',
+        vermilion: '#ED553B',
       },
       fontFamily: {
         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         sans: ['"Manrope"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       letterSpacing: {
-        editorial: '0.22em',
+        editorial: '0.19em',
         widest2: '0.32em',
       },
       transitionTimingFunction: {
