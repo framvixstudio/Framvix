@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { siteConfig } from '@/data/siteConfig';
 
 export function CinematicHero() {
   const ref = useRef<HTMLElement>(null);
