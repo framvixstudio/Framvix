@@ -12,6 +12,7 @@ export function PrivacyPolicyPage() {
     registeredAddress: legalConfig.businessEntity.registeredAddress,
     grievanceContactName: legalConfig.grievanceContact.contactPerson,
     grievanceEmail: legalConfig.grievanceContact.contactEmail,
+    privacyPolicyVersion: legalConfig.privacyPolicyVersion,
   });
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export function PrivacyPolicyPage() {
           registeredAddress: typeof values.legalAddress === 'string' ? values.legalAddress : current.registeredAddress,
           grievanceContactName: typeof values.grievanceContactName === 'string' ? values.grievanceContactName : current.grievanceContactName,
           grievanceEmail: typeof values.grievanceEmail === 'string' ? values.grievanceEmail : current.grievanceEmail,
+          privacyPolicyVersion: typeof values.privacyPolicyVersion === 'string' ? values.privacyPolicyVersion : current.privacyPolicyVersion,
         }));
       } catch {
         // Keep the published static fallback if the settings endpoint is unavailable.
@@ -60,7 +62,7 @@ export function PrivacyPolicyPage() {
       <section className="bg-void pb-24 pt-32 sm:pb-32 sm:pt-40">
         <div className="mx-auto max-w-4xl px-5 sm:px-8">
           <SectionHeading
-            eyebrow={`Policy Version ${legalConfig.privacyPolicyVersion} · Effective ${legalConfig.privacyPolicyEffectiveDate}`}
+            eyebrow={`Policy Version ${publicLegalDetails.privacyPolicyVersion} · Effective ${legalConfig.privacyPolicyEffectiveDate}`}
             title="Privacy Policy."
             subtitle="How FRAMVIX Studio collects, protects, processes, and respects your personal data, photographs, and films."
           />
