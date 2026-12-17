@@ -153,6 +153,7 @@ export function PortalSettingsPage() {
       subject_email: user.email,
       purpose: 'CLIENT_PUBLICATION_PREFERENCES',
       status: websitePub || instagramPub || promoPub || testimonialPub ? 'GRANTED' : 'WITHDRAWN',
+      withdrawn_at: websitePub || instagramPub || promoPub || testimonialPub ? null : new Date().toISOString(),
       policy_version: activePolicyVersion,
       consent_method: 'CLIENT_PORTAL_SETTINGS',
       metadata: {
