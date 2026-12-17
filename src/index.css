@@ -2402,3 +2402,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .fvx-admin-main { padding-left:16px; padding-right:16px; }
   .fvx-portal-main { padding-left:16px; padding-right:16px; }
 }
+
+
+/* Palette migration for legacy component utilities across every route. */
+.fvx-public-shell [class*="text-[#d6a36d]"],
+.fvx-public-shell [class*="text-[#D6A36D]"],
+.fvx-public-shell [class*="text-[#edc08d]"],
+.fvx-public-shell [class*="text-[#e7b989]"],
+.fvx-public-shell [class*="text-[#d9aa78]"],
+.fvx-admin-app [class*="text-[#d6a36d]"],
+.fvx-admin-app [class*="text-[#edc08d]"],
+.fvx-portal-app [class*="text-[#d6a36d]"],
+.fvx-portal-app [class*="text-[#edc08d]"] { color:#ff8069!important; }
+.fvx-public-shell [class*="bg-[#d6a36d]"],
+.fvx-public-shell [class*="bg-[#C98245]"],
+.fvx-admin-app [class*="bg-[#d6a36d]"],
+.fvx-admin-app [class*="bg-[#C98245]"],
+.fvx-portal-app [class*="bg-[#d6a36d]"] { background-color:#ff6347!important; }
+.fvx-public-shell [class*="border-[#d6a36d]"],
+.fvx-public-shell [class*="border-[#edc08d]"],
+.fvx-admin-app [class*="border-[#d6a36d]"],
+.fvx-portal-app [class*="border-[#d6a36d]"] { border-color:#ff6347!important; }
+.fvx-public-shell [class*="decoration-[#d6a36d]"] { text-decoration-color:#ff6347!important; }
+.fvx-admin-app [class*="ring-[#d6a36d]"],
+.fvx-portal-app [class*="ring-[#d6a36d]"] { --tw-ring-color:#ff6347!important; }
+
+/* Compact mobile gutters and consistent control geometry on content pages. */
+@media(max-width:640px) {
+  .fvx-public-shell main section[class*="px-"] { scroll-margin-top:1rem; }
+  .fvx-public-shell main .fvx-section-title { font-size:clamp(46px,13vw,72px); }
+  .fvx-public-shell main .fvx-button-primary,
+  .fvx-public-shell main .fvx-button-secondary { min-height:48px; }
+  .fvx-footer-bottom { line-height:1.7; }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -150,7 +151,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="portal-content fvx-portal-main mx-auto max-w-[1500px] px-4 py-7 sm:px-7 sm:py-10 lg:px-10 lg:py-11">
+      <motion.main key={location.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} className="portal-content fvx-portal-main mx-auto max-w-[1500px] px-4 py-7 sm:px-7 sm:py-10 lg:px-10 lg:py-11">
         <div className="fvx-portal-breadcrumb">
           <span className="fvx-portal-breadcrumb-mark"><Sparkles className="h-3.5 w-3.5" /></span>
           <span>FRAMVIX / CLIENT SPACE</span>
@@ -162,7 +163,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
           <span>FRAMVIX Studio · Stories worth reliving.</span>
           <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#e9bc8e]">framvix.in <ArrowUpRight className="h-3 w-3" /></Link>
         </footer>
-      </main>
+      </motion.main>
     </div>
   );
 }

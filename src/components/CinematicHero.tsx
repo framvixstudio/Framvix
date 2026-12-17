@@ -57,7 +57,7 @@ export function CinematicHero() {
             <Link to="/contact" className="fvx-button-secondary">Plan your date</Link>
           </div>
         </motion.div>
-        <div className="fvx-home-hero-stamp">FRAMVIX Studio / {siteConfig.locationShort}</div>
+        <div className="fvx-home-hero-stamp">SAMPLE IMAGE / VISUAL DIRECTION ONLY</div>
       </div>
       <div className="fvx-home-hero-meta">A little life, held in a frame</div>
       <a href="#the-work" className="absolute bottom-7 right-8 hidden items-center gap-3 text-[9px] font-bold uppercase tracking-[.2em] text-white/65 transition hover:text-white md:flex">
