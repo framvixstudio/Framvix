@@ -406,6 +406,9 @@ export function InfinitePhotoDive() {
       <canvas ref={canvasRef} className="fvx-dive-canvas" aria-label="Interactive cinematic wedding photographs" />
       {webglFailed && <img className="fvx-dive-fallback" src={current.image} alt={current.alt} />}
       <div className="fvx-dive-shade" aria-hidden="true" />
+      <a href="#studio-explore" className="fvx-dive-explore-link">
+        <span>EXPLORE STUDIO</span><ArrowDown className="h-3 w-3" />
+      </a>
       {!ready && (
         <div className="fvx-dive-loader">
           <div className="fvx-dive-loader-brand">FRAMVIX</div>
