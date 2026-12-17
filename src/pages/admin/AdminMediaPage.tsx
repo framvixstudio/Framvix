@@ -13,7 +13,7 @@ interface UploadProgressItem {
 }
 
 const PREVIEW_MAX_BYTES = 25 * 1024 * 1024;
-const ORIGINAL_MAX_BYTES = 500 * 1024 * 1024;
+const ORIGINAL_MAX_BYTES = 50 * 1024 * 1024;
 const ALLOWED_MEDIA_TYPES = new Set([
   'image/jpeg',
   'image/png',
@@ -114,7 +114,7 @@ export function AdminMediaPage() {
       if (originalFile && originalFile.size > ORIGINAL_MAX_BYTES) {
         updateItem(index, {
           status: 'ERROR',
-          message: 'Original archive limit is 500 MB per file.',
+          message: 'The current Supabase Free plan allows uploads up to 50 MB per file. Upgrade the project plan for larger originals.',
         });
         continue;
       }
@@ -280,7 +280,7 @@ export function AdminMediaPage() {
                   />
                 </label>
                 <p className="text-[11px] leading-relaxed text-muted">
-                  Select matching originals with the same filename (extension may differ). Each preview stays under 25 MB; each original can be up to 500 MB.
+                  Select matching originals with the same filename (extension may differ). Each preview stays under 25 MB; the current Supabase Free plan allows originals up to 50 MB per file.
                 </p>
                 {originalFiles.length > 0 && <p className="text-[11px] text-copper">{originalFiles.length} original file(s) ready to match.</p>}
               </div>
