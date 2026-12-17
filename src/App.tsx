@@ -10,6 +10,7 @@ import { Layout } from '@/components/Layout';
 
 const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })));
 const WorkPage = lazy(() => import('@/pages/WorkPage').then((module) => ({ default: module.WorkPage })));
+const ServicesPage = lazy(() => import('@/pages/ServicesPage').then((module) => ({ default: module.ServicesPage })));
 const StoriesPage = lazy(() => import('@/pages/StoriesPage').then((module) => ({ default: module.StoriesPage })));
 const StoryDetailPage = lazy(() => import('@/pages/StoryDetailPage').then((module) => ({ default: module.StoryDetailPage })));
 const PublicProjectStoryPage = lazy(() => import('@/pages/PublicProjectStoryPage').then((module) => ({ default: module.PublicProjectStoryPage })));
@@ -63,6 +64,7 @@ export function App() {
                 <Route element={<Layout />}>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/work" element={<WorkPage />} />
+                  <Route path="/services" element={<ServicesPage />} />
                   <Route path="/stories" element={<StoriesPage />} />
                   <Route path="/stories/project/:slug" element={<PublicProjectStoryPage />} />
                   <Route path="/stories/:slug" element={<StoryDetailPage />} />
