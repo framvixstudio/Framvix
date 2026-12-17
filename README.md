@@ -66,9 +66,9 @@ The live database check confirmed all 22 public application tables have RLS enab
 ### Private media storage
 
 - `framvix-previews`: private bucket, 25 MB per object.
-- `framvix-originals`: private bucket, 500 MB per object.
+- `framvix-originals`: private bucket, configured bucket cap 500 MB; the current Supabase Free plan imposes an effective 50 MB per-file upload maximum.
 
-Do not make these buckets public. Private media URLs are created by the authenticated `sign-media-url` Edge Function after role, gallery, expiry and download-permission checks. Upload a web-ready preview (JPG, PNG, WebP, AVIF, MP4 or MOV; maximum 25 MB) and optionally select its matching high-resolution original separately (JPG, PNG, WebP, AVIF, TIFF, MP4 or MOV; maximum 500 MB). Original files are matched to previews by filename without the extension. When no separate original is selected, the preview itself is archived. Oversized videos must be exported to a web-ready preview before upload.
+Do not make these buckets public. Private media URLs are created by the authenticated `sign-media-url` Edge Function after role, gallery, expiry and download-permission checks. Upload a web-ready preview (JPG, PNG, WebP, AVIF, MP4 or MOV; maximum 25 MB) and optionally select its matching high-resolution original separately (JPG, PNG, WebP, AVIF, TIFF, MP4 or MOV; maximum 50 MB on the current Free plan). The Storage quota is 1 GB on Free. Original files are matched to previews by filename without the extension. When no separate original is selected, the preview itself is archived. Oversized videos must be exported to a web-ready preview before upload.
 
 ### Edge Functions
 
