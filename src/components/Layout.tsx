@@ -16,11 +16,13 @@ export function Layout() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [location.pathname]);
 
+  const isImmersiveHome = location.pathname === '/';
+
   return (
-    <div className="fvx-public-shell relative flex min-h-screen flex-col">
+    <div className={isImmersiveHome ? 'fvx-public-shell fvx-home-shell relative min-h-screen' : 'fvx-public-shell relative flex min-h-screen flex-col'}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-[#ff6347] focus:px-4 focus:py-3 focus:text-black">Skip to content</a>
       <div aria-hidden="true" className="film-grain pointer-events-none absolute inset-0 z-30" />
-      <Navbar />
+      {!isImmersiveHome && <Navbar />}
       <main id="main-content" className="min-w-0 flex-1">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -34,7 +36,7 @@ export function Layout() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <Footer />
+      {!isImmersiveHome && <Footer />}
     </div>
   );
 }

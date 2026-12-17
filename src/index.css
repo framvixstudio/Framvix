@@ -2517,3 +2517,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* The public page main keeps overlays (gallery lightbox / video) fully visible. */
 .fvx-public-shell main { overflow:visible!important; }
 .fvx-public-shell main .fvx-public-page-hero { overflow:hidden; }
+
+
+/* Immersive FRAMVIX homepage */
+.fvx-home-shell { width:100%; height:100svh; min-height:0; overflow:hidden; background:#0d1420; }
+.fvx-home-shell main { width:100%; height:100svh; min-height:0; overflow:hidden!important; }
+.fvx-home-shell main > div { width:100%; height:100%; min-height:0; }
+.fvx-home-shell .film-grain { display:none; }
+html:has(.fvx-home-shell),body:has(.fvx-home-shell) { height:100%; overflow:hidden; }
