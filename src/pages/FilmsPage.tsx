@@ -36,9 +36,9 @@ export function FilmsPage() {
             title="A memory in"
             accent="motion."
             description="Wedding films shaped around real sound, unhurried moments and the atmosphere of your celebration. Press play and step back into the day."
-            imageSrc={publishedFilms[0]?.poster}
+            imageSrc={publishedFilms[0]?.poster ?? '/media/placeholders/wedding-mandap.jpg'}
             imageAlt={publishedFilms[0]?.posterAlt ?? "FRAMVIX Studio cinematic wedding film"}
-            imageLabel="Cinematography"
+            imageLabel={publishedFilms[0] ? "Cinematography" : "Visual study / sample imagery"}
             meta="Wedding films · Motion stories"
           />
 

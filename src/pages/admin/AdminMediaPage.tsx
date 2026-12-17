@@ -13,7 +13,7 @@ interface UploadProgressItem {
 }
 
 const PREVIEW_MAX_BYTES = 25 * 1024 * 1024;
-const ORIGINAL_MAX_BYTES = 500 * 1024 * 1024;
+const ORIGINAL_MAX_BYTES = 50 * 1024 * 1024;
 const ALLOWED_MEDIA_TYPES = new Set([
   'image/jpeg',
   'image/png',
@@ -22,6 +22,8 @@ const ALLOWED_MEDIA_TYPES = new Set([
   'video/mp4',
   'video/quicktime',
 ]);
+const ALLOWED_ORIGINAL_TYPES = new Set([...ALLOWED_MEDIA_TYPES, 'image/tiff']);
+const fileStem = (fileName: string) => fileName.replace(/\.[^.]+$/, '').toLowerCase();
 
 export function AdminMediaPage() {
   const { user } = useAuth();
@@ -30,28 +32,65 @@ export function AdminMediaPage() {
   const [assets, setAssets] = useState<MediaAssetRow[]>([]);
   const [uploads, setUploads] = useState<UploadProgressItem[]>([]);
   const [storeAsOriginal, setStoreAsOriginal] = useState(true);
+  const [originalFiles, setOriginalFiles] = useState<File[]>([]);
+  const [maxOriginalUploadMb, setMaxOriginalUploadMb] = useState(50);
   const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase
-      .from('albums')
-      .select('*, projects(title, client_id, event_date)')
-      .order('created_at', { ascending: false })
-      .then(({ data }) => {
-        const list = (data as AlbumRow[]) ?? [];
+    if (!supabase) {
+      setFeedback('Supabase is not configured. Gallery media cannot be loaded.');
+      return;
+    }
+    const client = supabase;
+
+    const loadAlbums = async () => {
+      try {
+        const [albumResult, settingsResult] = await Promise.all([
+          client
+            .from('albums')
+            .select('*, projects(title, client_id, event_date)')
+            .order('created_at', { ascending: false }),
+          client
+            .from('site_settings')
+            .select('value_json')
+            .eq('key', 'gallery_defaults')
+            .maybeSingle(),
+        ]);
+        if (albumResult.error) {
+          setFeedback(`Gallery list could not be loaded: ${albumResult.error.message}`);
+          return;
+        }
+        if (settingsResult.error) {
+          setFeedback(`Upload settings could not be loaded; using the provider limit: ${settingsResult.error.message}`);
+        } else {
+          const settings = settingsResult.data?.value_json as Record<string, unknown> | null;
+          const configuredLimit = Number(settings?.maxUploadMb);
+          if (Number.isFinite(configuredLimit) && configuredLimit > 0) {
+            setMaxOriginalUploadMb(Math.min(50, Math.max(10, configuredLimit)));
+          }
+        }
+        const list = (albumResult.data as AlbumRow[]) ?? [];
         setAlbums(list);
         if (list[0]) setSelectedAlbumId(list[0].id);
-      });
+      } catch (error) {
+        setFeedback(error instanceof Error ? error.message : 'Gallery list could not be loaded.');
+      }
+    };
+
+    void loadAlbums();
   }, []);
 
   const loadAssets = useCallback(async () => {
     if (!supabase || !selectedAlbumId) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('media_assets')
       .select('*')
       .eq('album_id', selectedAlbumId)
       .order('sort_order', { ascending: true });
+    if (error) {
+      setFeedback(`Gallery media could not be loaded: ${error.message}`);
+      return;
+    }
     setAssets((data as MediaAssetRow[]) ?? []);
   }, [selectedAlbumId]);
 
@@ -65,6 +104,8 @@ export function AdminMediaPage() {
     if (!album) return;
 
     const list = Array.from(files);
+    const claimedOriginals = new Set<File>();
+    const effectiveOriginalMaxBytes = Math.min(ORIGINAL_MAX_BYTES, maxOriginalUploadMb * 1024 * 1024);
     setFeedback('');
     setUploads(list.map((file) => ({ fileName: file.name, status: 'UPLOADING' })));
 
@@ -94,16 +135,32 @@ export function AdminMediaPage() {
         continue;
       }
 
-      if (storeAsOriginal && file.size > ORIGINAL_MAX_BYTES) {
+      const matchingOriginal = storeAsOriginal
+        ? originalFiles.find((candidate) => fileStem(candidate.name) === fileStem(file.name) && !claimedOriginals.has(candidate))
+        : undefined;
+      const originalFile = matchingOriginal ?? (storeAsOriginal ? file : null);
+      if (matchingOriginal) claimedOriginals.add(matchingOriginal);
+
+      if (originalFile && !ALLOWED_ORIGINAL_TYPES.has(originalFile.type)) {
         updateItem(index, {
           status: 'ERROR',
-          message: 'Original archive limit is 500 MB per file.',
+          message: 'Unsupported original format. Use JPG, PNG, WebP, AVIF, TIFF, MP4 or MOV.',
+        });
+        continue;
+      }
+      if (originalFile && originalFile.size > effectiveOriginalMaxBytes) {
+        updateItem(index, {
+          status: 'ERROR',
+          message: `Original exceeds the configured ${maxOriginalUploadMb} MB limit (Supabase Free plan maximum: 50 MB per file).`,
         });
         continue;
       }
 
       const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const storagePath = `${album.project_id}/${album.id}/${crypto.randomUUID()}-${safeFileName}`;
+      const safeOriginalName = originalFile?.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const uniquePrefix = `${album.project_id}/${album.id}/${crypto.randomUUID()}`;
+      const previewPath = `${uniquePrefix}/preview-${safeFileName}`;
+      const originalPath = originalFile && safeOriginalName ? `${uniquePrefix}/original-${safeOriginalName}` : null;
       const isVideo = file.type.startsWith('video/');
       let previewUploaded = false;
       let originalUploaded = false;
@@ -111,18 +168,16 @@ export function AdminMediaPage() {
       try {
         const { error: previewError } = await supabase.storage
           .from('framvix-previews')
-          .upload(storagePath, file, { upsert: false, contentType: file.type });
+          .upload(previewPath, file, { upsert: false, contentType: file.type });
         if (previewError) throw new Error(`Preview upload failed: ${previewError.message}`);
         previewUploaded = true;
 
-        let originalPath: string | null = null;
-        if (storeAsOriginal) {
+        if (originalFile && originalPath) {
           const { error: originalError } = await supabase.storage
             .from('framvix-originals')
-            .upload(storagePath, file, { upsert: false, contentType: file.type });
+            .upload(originalPath, originalFile, { upsert: false, contentType: originalFile.type });
           if (originalError) throw new Error(`Original archive failed: ${originalError.message}`);
           originalUploaded = true;
-          originalPath = storagePath;
         }
 
         const { error: databaseError } = await supabase.from('media_assets').insert({
@@ -130,7 +185,7 @@ export function AdminMediaPage() {
           project_id: album.project_id,
           media_type: isVideo ? 'VIDEO' : 'PHOTO',
           title: file.name.replace(/\.[^.]+$/, ''),
-          preview_path: storagePath,
+          preview_path: previewPath,
           original_path: originalPath,
           mime_type: file.type,
           file_size_bytes: file.size,
@@ -142,15 +197,17 @@ export function AdminMediaPage() {
 
         updateItem(index, {
           status: 'DONE',
-          message: storeAsOriginal ? 'Private preview and original archived.' : 'Private preview saved; original not archived.',
+          message: originalFile
+            ? (matchingOriginal ? 'Private preview uploaded; matching high-resolution original archived.' : 'Private preview also archived as the original copy.')
+            : 'Private preview saved; original not archived.',
         });
       } catch (error) {
         // Best-effort rollback prevents failed database inserts from leaving orphaned private files.
-        if (originalUploaded) {
-          await supabase.storage.from('framvix-originals').remove([storagePath]);
+        if (originalUploaded && originalPath) {
+          await supabase.storage.from('framvix-originals').remove([originalPath]);
         }
         if (previewUploaded) {
-          await supabase.storage.from('framvix-previews').remove([storagePath]);
+          await supabase.storage.from('framvix-previews').remove([previewPath]);
         }
         updateItem(index, {
           status: 'ERROR',
@@ -244,8 +301,27 @@ export function AdminMediaPage() {
                 onChange={(e) => setStoreAsOriginal(e.target.checked)}
                 className="accent-[#C98245]"
               />
-              <span>Also archive original file in private framvix-originals bucket</span>
+              <span>Also archive an original copy in the private framvix-originals bucket</span>
             </label>
+
+            {storeAsOriginal && (
+              <div className="space-y-2 rounded-xl border border-hairline bg-void/60 p-4">
+                <label className="block text-xs uppercase tracking-editorial text-ivory">
+                  Optional high-resolution originals
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,image/avif,image/tiff,video/mp4,video/quicktime"
+                    onChange={(e) => setOriginalFiles(Array.from(e.currentTarget.files ?? []))}
+                    className="mt-2 block w-full text-[11px] text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-charcoal file:px-3 file:py-2 file:text-[11px] file:text-ivory"
+                  />
+                </label>
+                <p className="text-[11px] leading-relaxed text-muted">
+                  Select matching originals with the same filename (extension may differ). Each preview stays under 25 MB; originals are limited to {maxOriginalUploadMb} MB (maximum 50 MB on the current Supabase Free plan).
+                </p>
+                {originalFiles.length > 0 && <p className="text-[11px] text-copper">{originalFiles.length} original file(s) ready to match.</p>}
+              </div>
+            )}
 
             <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-copper/60 bg-void p-8 text-center hover:border-copper">
               <UploadCloud className="h-7 w-7 text-copper" />

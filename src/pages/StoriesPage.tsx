@@ -64,9 +64,9 @@ export function StoriesPage() {
             title="Every love story"
             accent="has its own frame."
             description="Step inside full celebrations through intimate visual chapters—from quiet beginnings to the final moments on the dance floor."
-            imageSrc={publishedStories[0]?.coverImage}
+            imageSrc={publishedStories[0]?.coverImage ?? '/media/placeholders/wedding-varmala.jpg'}
             imageAlt={publishedStories[0]?.coverAlt ?? "FRAMVIX Studio wedding journal"}
-            imageLabel="The wedding journals"
+            imageLabel={publishedStories[0] ? "The wedding journals" : "Visual study / sample imagery"}
             meta="Real celebrations · Told with care"
           />
 

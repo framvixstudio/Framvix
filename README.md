@@ -4,7 +4,7 @@ Premium wedding photography and cinematography website with a studio workspace a
 
 ## Applications
 
-- Public portfolio: `/`, `/work`, `/stories`, `/films`, `/about`, `/contact`
+- Public portfolio: `/`, `/work`, `/stories`, `/films`, `/services`, `/about`, `/contact`
 - Admin workspace: `/admin/login`, `/admin/dashboard`
 - Client portal: `/portal/login`, `/portal/dashboard`
 - Account invitation/password setup: `/auth/set-password`
@@ -44,7 +44,7 @@ The public key is designed for browser use; Row Level Security is the data bound
 
 ### Database
 
-The current project has 12 applied migrations:
+The live `framvix-production` database was checked on 17 December 2026 and had the first 14 repository migrations applied. This branch adds a fifteenth migration (`20261217103000_split_public_legal_settings.sql`) for the separated public Contact and legal-notice settings; that new migration has not been applied to production.
 
 1. `0001_initial_schema`
 2. `0002_rls_policies`
@@ -58,15 +58,17 @@ The current project has 12 applied migrations:
 10. `0010_vault_gallery_passcode_pepper`
 11. `0011_future_proof_media_favourite_guard`
 12. `0012_consent_aware_public_stories`
+13. `security_hardening` (`20261207175732`)
+14. `private_passcode_policy` (`20261207175828`)
 
-All 22 public application tables have RLS enabled.
+The live database check confirmed all 22 public application tables have RLS enabled. Do not run `supabase db push` against production as part of local testing; first validate the new migration against a local or staging database and review it separately before production rollout.
 
 ### Private media storage
 
 - `framvix-previews`: private bucket, 25 MB per object.
-- `framvix-originals`: private bucket, 500 MB per object.
+- `framvix-originals`: private bucket, configured bucket cap 500 MB; the current Supabase Free plan imposes an effective 50 MB per-file upload maximum.
 
-Do not make these buckets public. Private media URLs are created by the authenticated `sign-media-url` Edge Function after role, gallery, expiry and download-permission checks. The uploader accepts JPG, PNG, WebP, AVIF, MP4 and MOV; each preview upload is limited to 25 MB and each original archive is limited to 500 MB. Oversized videos must be exported to a web-ready preview before upload.
+Do not make these buckets public. Private media URLs are created by the authenticated `sign-media-url` Edge Function after role, gallery, expiry and download-permission checks. Upload a web-ready preview (JPG, PNG, WebP, AVIF, MP4 or MOV; maximum 25 MB) and optionally select its matching high-resolution original separately (JPG, PNG, WebP, AVIF, TIFF, MP4 or MOV; maximum 50 MB on the current Free plan). The Storage quota is 1 GB on Free. Original files are matched to previews by filename without the extension. When no separate original is selected, the preview itself is archived. Oversized videos must be exported to a web-ready preview before upload. The connected organization is on Supabase Free: the effective per-file cap is 50 MB, total Storage allowance is 1 GB, and Free projects may pause after one week of inactivity. A 500 MB bucket setting does not override these plan limits.
 
 ### Edge Functions
 
@@ -96,7 +98,7 @@ For local development, allow:
 - Site URL: `http://localhost:5173`
 - Redirect URL: `http://localhost:5173/**`
 
-Before production, set the Site URL to `https://framvix.in` and allow `https://framvix.in/**`. Keep the local URL in the allow-list for local testing.
+Production Site URL: `https://framvix.in`. Allowed Redirect URLs must include `https://framvix.in/**` and `https://framvix.in/auth/set-password`. Keep `http://localhost:5173/**` and `http://localhost:5173/auth/set-password` for local testing.
 
 The password reset and invitation redirect route is `/auth/set-password`.
 
@@ -110,7 +112,7 @@ PWA service-worker registration is production-only. Test installation on an HTTP
 
 ## Owner configuration before public launch
 
-Update `src/data/siteConfig.ts` with actual studio WhatsApp number, booking email and phone display.
+Set the studio WhatsApp number, public phone display and booking email in Admin → Settings → Brand & Contact. These are stored in the public `contact_config` row and read by the Contact page. Registered legal name, business address and grievance contact are kept in a separate public `legal_contact_config` row and displayed on the Privacy Policy and Grievance pages. Only enter details that the studio is ready to publish. Public Contact form submissions are stored in the Admin → Bookings → Inquiries tab; they do not automatically send a booking-notification email. Configure an email/webhook notification workflow separately if alerts are required.
 
 Complete `src/data/legalConfig.ts` and the Admin Settings with the actual legal business identity, business address and designated privacy/grievance contact. Review legal policy wording with an appropriate professional before publishing it as final.
 
@@ -124,18 +126,25 @@ Configure production Vercel environment variables with the same public Supabase 
 - Keep public sign-up disabled for this invitation-only portal.
 - Protect owner/admin accounts with a strong unique password and MFA where available.
 - Supabase leaked-password protection is not enabled on the Free plan; current Supabase documentation lists that protection as available on Pro and above.
-- Supabase Security/Health advisors returned no findings in the latest check; the Auth leaked-password setting remains the known warning.
+- The live Supabase advisory check on 17 December 2026 reports leaked-password protection disabled (security warning). Enable it in Auth settings if the current plan supports it; see [Supabase password security](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). Unused-index findings are informational and should be re-evaluated after real traffic.
 - Never claim a private gallery is secure based on an unlisted URL or a client-side hidden button alone.
 
 ## Current product follow-ups
 
 - Admin projects can publish a separate public wedding story at `/stories/project/:slug`. A story appears only when the project is explicitly published and at least one curated album has a recorded website-publication permission for the linked client.
 - Public story media comes from a curated album-level approval. Use a dedicated album containing only selected frames approved for website display; do not enable public permission on an entire private delivery album unless every included item is approved.
+- Client Portal preferences create append-only entries in `privacy_consents`; they are requests/choices, not automatic publication authorization. Only Admin/Staff can activate records in `media_publication_permissions` after reviewing retained evidence.
 - Gallery Settings records the evidence method and a studio attestation timestamp. The timestamp records when the studio entered the permission in Admin; it is not proof that the client actually consented. Retain the signed form/email/WhatsApp evidence separately.
 - Albums containing minors are excluded from public output unless guardian permission is confirmed. Individual media-level permissions, when present, override the album-level approval.
 - Album ZIP export is generated as a streamed archive with a 200 MB / 200-file cap. Larger galleries should use individual downloads or a separate studio export.
 - Real client accounts and media need to be supplied before end-to-end gallery delivery testing.
 - Test client-vs-client isolation and file access with two real invited accounts before launch.
+
+## Admin and Supabase runbook
+
+See [`docs/ADMIN-SUPABASE-RUNBOOK.md`](docs/ADMIN-SUPABASE-RUNBOOK.md) for the owner bootstrap procedure, Supabase Auth redirects, client invitation workflow, gallery controls and production environment setup.
+
+The live project was restored and verified as `ACTIVE_HEALTHY` on 17 December 2026. Seven Edge Functions were listed as `ACTIVE`, and both media buckets were confirmed private. Production data exists; do not reset the project or replay migrations against production without a separate backup and migration review.
 
 ## Deployment
 

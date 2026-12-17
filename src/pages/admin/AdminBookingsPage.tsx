@@ -53,6 +53,8 @@ export function AdminBookingsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyBookingForm);
+  const [feedback, setFeedback] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const loadAll = useCallback(async () => {
     if (!supabase) return;
@@ -115,7 +117,12 @@ export function AdminBookingsPage() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    if (!supabase) return;
+    if (!supabase) {
+      setFeedback('Supabase is not configured. Booking changes cannot be saved.');
+      return;
+    }
+    setSaving(true);
+    setFeedback('');
 
     const payload = {
       ...form,
@@ -129,36 +136,55 @@ export function AdminBookingsPage() {
       created_by: user?.id ?? null,
     };
 
-    if (editingId) {
-      await supabase.from('bookings').update(payload).eq('id', editingId);
-    } else {
-      await supabase.from('bookings').insert(payload);
+    try {
+      const result = editingId
+        ? await supabase.from('bookings').update(payload).eq('id', editingId)
+        : await supabase.from('bookings').insert(payload);
+      if (result.error) {
+        setFeedback(`Booking was not saved: ${result.error.message}`);
+        return;
+      }
+
+      const { error: activityError } = await supabase.from('activity_logs').insert({
+        actor_user_id: user?.id ?? null,
+        actor_role: role,
+        action: editingId ? 'BOOKING_UPDATED' : 'BOOKING_CREATED',
+        entity_type: 'bookings',
+        summary: `${editingId ? 'Updated' : 'Created'} booking for ${form.client_name} (${form.event_date})`,
+      });
+
+      setModalOpen(false);
+      await loadAll();
+      setFeedback(activityError
+        ? `Booking saved, but its activity log could not be recorded: ${activityError.message}`
+        : `Booking ${editingId ? 'updated' : 'created'} successfully.`);
+    } catch (error) {
+      setFeedback(error instanceof Error ? `Booking was not saved: ${error.message}` : 'Booking was not saved. Please try again.');
+    } finally {
+      setSaving(false);
     }
-
-    await supabase.from('activity_logs').insert({
-      actor_user_id: user?.id ?? null,
-      actor_role: role,
-      action: editingId ? 'BOOKING_UPDATED' : 'BOOKING_CREATED',
-      entity_type: 'bookings',
-      summary: `${editingId ? 'Updated' : 'Created'} booking for ${form.client_name} (${form.event_date})`,
-    });
-
-    setModalOpen(false);
-    await loadAll();
   };
 
   const handleArchiveCancel = async (b: BookingRow) => {
     if (!supabase) return;
-    await supabase
+    if (!window.confirm(`Archive and mark the booking for ${b.client_name} as cancelled?`)) return;
+    setFeedback('');
+    const { error } = await supabase
       .from('bookings')
       .update({ status: 'CANCELLED', archived_at: new Date().toISOString() })
       .eq('id', b.id);
+    if (error) {
+      setFeedback(`Booking could not be archived: ${error.message}`);
+      return;
+    }
     await loadAll();
+    setFeedback('Booking cancelled and archived.');
   };
 
   const convertInquiryToBooking = async (inq: InquiryRow) => {
     if (!supabase) return;
-    const { data: created } = await supabase
+    setFeedback('');
+    const { data: created, error: bookingError } = await supabase
       .from('bookings')
       .insert({
         client_name: inq.name,
@@ -174,13 +200,21 @@ export function AdminBookingsPage() {
       .select('id')
       .single();
 
-    await supabase
+    if (bookingError || !created?.id) {
+      setFeedback(`Inquiry could not be converted: ${bookingError?.message ?? 'Booking record was not returned.'}`);
+      return;
+    }
+
+    const { error: inquiryError } = await supabase
       .from('inquiries')
-      .update({ status: 'CONVERTED', linked_booking_id: created?.id ?? null })
+      .update({ status: 'CONVERTED', linked_booking_id: created.id })
       .eq('id', inq.id);
 
     await loadAll();
     setTab('BOOKINGS');
+    setFeedback(inquiryError
+      ? `Booking created, but the inquiry could not be marked as converted. Avoid converting it again; link booking ${created.id} manually. ${inquiryError.message}`
+      : 'Inquiry converted into a booking successfully.');
   };
 
   return (
@@ -202,6 +236,8 @@ export function AdminBookingsPage() {
             <span>New Booking</span>
           </button>
         </div>
+
+        {feedback && <p role="status" className="mt-4 rounded-xl border border-copper/25 bg-charcoal px-4 py-3 text-xs text-ivory">{feedback}</p>}
 
         {/* Tabs */}
         <div className="mt-6 flex gap-4 border-b border-hairline pb-3">
@@ -538,9 +574,10 @@ export function AdminBookingsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="border border-copper bg-copper px-6 py-2.5 text-xs font-medium uppercase tracking-editorial text-void"
+                  disabled={saving}
+                  className="border border-copper bg-copper px-6 py-2.5 text-xs font-medium uppercase tracking-editorial text-void disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Save Booking
+                  {saving ? 'Saving…' : 'Save Booking'}
                 </button>
               </div>
             </form>

@@ -7,6 +7,8 @@ import type { PublicationPermissionRow } from '@/types/platform';
 interface ConsentLedgerRow {
   id: string;
   subject_email: string | null;
+  client_id: string | null;
+  metadata: Record<string, unknown>;
   purpose: string;
   status: string;
   policy_version: string;
@@ -114,6 +116,8 @@ export function AdminConsentsPage() {
                 <thead className="border-b border-hairline bg-charcoal uppercase tracking-editorial text-copper">
                   <tr>
                     <th className="px-4 py-3">Subject</th>
+                    <th className="px-4 py-3">Client</th>
+                    <th className="px-4 py-3">Requested Scope</th>
                     <th className="px-4 py-3">Purpose</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Version</th>
@@ -124,7 +128,7 @@ export function AdminConsentsPage() {
                 <tbody className="divide-y divide-hairline bg-void">
                   {consents.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-6 text-center text-muted">
+                      <td colSpan={8} className="px-4 py-6 text-center text-muted">
                         No consent ledger records yet.
                       </td>
                     </tr>
@@ -132,6 +136,31 @@ export function AdminConsentsPage() {
                     consents.map((c) => (
                       <tr key={c.id}>
                         <td className="px-4 py-3 text-ivory">{c.subject_email || 'Anonymous'}</td>
+                        <td className="px-4 py-3 font-mono text-muted">{c.client_id?.slice(0, 8) ?? '—'}</td>
+                        <td className="px-4 py-3 text-muted">
+                          <div className="flex max-w-[280px] flex-wrap gap-1.5">
+                            {[
+                              ['Website', 'website_publication'],
+                              ['Instagram', 'instagram_social'],
+                              ['Promotional use', 'promotional_use'],
+                              ['Testimonial', 'testimonial_use'],
+                            ].filter(([, key]) => c.metadata?.[key as string] === true).map(([label]) => (
+                              <span key={label} className="rounded-full border border-copper/20 bg-copper/[0.06] px-2 py-1 text-[9px] text-copper">{label}</span>
+                            ))}
+                            {c.metadata?.identifiable_guests_present === true && (
+                              <span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-white/55">Guests present</span>
+                            )}
+                            {c.metadata?.guardian_consent_confirmed === true && (
+                              <span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-white/55">Guardian confirmed</span>
+                            )}
+                            {c.metadata?.requires_studio_review === true && (
+                              <span className="rounded-full border border-amber-400/20 px-2 py-1 text-[9px] text-amber-200">Studio review</span>
+                            )}
+                            {!['website_publication', 'instagram_social', 'promotional_use', 'testimonial_use'].some((key) => c.metadata?.[key] === true) && (
+                              <span className="text-[10px] text-muted">No public-use channels requested</span>
+                            )}
+                          </div>
+                        </td>
                         <td className="px-4 py-3 text-muted">{c.purpose}</td>
                         <td className="px-4 py-3 text-copper">{c.status}</td>
                         <td className="px-4 py-3 text-muted">{c.policy_version}</td>

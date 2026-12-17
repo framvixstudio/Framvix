@@ -21,7 +21,7 @@ export function PortalSettingsPage() {
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
   const [marketingUpdates, setMarketingUpdates] = useState(false);
 
-  // Separate photography publication permissions (never blocks private gallery delivery)
+  // Client-stated publication preferences (studio approval remains separate)
   const [websitePub, setWebsitePub] = useState(false);
   const [instagramPub, setInstagramPub] = useState(false);
   const [promoPub, setPromoPub] = useState(false);
@@ -30,12 +30,26 @@ export function PortalSettingsPage() {
   const [guardianConfirmed, setGuardianConfirmed] = useState(false);
   const [pubSaved, setPubSaved] = useState(false);
   const [deletionRef, setDeletionRef] = useState<string | null>(null);
+  const [activePolicyVersion, setActivePolicyVersion] = useState<string>(legalConfig.privacyPolicyVersion);
 
   useEffect(() => {
     setFullName(profile?.full_name ?? '');
     setPhone(profile?.phone ?? clientRecord?.phone ?? '');
 
     if (!supabase || !user) return;
+
+    supabase
+      .from('site_settings')
+      .select('value_json')
+      .eq('key', 'legal_contact_config')
+      .eq('is_public', true)
+      .maybeSingle()
+      .then(({ data }) => {
+        const values = data?.value_json as Record<string, unknown> | undefined;
+        if (typeof values?.privacyPolicyVersion === 'string') {
+          setActivePolicyVersion(values.privacyPolicyVersion);
+        }
+      });
 
     supabase
       .from('notification_preferences')
@@ -53,20 +67,22 @@ export function PortalSettingsPage() {
 
     if (clientRecord) {
       supabase
-        .from('media_publication_permissions')
-        .select('*')
+        .from('privacy_consents')
+        .select('metadata')
         .eq('client_id', clientRecord.id)
+        .eq('purpose', 'CLIENT_PUBLICATION_PREFERENCES')
+        .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle()
         .then(({ data }) => {
-          if (data) {
-            setWebsitePub(Boolean(data.website_publication));
-            setInstagramPub(Boolean(data.instagram_social));
-            setPromoPub(Boolean(data.promotional_use));
-            setTestimonialPub(Boolean(data.testimonial_use));
-            setGuestsPresent(Boolean(data.identifiable_guests_present));
-            setGuardianConfirmed(Boolean(data.minor_or_guardian_consent_confirmed));
-          }
+          if (!data || !data.metadata || typeof data.metadata !== 'object') return;
+          const preferences = data.metadata as Record<string, unknown>;
+          setWebsitePub(preferences.website_publication === true);
+          setInstagramPub(preferences.instagram_social === true);
+          setPromoPub(preferences.promotional_use === true);
+          setTestimonialPub(preferences.testimonial_use === true);
+          setGuestsPresent(preferences.identifiable_guests_present === true);
+          setGuardianConfirmed(preferences.guardian_consent_confirmed === true);
         });
     }
   }, [profile, clientRecord, user]);
@@ -128,58 +144,37 @@ export function PortalSettingsPage() {
     if (!supabase || !clientRecord || !user) return;
     setPubSaved(false);
 
-    const { data: existing } = await supabase
-      .from('media_publication_permissions')
-      .select('id')
-      .eq('client_id', clientRecord.id)
-      .limit(1)
-      .maybeSingle();
-
-    const payload = {
-      client_id: clientRecord.id,
-      private_gallery_delivery: true,
-      website_publication: websitePub,
-      instagram_social: instagramPub,
-      promotional_use: promoPub,
-      testimonial_use: testimonialPub,
-      identifiable_guests_present: guestsPresent,
-      minor_or_guardian_consent_confirmed: guardianConfirmed,
-      policy_version: legalConfig.privacyPolicyVersion,
-      updated_by: user.id,
-    };
-
-    const permissionResult = existing?.id
-      ? await supabase.from('media_publication_permissions').update(payload).eq('id', existing.id)
-      : await supabase.from('media_publication_permissions').insert(payload);
-
-    if (permissionResult.error) {
-      setStatusMsg(`Publication preferences could not be saved: ${permissionResult.error.message}`);
-      return;
-    }
-
-    const { error: consentError } = await supabase.from('privacy_consents').insert({
+    // Client preferences are recorded as an append-only ledger event.
+    // Only studio staff can activate public-use permissions after reviewing
+    // the required evidence in the Admin consent workflow.
+    const { error } = await supabase.from('privacy_consents').insert({
       user_id: user.id,
       client_id: clientRecord.id,
       subject_email: user.email,
-      purpose: 'PORTFOLIO_PUBLICATION_PREFERENCES',
-      status: websitePub || instagramPub || promoPub ? 'GRANTED' : 'WITHDRAWN',
-      policy_version: legalConfig.privacyPolicyVersion,
+      purpose: 'CLIENT_PUBLICATION_PREFERENCES',
+      status: websitePub || instagramPub || promoPub || testimonialPub ? 'GRANTED' : 'WITHDRAWN',
+      withdrawn_at: websitePub || instagramPub || promoPub || testimonialPub ? null : new Date().toISOString(),
+      policy_version: activePolicyVersion,
       consent_method: 'CLIENT_PORTAL_SETTINGS',
       metadata: {
         website_publication: websitePub,
         instagram_social: instagramPub,
         promotional_use: promoPub,
         testimonial_use: testimonialPub,
+        identifiable_guests_present: guestsPresent,
+        guardian_consent_confirmed: guardianConfirmed,
+        submitted_by_client: true,
+        requires_studio_review: true,
       },
     });
 
-    if (consentError) {
-      setStatusMsg(`Preferences saved, but the consent ledger could not be updated: ${consentError.message}`);
+    if (error) {
+      setStatusMsg(`Publication preferences could not be recorded: ${error.message}`);
       return;
     }
 
     setPubSaved(true);
-    setStatusMsg('Publication preferences and consent ledger updated.');
+    setStatusMsg('Your preferences have been recorded. The studio will review consent evidence before any public use.');
   };
 
   const handleRequestDeletion = async () => {
@@ -298,17 +293,18 @@ export function PortalSettingsPage() {
               Separate From Your Private Gallery Delivery
             </h2>
             <p className="text-xs leading-relaxed text-muted">
-              Private gallery delivery is ALWAYS active regardless of these toggles. Grant or
-              withdraw permission for public showcases below. Note: one couple&apos;s consent does
-              not automatically grant marketing rights over identifiable wedding guests or minors.
+              Private gallery delivery is ALWAYS active regardless of these choices. Record your
+              preferences for possible public showcases below. The studio verifies the required
+              evidence and approves any publication separately; one couple&apos;s preference does not
+              authorize use of identifiable guests&apos; or minors&apos; images.
             </p>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
-                { label: 'Allow Website Portfolio Feature', state: websitePub, set: setWebsitePub },
-                { label: 'Allow Instagram / Social Media (@framvix_studio)', state: instagramPub, set: setInstagramPub },
-                { label: 'Allow Promotional Studio Use', state: promoPub, set: setPromoPub },
-                { label: 'Allow Client Testimonial Display', state: testimonialPub, set: setTestimonialPub },
+                { label: 'Request Website Portfolio Feature', state: websitePub, set: setWebsitePub },
+                { label: 'Request Instagram / Social Media (@framvix_studio)', state: instagramPub, set: setInstagramPub },
+                { label: 'Request Promotional Studio Use', state: promoPub, set: setPromoPub },
+                { label: 'Request Client Testimonial Display', state: testimonialPub, set: setTestimonialPub },
                 { label: 'Identifiable Guests Appear in Selected Frames', state: guestsPresent, set: setGuestsPresent },
                 { label: 'Guardian Consent Confirmed Where Minors Appear', state: guardianConfirmed, set: setGuardianConfirmed },
               ].map((item) => (
@@ -337,7 +333,7 @@ export function PortalSettingsPage() {
               </button>
               {pubSaved && (
                 <span className="text-xs text-copper">
-                  Consent ledger updated cleanly.
+                  Preference record saved.
                 </span>
               )}
             </div>

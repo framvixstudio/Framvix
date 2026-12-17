@@ -1,98 +1,54 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Camera, Instagram, Lock, MapPin, Shield, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Instagram, LockKeyhole, Smartphone } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
 import { useConsent } from '@/contexts/ConsentContext';
 import { triggerInstallModal } from './PwaManager';
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  const year = new Date().getFullYear();
   const { openPreferencesModal } = useConsent();
 
   return (
-    <footer className="fvx-footer relative overflow-hidden border-t border-white/[0.07] bg-[#08080b] text-[#f5f1eb]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(214,163,109,0.1),transparent_36rem)]" />
-      <div className="relative mx-auto max-w-[1440px] px-4 py-12 sm:px-7 sm:py-16 lg:px-10 lg:py-20">
-        <div className="mb-9 overflow-hidden rounded-[2rem] border border-[#d6a36d]/20 bg-[radial-gradient(ellipse_at_86%_50%,rgba(214,163,109,0.15),transparent_33%),linear-gradient(120deg,rgba(255,255,255,0.055),rgba(255,255,255,0.012))] p-6 sm:p-9 lg:flex lg:items-center lg:justify-between lg:gap-8 lg:p-11">
-          <div className="max-w-2xl">
-            <span className="fvx-kicker"><Sparkles className="h-3 w-3" /> Your story, beautifully told</span>
-            <h2 className="mt-4 font-serif text-3xl font-light leading-[1.02] tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Some moments deserve to be kept forever.
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">
-              Tell us what you are celebrating. We will help you plan the photographs and films around it.
-            </p>
-          </div>
-          <Link to="/contact" className="fvx-button-primary mt-6 w-full sm:w-auto lg:mt-0">
-            Start a conversation <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 gap-10 rounded-[2rem] border border-white/[0.07] bg-white/[0.018] p-6 sm:p-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:p-10">
-          <div className="lg:col-span-4">
-            <Link to="/" aria-label="FRAMVIX Studio Home" className="inline-flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#d6a36d]/25 bg-[#d6a36d]/[0.08]">
-                <Camera className="h-5 w-5 text-[#edc08d]" />
-              </span>
-              <img src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" className="h-8 w-auto object-contain" />
-            </Link>
-            <p className="mt-6 max-w-sm font-serif text-2xl font-light italic text-white/90">
-              &ldquo;{siteConfig.secondaryTagline}&rdquo;
-            </p>
-            <p className="mt-3 text-sm text-white/45">Wedding Photography &amp; Cinematography</p>
-            <p className="mt-3 inline-flex items-start gap-2 text-xs leading-5 text-white/45">
-              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d6a36d]" />
-              <span>{siteConfig.locationFull}</span>
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <button type="button" onClick={triggerInstallModal} className="fvx-button-secondary !min-h-0 !px-4 !py-2.5 !text-[9px]">
-                <Smartphone className="h-3.5 w-3.5" /> Install app
-              </button>
-              <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="fvx-button-secondary !min-h-0 !px-4 !py-2.5 !text-[9px]">
-                <Instagram className="h-3.5 w-3.5" /> Instagram
-              </a>
+    <footer className="fvx-footer">
+      <div className="fvx-footer-main">
+        <div className="fvx-footer-grid">
+          <div>
+            <Link to="/" aria-label="FRAMVIX Studio home"><img className="fvx-footer-logo" src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" /></Link>
+            <p className="fvx-footer-statement mt-6 max-w-xs font-serif text-3xl leading-tight">Every frame holds <em className="text-[#ef866e]">a story.</em></p>
+            <p className="mt-4 max-w-xs text-[11px] leading-6 text-white/45">Wedding photography and cinematography, made with care in Patna and across India.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={siteConfig.instagramUrl} target="_blank" rel="noreferrer" className="fvx-button-secondary !min-h-[42px] !px-4 !text-[9px]"><Instagram className="mr-2 h-3.5 w-3.5" /> Instagram</a>
+              <button type="button" onClick={triggerInstallModal} className="fvx-button-secondary !min-h-[42px] !px-4 !text-[9px]"><Smartphone className="mr-2 h-3.5 w-3.5" /> Install app</button>
             </div>
           </div>
-
-          <div className="lg:col-span-2">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Explore</h3>
-            <ul className="mt-5 space-y-3.5">
-              {siteConfig.navigation.map((item) => (
-                <li key={item.path}>
-                  <Link to={item.path} className="text-sm text-white/50 transition-colors hover:text-[#edc08d]">{item.label}</Link>
-                </li>
-              ))}
-            </ul>
+          <div>
+            <h2 className="fvx-footer-heading">Explore</h2>
+            <nav className="fvx-footer-links">
+              {siteConfig.navigation.map((item) => <Link key={item.path} to={item.path}>{item.label}</Link>)}
+            </nav>
           </div>
-
-          <div className="lg:col-span-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Client &amp; privacy</h3>
-            <ul className="mt-5 space-y-3.5 text-sm">
-              <li><Link to="/portal/login" className="inline-flex items-center gap-2 text-white/75 hover:text-[#edc08d]"><Lock className="h-3.5 w-3.5 text-[#d6a36d]" /> Client gallery portal</Link></li>
-              <li><Link to="/admin/login" className="text-white/45 hover:text-white">Studio admin</Link></li>
-              <li><Link to="/privacy-policy" className="text-white/45 hover:text-white">Privacy policy</Link></li>
-              <li><Link to="/cookie-policy" className="text-white/45 hover:text-white">Cookie policy</Link></li>
-              <li><Link to="/privacy-center" className="inline-flex items-center gap-2 text-white/45 hover:text-white"><Shield className="h-3.5 w-3.5 text-[#d6a36d]" /> Privacy center</Link></li>
-              <li><Link to="/privacy-requests" className="text-white/45 hover:text-white">Data requests</Link></li>
-              <li><Link to="/grievance-redressal" className="text-white/45 hover:text-white">Grievance redressal</Link></li>
-              <li><button type="button" onClick={openPreferencesModal} className="text-[#edc08d] hover:text-white">Cookie preferences</button></li>
-            </ul>
+          <div>
+            <h2 className="fvx-footer-heading">Private & legal</h2>
+            <nav className="fvx-footer-links">
+              <Link to="/portal/login"><LockKeyhole className="mr-2 inline h-3.5 w-3.5" />Client gallery</Link>
+              <Link to="/privacy-policy">Privacy policy</Link>
+              <Link to="/cookie-policy">Cookie policy</Link>
+              <Link to="/privacy-center">Privacy centre</Link>
+              <Link to="/privacy-requests">Data requests</Link>
+              <Link to="/grievance-redressal">Grievance redressal</Link>
+              <button type="button" onClick={openPreferencesModal}>Cookie preferences</button>
+            </nav>
           </div>
-
-          <div className="lg:col-span-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Let&apos;s connect</h3>
-            <p className="mt-5 text-sm leading-6 text-white/50">
-              Available for intimate celebrations, grand weddings and destination stories in Patna and across India.
-            </p>
-            <Link to="/contact" className="fvx-button-primary mt-6 w-full sm:w-auto">
-              Tell us about your event <ArrowUpRight className="h-4 w-4" />
-            </Link>
-            <p className="mt-4 text-xs text-white/35">{siteConfig.instagramHandle}</p>
+          <div>
+            <h2 className="fvx-footer-heading">Start a conversation</h2>
+            <p className="mt-5 max-w-xs text-[11px] leading-6 text-white/45">Tell us about the day, the people and the moments you want to hold on to.</p>
+            <Link to="/contact" className="fvx-text-link mt-6">Enquire with the studio <ArrowUpRight className="h-4 w-4" /></Link>
+            <p className="mt-7 text-[10px] text-white/35">{siteConfig.locationFull}</p>
           </div>
         </div>
-
-        <div className="mt-6 flex flex-col gap-3 px-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/30 sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {currentYear} {siteConfig.brandName}. All rights reserved.</p>
-          <p>Made with care in {siteConfig.locationShort}</p>
+        <div className="fvx-footer-bottom">
+          <span>© {year} {siteConfig.brandName}. All rights reserved.</span>
+          <span>Made with care / Patna, India</span>
         </div>
       </div>
     </footer>

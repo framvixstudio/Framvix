@@ -59,9 +59,9 @@ export function WorkPage() {
             title="Frames with"
             accent="a feeling."
             description="A considered collection of weddings, pre-weddings and intimate celebrations—photographed with a documentary eye and an editorial finish."
-            imageSrc={authenticFrames[0]?.src}
+            imageSrc={authenticFrames[0]?.src ?? '/media/placeholders/bridal-portrait.jpg'}
             imageAlt={authenticFrames[0]?.alt ?? "FRAMVIX Studio selected wedding photograph"}
-            imageLabel="A selected frame"
+            imageLabel={authenticFrames[0] ? "A selected frame" : "Visual study / sample imagery"}
             meta="Wedding · Pre-wedding · Celebrations"
           />
 

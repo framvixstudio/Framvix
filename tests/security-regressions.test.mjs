@@ -44,3 +44,46 @@ test('client access changes verify the client-user link and database errors', ()
   assert.match(source, /if \(clientUpdateError\)/);
   assert.match(source, /if \(profileUpdateError\)/);
 });
+
+test('client publication choices are append-only requests, not direct publishing permissions', () => {
+  const source = read('../src/pages/portal/PortalSettingsPage.tsx');
+  assert.match(source, /from\('privacy_consents'\)/);
+  assert.match(source, /purpose: 'CLIENT_PUBLICATION_PREFERENCES'/);
+  assert.match(source, /requires_studio_review: true/);
+  assert.doesNotMatch(source, /from\('media_publication_permissions'\)/);
+});
+
+test('public booking contact and legal notice use separate settings records', () => {
+  const source = read('../supabase/migrations/20261217103000_split_public_legal_settings.sql');
+  assert.match(source, /legal_contact_config/);
+  assert.match(source, /UPDATE public\.site_settings[\s\S]*?WHERE key = 'contact_config'/);
+  assert.match(source, /'whatsappNumber'[\s\S]*?'phoneDisplay'[\s\S]*?'email'/);
+  assert.match(read('../src/pages/admin/AdminSettingsPage.tsx'), /key: 'legal_contact_config'/);
+});
+
+test('delivery status UI does not claim success before the database update succeeds', () => {
+  const source = read('../src/pages/admin/AdminDeliveriesPage.tsx');
+  assert.match(source, /if \(error\) throw error/);
+  assert.match(source, /if \(!data\) throw new Error/);
+  assert.match(source, /catch \(error\)/);
+});
+
+test('mobile homepage preserves native page scrolling while the visual story autoplays', () => {
+  const component = read('../src/components/InfinitePhotoDive.tsx');
+  const styles = read('../src/components/InfinitePhotoDive.css');
+  const globalStyles = read('../src/index.css');
+  assert.match(component, /captureWheelForStory = !\([\s\S]{0,180}pointer: coarse/);
+  assert.match(component, /if \(captureWheelForStory\) \{\s*stage\.addEventListener\('wheel'/);
+  assert.match(component, /if \(captureWheelForStory\) \{\s*stage\.removeEventListener\('wheel'/);
+  assert.match(styles, /touch-action:pan-y/);
+  assert.match(component, /href="#studio-explore"/);
+  assert.match(globalStyles, /The cinematic sequence is a visual hero on phones[\s\S]*?overflow-y:auto[\s\S]*?\.fvx-home-shell \{[\s\S]*?overflow:visible/);
+});
+
+test('homepage exposes clear links to the rest of the studio and client gallery', () => {
+  const source = read('../src/pages/HomePage.tsx');
+  for (const route of ['/work', '/stories', '/films', '/services', '/about', '/contact', '/portal/login']) {
+    assert.ok(source.includes(route), `Expected homepage link for ${route}`);
+  }
+  assert.match(source, /id="studio-explore"/);
+});

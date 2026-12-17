@@ -12,6 +12,7 @@ export function AdminSettingsPage() {
   const [brandName, setBrandName] = useState('FRAMVIX Studio');
   const [instagram, setInstagram] = useState('@framvix_studio');
   const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [phoneDisplay, setPhoneDisplay] = useState('');
   const [bookingEmail, setBookingEmail] = useState('');
   const [grievanceName, setGrievanceName] = useState('');
   const [grievanceEmail, setGrievanceEmail] = useState('');
@@ -20,7 +21,7 @@ export function AdminSettingsPage() {
   const [policyVersion, setPolicyVersion] = useState('2026.1');
   const [defaultOriginalDl, setDefaultOriginalDl] = useState(false);
   const [signedUrlTtl, setSignedUrlTtl] = useState(300);
-  const [maxUploadMb, setMaxUploadMb] = useState(150);
+  const [maxUploadMb, setMaxUploadMb] = useState(50);
   const [inquiryRetentionMonths, setInquiryRetentionMonths] = useState(24);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -40,7 +41,10 @@ export function AdminSettingsPage() {
           }
           if (row.key === 'contact_config') {
             if (typeof val.whatsappNumber === 'string') setWhatsappNumber(val.whatsappNumber);
+            if (typeof val.phoneDisplay === 'string') setPhoneDisplay(val.phoneDisplay);
             if (typeof val.email === 'string') setBookingEmail(val.email);
+          }
+          if (row.key === 'legal_contact_config') {
             if (typeof val.grievanceContactName === 'string') setGrievanceName(val.grievanceContactName);
             if (typeof val.grievanceEmail === 'string') setGrievanceEmail(val.grievanceEmail);
             if (typeof val.legalBusinessName === 'string') setLegalName(val.legalBusinessName);
@@ -50,7 +54,7 @@ export function AdminSettingsPage() {
             if (typeof val.defaultAllowOriginalDownload === 'boolean')
               setDefaultOriginalDl(val.defaultAllowOriginalDownload);
             if (typeof val.signedUrlTtlSeconds === 'number') setSignedUrlTtl(val.signedUrlTtlSeconds);
-            if (typeof val.maxUploadMb === 'number') setMaxUploadMb(val.maxUploadMb);
+            if (typeof val.maxUploadMb === 'number') setMaxUploadMb(Math.min(50, Math.max(10, val.maxUploadMb)));
           }
           if (row.key === 'retention_policy') {
             if (typeof val.inquiryRetentionMonths === 'number')
@@ -90,11 +94,24 @@ export function AdminSettingsPage() {
           updated_by: user?.id ?? null,
           value_json: {
             whatsappNumber,
+            phoneDisplay,
             email: bookingEmail,
+          },
+        },
+        { onConflict: 'key' }
+      ),
+      supabase.from('site_settings').upsert(
+        {
+          key: 'legal_contact_config',
+          category: 'LEGAL',
+          is_public: true,
+          updated_by: user?.id ?? null,
+          value_json: {
             grievanceContactName: grievanceName,
             grievanceEmail,
             legalBusinessName: legalName,
             legalAddress,
+            privacyPolicyVersion: policyVersion,
           },
         },
         { onConflict: 'key' }
@@ -194,6 +211,17 @@ export function AdminSettingsPage() {
               </div>
               <div>
                 <label className="text-[11px] uppercase tracking-editorial text-muted">
+                  Public Phone Display (Optional)
+                </label>
+                <input
+                  value={phoneDisplay}
+                  onChange={(e) => setPhoneDisplay(e.target.value)}
+                  placeholder="+91 98XXX XXXXX"
+                  className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] uppercase tracking-editorial text-muted">
                   Booking Email
                 </label>
                 <input
@@ -211,6 +239,9 @@ export function AdminSettingsPage() {
               <legend className="px-2 text-xs uppercase tracking-widest2 text-copper">
                 Legal &amp; DPDP Governance
               </legend>
+              <p className="text-[10px] leading-relaxed text-muted">
+                These details are published on the public Privacy Policy and Grievance pages. Leave fields blank until the studio owner has verified them.
+              </p>
               <div>
                 <label className="text-[11px] uppercase tracking-editorial text-muted">
                   Registered Legal Name
@@ -291,11 +322,14 @@ export function AdminSettingsPage() {
                   <input
                     type="number"
                     min={10}
-                    max={500}
+                    max={50}
                     value={maxUploadMb}
                     onChange={(e) => setMaxUploadMb(Number(e.target.value))}
                     className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
                   />
+                  <p className="mt-2 text-[10px] leading-relaxed text-muted">
+                    Effective per-file limit is capped at 50 MB by the current Supabase Free plan. This setting can lower the app limit, but cannot raise the provider limit.
+                  </p>
                 </div>
               </div>
               <div>
