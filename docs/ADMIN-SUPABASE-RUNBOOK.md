@@ -77,7 +77,7 @@ Never expose service-role credentials or promote an account from client-side cod
 1. Create a project and then create an album from Galleries.
 2. Set expiry, publish state, passcode and individual/album/original download permissions deliberately.
 3. Record publication permission separately before making identifiable client media public. Confirm guardian permission if minors appear.
-4. Upload via Media Studio. The app uses the private Storage buckets `framvix-originals` and `framvix-previews`.
+4. Upload web-ready previews in Media Studio (JPG, PNG, WebP, AVIF, MP4 or MOV; max 25 MB). Optionally select matching high-resolution originals separately using the same filename without the extension (JPG, PNG, WebP, AVIF, TIFF, MP4 or MOV; max 500 MB). The app stores these in the private `framvix-previews` and `framvix-originals` buckets respectively. When no separate original is selected, the preview is archived as the original.
 5. Originals and previews are intended to remain private. Client viewing/downloads are routed through signed-media and download Edge Functions, which enforce account, gallery, permission and expiry checks.
 6. Update delivery status through Deliveries after review and handover.
 
