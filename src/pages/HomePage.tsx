@@ -111,7 +111,7 @@ export function HomePage() {
           <div className="fvx-service-grid">
             {services.map((service) => (
               <Reveal key={service.number}>
-                <Link to={`/work?category=${encodeURIComponent(service.category)}`} className="fvx-service-card">
+                <Link to={service.category === "Wedding Films" ? "/films" : `/work?category=${encodeURIComponent(service.category)}`} className="fvx-service-card">
                   <div className="fvx-service-image"><img src={service.image} alt="" loading="lazy" /><span>{service.number}</span></div>
                   <div className="fvx-service-copy"><h3>{service.title}</h3><p>{service.copy}</p><b>VIEW WORK <i>↗</i></b></div>
                 </Link>
