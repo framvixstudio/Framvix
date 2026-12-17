@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   Check,
@@ -13,12 +13,7 @@ import { SEO } from '@/components/SEO';
 import { PublicPageHero } from '@/components/PublicPageHero';
 import { portfolioFrames } from '@/data/portfolio';
 import { Reveal } from '@/components/Reveal';
-import {
-  buildWhatsAppLink,
-  hasConfiguredEmail,
-  hasConfiguredWhatsApp,
-  siteConfig,
-} from '@/data/siteConfig';
+import { siteConfig } from '@/data/siteConfig';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { legalConfig } from '@/data/legalConfig';
 
@@ -63,9 +58,51 @@ export function ContactPage() {
   >('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [publicContact, setPublicContact] = useState({
+    whatsappNumber: siteConfig.contact.whatsappNumber,
+    email: siteConfig.contact.email,
+    phoneDisplay: siteConfig.contact.phoneDisplay,
+  });
 
-  const whatsappConfigured = hasConfiguredWhatsApp();
-  const emailConfigured = hasConfiguredEmail();
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    let active = true;
+
+    const loadPublicContact = async () => {
+      try {
+        const { data, error } = await client
+          .from('site_settings')
+          .select('value_json')
+          .eq('key', 'contact_config')
+          .eq('is_public', true)
+          .maybeSingle();
+        if (error || !data || !active) return;
+
+        const settings = data.value_json as Record<string, unknown>;
+        setPublicContact((current) => ({
+          whatsappNumber: typeof settings.whatsappNumber === 'string' ? settings.whatsappNumber : current.whatsappNumber,
+          email: typeof settings.email === 'string' ? settings.email : current.email,
+          phoneDisplay: typeof settings.phoneDisplay === 'string' ? settings.phoneDisplay : current.phoneDisplay,
+        }));
+      } catch {
+        // Keep the last-known public config when settings cannot be fetched.
+      }
+    };
+
+    void loadPublicContact();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const whatsappDigits = publicContact.whatsappNumber.replace(/\\D/g, '');
+  const whatsappConfigured = whatsappDigits.length >= 8;
+  const emailConfigured = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(publicContact.email.trim());
+  const buildWhatsAppLink = (prefilledText: string): string | null =>
+    whatsappConfigured
+      ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(prefilledText)}`
+      : null;
   const endpointConfigured = siteConfig.contact.formEndpoint.trim().length > 0;
 
   const validate = (): FormErrors => {
@@ -165,7 +202,7 @@ export function ContactPage() {
 
   const whatsappDirectLink = buildWhatsAppLink(formattedInquiryText);
   const mailtoDirectLink = emailConfigured
-    ? `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
+    ? `mailto:${publicContact.email}?subject=${encodeURIComponent(
         `Booking Inquiry: ${form.eventType} — ${form.name}`
       )}&body=${encodeURIComponent(formattedInquiryText)}`
     : null;
@@ -250,7 +287,7 @@ export function ContactPage() {
                               rel="noopener noreferrer"
                               className="text-ivory underline decoration-copper/50 underline-offset-4 hover:text-copper"
                             >
-                              {siteConfig.contact.phoneDisplay || 'Message on WhatsApp'}
+                              {publicContact.phoneDisplay || publicContact.whatsappNumber || 'Message on WhatsApp'}
                             </a>
                           ) : (
                             <span className="text-xs text-muted">
@@ -271,7 +308,7 @@ export function ContactPage() {
                         <dd className="mt-1">
                           {emailConfigured ? (
                             <a
-                              href={`mailto:${siteConfig.contact.email}`}
+                              href={`mailto:${publicContact.email}`}
                               className="text-ivory underline decoration-copper/50 underline-offset-4 hover:text-copper"
                             >
                               {siteConfig.contact.email}
