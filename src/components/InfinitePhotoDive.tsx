@@ -285,6 +285,9 @@ export function InfinitePhotoDive() {
     };
 
     const onWheel = (event: WheelEvent) => {
+      // Only desktop mouse/trackpad scroll scrubs the visual story.
+      // Touch devices keep the browser's native page scroll so visitors can
+      // reach the rest of the studio website without getting trapped in the hero.
       event.preventDefault();
       markInteraction();
       const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaMode === 2 ? event.deltaY * window.innerHeight : event.deltaY;
@@ -293,7 +296,17 @@ export function InfinitePhotoDive() {
       directionRef.current = push === 0 ? directionRef.current : Math.sign(push);
     };
 
+    const captureWheelForStory = !(
+      window.matchMedia('(max-width: 760px)').matches ||
+      window.matchMedia('(pointer: coarse)').matches
+    );
+
     const onPointerDown = (event: PointerEvent) => {
+      // Do not capture touch gestures on phones; vertical swipes belong to the page.
+      if (event.pointerType === 'touch') {
+        markInteraction();
+        return;
+      }
       pointer.down = true;
       pointer.lastY = event.clientY;
       pointer.pointerId = event.pointerId;
@@ -345,7 +358,9 @@ export function InfinitePhotoDive() {
     };
 
     document.addEventListener('visibilitychange', onVisibilityChange);
-    stage.addEventListener('wheel', onWheel, { passive: false });
+    if (captureWheelForStory) {
+      stage.addEventListener('wheel', onWheel, { passive: false });
+    }
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
@@ -358,7 +373,9 @@ export function InfinitePhotoDive() {
       cancelAnimationFrame(animationFrame);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver?.disconnect();
-      stage.removeEventListener('wheel', onWheel);
+      if (captureWheelForStory) {
+        stage.removeEventListener('wheel', onWheel);
+      }
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
