@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -7,49 +8,50 @@ import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import { PwaManager } from '@/components/PwaManager';
 import { Layout } from '@/components/Layout';
 
-// Public Website
-import { HomePage } from '@/pages/HomePage';
-import { WorkPage } from '@/pages/WorkPage';
-import { StoriesPage } from '@/pages/StoriesPage';
-import { StoryDetailPage } from '@/pages/StoryDetailPage';
-import { PublicProjectStoryPage } from '@/pages/PublicProjectStoryPage';
-import { FilmsPage } from '@/pages/FilmsPage';
-import { AboutPage } from '@/pages/AboutPage';
-import { ContactPage } from '@/pages/ContactPage';
-import { NotFoundPage } from '@/pages/NotFoundPage';
+const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })));
+const WorkPage = lazy(() => import('@/pages/WorkPage').then((module) => ({ default: module.WorkPage })));
+const ServicesPage = lazy(() => import('@/pages/ServicesPage').then((module) => ({ default: module.ServicesPage })));
+const StoriesPage = lazy(() => import('@/pages/StoriesPage').then((module) => ({ default: module.StoriesPage })));
+const StoryDetailPage = lazy(() => import('@/pages/StoryDetailPage').then((module) => ({ default: module.StoryDetailPage })));
+const PublicProjectStoryPage = lazy(() => import('@/pages/PublicProjectStoryPage').then((module) => ({ default: module.PublicProjectStoryPage })));
+const FilmsPage = lazy(() => import('@/pages/FilmsPage').then((module) => ({ default: module.FilmsPage })));
+const AboutPage = lazy(() => import('@/pages/AboutPage').then((module) => ({ default: module.AboutPage })));
+const ContactPage = lazy(() => import('@/pages/ContactPage').then((module) => ({ default: module.ContactPage })));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 
-// Privacy & Legal Center
-import { PrivacyPolicyPage } from '@/pages/legal/PrivacyPolicyPage';
-import { CookiePolicyPage } from '@/pages/legal/CookiePolicyPage';
-import { PrivacyCenterPage } from '@/pages/legal/PrivacyCenterPage';
-import { PrivacyRequestsPage } from '@/pages/legal/PrivacyRequestsPage';
-import { GrievanceRedressalPage } from '@/pages/legal/GrievanceRedressalPage';
+const PrivacyPolicyPage = lazy(() => import('@/pages/legal/PrivacyPolicyPage').then((module) => ({ default: module.PrivacyPolicyPage })));
+const CookiePolicyPage = lazy(() => import('@/pages/legal/CookiePolicyPage').then((module) => ({ default: module.CookiePolicyPage })));
+const PrivacyCenterPage = lazy(() => import('@/pages/legal/PrivacyCenterPage').then((module) => ({ default: module.PrivacyCenterPage })));
+const PrivacyRequestsPage = lazy(() => import('@/pages/legal/PrivacyRequestsPage').then((module) => ({ default: module.PrivacyRequestsPage })));
+const GrievanceRedressalPage = lazy(() => import('@/pages/legal/GrievanceRedressalPage').then((module) => ({ default: module.GrievanceRedressalPage })));
 
-// Client Portal
-import { PortalLoginPage } from '@/pages/portal/PortalLoginPage';
-import { SetPasswordPage } from '@/pages/auth/SetPasswordPage';
-import { PortalForgotPasswordPage } from '@/pages/portal/PortalForgotPasswordPage';
-import { PortalDashboardPage } from '@/pages/portal/PortalDashboardPage';
-import { PortalEventsPage } from '@/pages/portal/PortalEventsPage';
-import { PortalGalleriesPage } from '@/pages/portal/PortalGalleriesPage';
-import { PortalGalleryDetailPage } from '@/pages/portal/PortalGalleryDetailPage';
-import { PortalDownloadsPage } from '@/pages/portal/PortalDownloadsPage';
-import { PortalSettingsPage } from '@/pages/portal/PortalSettingsPage';
+const PortalLoginPage = lazy(() => import('@/pages/portal/PortalLoginPage').then((module) => ({ default: module.PortalLoginPage })));
+const SetPasswordPage = lazy(() => import('@/pages/auth/SetPasswordPage').then((module) => ({ default: module.SetPasswordPage })));
+const PortalForgotPasswordPage = lazy(() => import('@/pages/portal/PortalForgotPasswordPage').then((module) => ({ default: module.PortalForgotPasswordPage })));
+const PortalDashboardPage = lazy(() => import('@/pages/portal/PortalDashboardPage').then((module) => ({ default: module.PortalDashboardPage })));
+const PortalEventsPage = lazy(() => import('@/pages/portal/PortalEventsPage').then((module) => ({ default: module.PortalEventsPage })));
+const PortalGalleriesPage = lazy(() => import('@/pages/portal/PortalGalleriesPage').then((module) => ({ default: module.PortalGalleriesPage })));
+const PortalGalleryDetailPage = lazy(() => import('@/pages/portal/PortalGalleryDetailPage').then((module) => ({ default: module.PortalGalleryDetailPage })));
+const PortalDownloadsPage = lazy(() => import('@/pages/portal/PortalDownloadsPage').then((module) => ({ default: module.PortalDownloadsPage })));
+const PortalSettingsPage = lazy(() => import('@/pages/portal/PortalSettingsPage').then((module) => ({ default: module.PortalSettingsPage })));
 
-// Admin Dashboard
-import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
-import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
-import { AdminBookingsPage } from '@/pages/admin/AdminBookingsPage';
-import { AdminCalendarPage } from '@/pages/admin/AdminCalendarPage';
-import { AdminClientsPage } from '@/pages/admin/AdminClientsPage';
-import { AdminProjectsPage } from '@/pages/admin/AdminProjectsPage';
-import { AdminGalleriesPage } from '@/pages/admin/AdminGalleriesPage';
-import { AdminMediaPage } from '@/pages/admin/AdminMediaPage';
-import { AdminDeliveriesPage } from '@/pages/admin/AdminDeliveriesPage';
-import { AdminPrivacyIncidentsPage } from '@/pages/admin/AdminPrivacyIncidentsPage';
-import { AdminConsentsPage } from '@/pages/admin/AdminConsentsPage';
-import { AdminDataRequestsPage } from '@/pages/admin/AdminDataRequestsPage';
-import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
+const AdminLoginPage = lazy(() => import('@/pages/admin/AdminLoginPage').then((module) => ({ default: module.AdminLoginPage })));
+const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })));
+const AdminBookingsPage = lazy(() => import('@/pages/admin/AdminBookingsPage').then((module) => ({ default: module.AdminBookingsPage })));
+const AdminCalendarPage = lazy(() => import('@/pages/admin/AdminCalendarPage').then((module) => ({ default: module.AdminCalendarPage })));
+const AdminClientsPage = lazy(() => import('@/pages/admin/AdminClientsPage').then((module) => ({ default: module.AdminClientsPage })));
+const AdminProjectsPage = lazy(() => import('@/pages/admin/AdminProjectsPage').then((module) => ({ default: module.AdminProjectsPage })));
+const AdminGalleriesPage = lazy(() => import('@/pages/admin/AdminGalleriesPage').then((module) => ({ default: module.AdminGalleriesPage })));
+const AdminMediaPage = lazy(() => import('@/pages/admin/AdminMediaPage').then((module) => ({ default: module.AdminMediaPage })));
+const AdminDeliveriesPage = lazy(() => import('@/pages/admin/AdminDeliveriesPage').then((module) => ({ default: module.AdminDeliveriesPage })));
+const AdminPrivacyIncidentsPage = lazy(() => import('@/pages/admin/AdminPrivacyIncidentsPage').then((module) => ({ default: module.AdminPrivacyIncidentsPage })));
+const AdminConsentsPage = lazy(() => import('@/pages/admin/AdminConsentsPage').then((module) => ({ default: module.AdminConsentsPage })));
+const AdminDataRequestsPage = lazy(() => import('@/pages/admin/AdminDataRequestsPage').then((module) => ({ default: module.AdminDataRequestsPage })));
+const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage').then((module) => ({ default: module.AdminSettingsPage })));
+
+function PageLoading() {
+  return <div className="fvx-route-loading" role="status" aria-live="polite">FRAMVIX <span>Loading experience</span></div>;
+}
 
 export function App() {
   return (
@@ -57,189 +59,51 @@ export function App() {
       <AuthProvider>
         <ConsentProvider>
           <BrowserRouter>
-            <Routes>
-              {/* Public Website + Legal Routes */}
-              <Route element={<Layout />}>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/work" element={<WorkPage />} />
-                <Route path="/stories" element={<StoriesPage />} />
-                <Route path="/stories/project/:slug" element={<PublicProjectStoryPage />} />
-                <Route path="/stories/:slug" element={<StoryDetailPage />} />
-                <Route path="/films" element={<FilmsPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/contact" element={<ContactPage />} />
+            <Suspense fallback={<PageLoading />}>
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/work" element={<WorkPage />} />
+                  <Route path="/services" element={<ServicesPage />} />
+                  <Route path="/stories" element={<StoriesPage />} />
+                  <Route path="/stories/project/:slug" element={<PublicProjectStoryPage />} />
+                  <Route path="/stories/:slug" element={<StoryDetailPage />} />
+                  <Route path="/films" element={<FilmsPage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="/contact" element={<ContactPage />} />
+                  <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+                  <Route path="/cookie-policy" element={<CookiePolicyPage />} />
+                  <Route path="/privacy-center" element={<PrivacyCenterPage />} />
+                  <Route path="/privacy-requests" element={<PrivacyRequestsPage />} />
+                  <Route path="/grievance-redressal" element={<GrievanceRedressalPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
 
-                <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-                <Route path="/cookie-policy" element={<CookiePolicyPage />} />
-                <Route path="/privacy-center" element={<PrivacyCenterPage />} />
-                <Route path="/privacy-requests" element={<PrivacyRequestsPage />} />
-                <Route path="/grievance-redressal" element={<GrievanceRedressalPage />} />
-              </Route>
+                <Route path="/auth/set-password" element={<SetPasswordPage />} />
+                <Route path="/portal/login" element={<PortalLoginPage />} />
+                <Route path="/portal/forgot-password" element={<PortalForgotPasswordPage />} />
+                <Route path="/portal/dashboard" element={<ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login"><PortalDashboardPage /></ProtectedRoute>} />
+                <Route path="/portal/my-events" element={<ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login"><PortalEventsPage /></ProtectedRoute>} />
+                <Route path="/portal/galleries" element={<ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login"><PortalGalleriesPage /></ProtectedRoute>} />
+                <Route path="/portal/gallery/:id" element={<ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login"><PortalGalleryDetailPage /></ProtectedRoute>} />
+                <Route path="/portal/downloads" element={<ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login"><PortalDownloadsPage /></ProtectedRoute>} />
+                <Route path="/portal/settings" element={<ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login"><PortalSettingsPage /></ProtectedRoute>} />
 
-              {/* Invitation and password recovery completion */}
-              <Route path="/auth/set-password" element={<SetPasswordPage />} />
-
-              {/* Client Portal Authentication */}
-              <Route path="/portal/login" element={<PortalLoginPage />} />
-              <Route path="/portal/forgot-password" element={<PortalForgotPasswordPage />} />
-
-              {/* Protected Client Portal Routes */}
-              <Route
-                path="/portal/dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalDashboardPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/my-events"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalEventsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/galleries"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalGalleriesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/gallery/:id"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalGalleryDetailPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/downloads"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalDownloadsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/settings"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalSettingsPage />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Admin Login */}
-              <Route path="/admin/login" element={<AdminLoginPage />} />
-
-              {/* Protected Admin / Staff Routes */}
-              <Route
-                path="/admin/dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminDashboardPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/bookings"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminBookingsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/calendar"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminCalendarPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/clients"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminClientsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/projects"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminProjectsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/galleries"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminGalleriesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/media"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminMediaPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/deliveries"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminDeliveriesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/privacy"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminPrivacyIncidentsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/consents"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminConsentsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/data-requests"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminDataRequestsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/settings"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminSettingsPage />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* 404 Catch-All inside public layout */}
-              <Route element={<Layout />}>
-                <Route path="*" element={<NotFoundPage />} />
-              </Route>
-            </Routes>
-
+                <Route path="/admin/login" element={<AdminLoginPage />} />
+                <Route path="/admin/dashboard" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminDashboardPage /></ProtectedRoute>} />
+                <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminBookingsPage /></ProtectedRoute>} />
+                <Route path="/admin/calendar" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminCalendarPage /></ProtectedRoute>} />
+                <Route path="/admin/clients" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminClientsPage /></ProtectedRoute>} />
+                <Route path="/admin/projects" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminProjectsPage /></ProtectedRoute>} />
+                <Route path="/admin/galleries" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminGalleriesPage /></ProtectedRoute>} />
+                <Route path="/admin/media" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminMediaPage /></ProtectedRoute>} />
+                <Route path="/admin/deliveries" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminDeliveriesPage /></ProtectedRoute>} />
+                <Route path="/admin/privacy" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminPrivacyIncidentsPage /></ProtectedRoute>} />
+                <Route path="/admin/consents" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminConsentsPage /></ProtectedRoute>} />
+                <Route path="/admin/data-requests" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminDataRequestsPage /></ProtectedRoute>} />
+                <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login"><AdminSettingsPage /></ProtectedRoute>} />
+              </Routes>
+            </Suspense>
             <CookieConsentBanner />
             <PwaManager />
           </BrowserRouter>

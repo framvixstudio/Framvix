@@ -1,0 +1,13 @@
+.fvx-booking-cta { position:relative; overflow:hidden; border-top:1px solid rgba(255,255,255,.08); background:#101114; padding:clamp(74px,9vw,125px) 22px; color:#f5f1eb; }
+.fvx-booking-cta::before { position:absolute; inset:0; content:''; pointer-events:none; background:radial-gradient(ellipse at 50% 100%,rgba(214,139,89,.14),transparent 55%); }
+.fvx-booking-cta-inner { position:relative; width:min(900px,100%); margin:0 auto; text-align:center; }
+.fvx-booking-kicker { color:#e69b65; font-size:8px; font-weight:950; letter-spacing:.2em; }
+.fvx-booking-cta h2 { margin:22px auto 0; color:#f5f1eb; font-family:'Manrope',sans-serif; font-size:clamp(2.7rem,6vw,5.6rem); font-weight:700; letter-spacing:-.075em; line-height:.98; }
+.fvx-booking-cta p { max-width:550px; margin:21px auto 0; color:rgba(245,241,235,.56); font-size:13px; line-height:1.8; }
+.fvx-booking-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:28px; }
+.fvx-booking-primary,.fvx-booking-secondary { display:inline-flex; min-height:47px; align-items:center; gap:16px; border-radius:5px; padding:0 18px; font-size:9px; font-weight:950; letter-spacing:.09em; text-transform:uppercase; transition:transform .25s ease,background .25s ease,border-color .25s ease; }
+.fvx-booking-primary { color:#20150f; background:#e69b65; }
+.fvx-booking-primary span { font-size:15px; }
+.fvx-booking-primary:hover { transform:translateY(-3px); background:#f0ae7b; }
+.fvx-booking-secondary { border:1px solid rgba(255,255,255,.17); color:#f5f1eb; background:rgba(255,255,255,.03); }
+.fvx-booking-secondary:hover { transform:translateY(-3px); border-color:#e69b65; }
