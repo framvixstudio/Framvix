@@ -104,7 +104,7 @@ export function HomePage() {
             </Reveal>
             <Reveal delay={0.08}>
               <p>Different stories call for different ways of seeing. Choose a starting point and explore the work.</p>
-              <Link to="/services" className="fvx-text-link">All services <span>↗</span></Link>
+              <Link to="/work" className="fvx-text-link">All services <span>↗</span></Link>
             </Reveal>
           </div>
 
