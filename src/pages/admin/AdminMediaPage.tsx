@@ -33,6 +33,7 @@ export function AdminMediaPage() {
   const [uploads, setUploads] = useState<UploadProgressItem[]>([]);
   const [storeAsOriginal, setStoreAsOriginal] = useState(true);
   const [originalFiles, setOriginalFiles] = useState<File[]>([]);
+  const [maxOriginalUploadMb, setMaxOriginalUploadMb] = useState(50);
   const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
@@ -43,15 +44,31 @@ export function AdminMediaPage() {
 
     const loadAlbums = async () => {
       try {
-        const { data, error } = await supabase
-          .from('albums')
-          .select('*, projects(title, client_id, event_date)')
-          .order('created_at', { ascending: false });
-        if (error) {
-          setFeedback(`Gallery list could not be loaded: ${error.message}`);
+        const [albumResult, settingsResult] = await Promise.all([
+          supabase
+            .from('albums')
+            .select('*, projects(title, client_id, event_date)')
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('site_settings')
+            .select('value_json')
+            .eq('key', 'gallery_defaults')
+            .maybeSingle(),
+        ]);
+        if (albumResult.error) {
+          setFeedback(`Gallery list could not be loaded: ${albumResult.error.message}`);
           return;
         }
-        const list = (data as AlbumRow[]) ?? [];
+        if (settingsResult.error) {
+          setFeedback(`Upload settings could not be loaded; using the provider limit: ${settingsResult.error.message}`);
+        } else {
+          const settings = settingsResult.data?.value_json as Record<string, unknown> | null;
+          const configuredLimit = Number(settings?.maxUploadMb);
+          if (Number.isFinite(configuredLimit) && configuredLimit > 0) {
+            setMaxOriginalUploadMb(Math.min(50, Math.max(10, configuredLimit)));
+          }
+        }
+        const list = (albumResult.data as AlbumRow[]) ?? [];
         setAlbums(list);
         if (list[0]) setSelectedAlbumId(list[0].id);
       } catch (error) {
@@ -87,6 +104,7 @@ export function AdminMediaPage() {
 
     const list = Array.from(files);
     const claimedOriginals = new Set<File>();
+    const effectiveOriginalMaxBytes = Math.min(ORIGINAL_MAX_BYTES, maxOriginalUploadMb * 1024 * 1024);
     setFeedback('');
     setUploads(list.map((file) => ({ fileName: file.name, status: 'UPLOADING' })));
 
@@ -129,10 +147,10 @@ export function AdminMediaPage() {
         });
         continue;
       }
-      if (originalFile && originalFile.size > ORIGINAL_MAX_BYTES) {
+      if (originalFile && originalFile.size > effectiveOriginalMaxBytes) {
         updateItem(index, {
           status: 'ERROR',
-          message: 'The current Supabase Free plan allows uploads up to 50 MB per file. Upgrade the project plan for larger originals.',
+          message: `Original exceeds the configured ${maxOriginalUploadMb} MB limit (Supabase Free plan maximum: 50 MB per file).`,
         });
         continue;
       }
@@ -298,7 +316,7 @@ export function AdminMediaPage() {
                   />
                 </label>
                 <p className="text-[11px] leading-relaxed text-muted">
-                  Select matching originals with the same filename (extension may differ). Each preview stays under 25 MB; the current Supabase Free plan allows originals up to 50 MB per file.
+                  Select matching originals with the same filename (extension may differ). Each preview stays under 25 MB; originals are limited to {maxOriginalUploadMb} MB (maximum 50 MB on the current Supabase Free plan).
                 </p>
                 {originalFiles.length > 0 && <p className="text-[11px] text-copper">{originalFiles.length} original file(s) ready to match.</p>}
               </div>
