@@ -112,7 +112,7 @@ PWA service-worker registration is production-only. Test installation on an HTTP
 
 ## Owner configuration before public launch
 
-Update `src/data/siteConfig.ts` with actual studio WhatsApp number, booking email and phone display.
+Set the studio WhatsApp number and booking email in Admin → Settings → Brand & Contact. These values are stored in the public `contact_config` setting and the Contact page reads them from Supabase. Keep `src/data/siteConfig.ts` fallback values for phone display, Instagram, location and optional form endpoint in sync. Public Contact form submissions are stored in the Admin → Bookings → Inquiries tab; they do not automatically send a booking-notification email. Configure an email/webhook notification workflow separately if alerts are required.
 
 Complete `src/data/legalConfig.ts` and the Admin Settings with the actual legal business identity, business address and designated privacy/grievance contact. Review legal policy wording with an appropriate professional before publishing it as final.
 
