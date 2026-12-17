@@ -13,7 +13,7 @@ export function ProjectCard({ item, onSelect, className = '' }: ProjectCardProps
   const handleClick = () => onSelect?.(item);
 
   return (
-    <article className={`group relative overflow-hidden rounded-[1.5rem] border border-white/[0.09] bg-[#141419] shadow-[0_18px_55px_rgba(0,0,0,0.18)] transition-all duration-500 hover:-translate-y-1 hover:border-[#d6a36d]/35 hover:shadow-[0_28px_70px_rgba(0,0,0,0.3)] ${className}`}>
+    <article className={`group relative overflow-hidden rounded-[4px] border border-white/[0.09] bg-[#141416] shadow-none transition-all duration-500 hover:-translate-y-1 hover:border-[#ff6347]/45 ${className}`}>
       <button
         type="button"
         onClick={handleClick}
@@ -32,7 +32,7 @@ export function ProjectCard({ item, onSelect, className = '' }: ProjectCardProps
             <Expand className="h-4 w-4" strokeWidth={1.5} />
           </span>
           <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-            <span className="inline-flex rounded-full border border-[#e6b987]/25 bg-black/30 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#edc08d] backdrop-blur-md">
+            <span className="inline-flex rounded-[3px] border border-[#ff8b73]/35 bg-black/40 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#ff8b73] backdrop-blur-md">
               {item.category}
             </span>
             <h3 className="mt-3 max-w-xl font-serif text-2xl font-light leading-tight text-white sm:text-3xl">
@@ -47,7 +47,7 @@ export function ProjectCard({ item, onSelect, className = '' }: ProjectCardProps
           <span className="truncate text-[10px] font-semibold uppercase tracking-[0.17em] text-white/35">
             {item.locationLabel || 'Featured story'}
           </span>
-          <Link to={`/stories/${item.storySlug}`} className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/70 transition-colors hover:text-[#edc08d]">
+          <Link to={`/stories/${item.storySlug}`} className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/70 transition-colors hover:text-[#ff8b73]">
             Open story <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>

@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Sparkles } from 'lucide-react';
 import { EditorialImage } from '@/components/EditorialImage';
 
@@ -24,11 +25,12 @@ export function PublicPageHero({
   meta = 'Patna, India · Available across India',
   compact = false,
 }: PublicPageHeroProps) {
+  const reduceMotion = useReducedMotion();
   return (
     <section className={`fvx-public-page-hero ${compact ? 'is-compact' : ''}`}>
       <div className="fvx-public-page-hero-glow" aria-hidden="true" />
       <div className="fvx-public-page-hero-grid">
-        <div className="fvx-public-page-hero-copy">
+        <motion.div className="fvx-public-page-hero-copy" initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease: [0.22, 1, 0.36, 1] }}>
           <span className="fvx-public-kicker"><Sparkles className="h-3 w-3"/>{eyebrow}</span>
           <h1>{title}{accent && <> <em>{accent}</em></>}</h1>
           <p>{description}</p>
@@ -40,10 +42,10 @@ export function PublicPageHero({
           <a href="#collection-content" className="fvx-public-page-scroll">
             Explore the collection <ArrowDown className="h-3.5 w-3.5"/>
           </a>
-        </div>
+        </motion.div>
 
         {imageSrc && (
-          <div className="fvx-public-page-visual">
+          <motion.div className="fvx-public-page-visual" initial={reduceMotion ? false : { opacity: 0, scale: .96, x: 24 }} animate={{ opacity: 1, scale: 1, x: 0 }} transition={{ duration: .85, delay: .12, ease: [0.22, 1, 0.36, 1] }}>
             <div className="fvx-public-page-visual-frame">
               <EditorialImage
                 src={imageSrc}
@@ -62,7 +64,7 @@ export function PublicPageHero({
             <span className="fvx-public-page-visual-ring ring-a" aria-hidden="true"/>
             <span className="fvx-public-page-visual-ring ring-b" aria-hidden="true"/>
             <span className="fvx-public-page-visual-index" aria-hidden="true">F / STUDIO</span>
-          </div>
+          </motion.div>
         )}
       </div>
       <div className="fvx-public-page-hero-bottom" aria-hidden="true">

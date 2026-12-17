@@ -40,7 +40,7 @@ export function EditorialImage({
       {!loaded && !errored && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 animate-pulse bg-gradient-to-br from-charcoal via-elevated to-void"
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#1a1a1c] via-[#141416] to-[#0b0b0c]"
         />
       )}
 
@@ -48,7 +48,7 @@ export function EditorialImage({
         <div
           role="img"
           aria-label={alt}
-          className="flex h-full min-h-[200px] w-full flex-col items-center justify-center gap-3 border border-hairline bg-charcoal px-6 text-center text-muted"
+          className="flex h-full min-h-[200px] w-full flex-col items-center justify-center gap-3 border border-white/10 bg-[#141416] px-6 text-center text-muted"
         >
           <ImageOff className="h-5 w-5 text-copper/70" strokeWidth={1.5} />
           <span className="text-xs uppercase tracking-editorial">Frame Unavailable</span>
