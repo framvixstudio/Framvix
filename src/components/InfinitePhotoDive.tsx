@@ -57,7 +57,7 @@ function wrapIndex(index: number): number {
 export function InfinitePhotoDive() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const progressDotRef = useRef<HTMLIElement>(null);
+  const progressDotRef = useRef<HTMLElement>(null);
   const positionRef = useRef(0.08);
   const speedRef = useRef(0.085);
   const directionRef = useRef(1);
