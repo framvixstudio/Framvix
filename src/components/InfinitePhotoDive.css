@@ -219,7 +219,14 @@
   .fvx-dive-preview-note { bottom:29px; }
 }
 @media(max-width:760px) {
-  .fvx-infinite-dive { min-height:520px; }
+  .fvx-infinite-dive {
+    height:calc(100svh - 70px);
+    min-height:540px;
+    max-height:760px;
+    cursor:default;
+    touch-action:pan-y;
+  }
+  .fvx-dive-canvas { touch-action:pan-y; }
   .fvx-dive-nav { grid-template-columns:1fr auto; padding:20px 20px 0; }
   .fvx-dive-nav-left,.fvx-dive-nav-right { display:none!important; }
   .fvx-dive-wordmark { grid-column:1 / -1; }
