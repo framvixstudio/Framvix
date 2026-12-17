@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Reveal } from './Reveal';
+import './BookingCTA.css';
 
 interface BookingCTAProps {
   headline?: string;
