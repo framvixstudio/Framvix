@@ -11,7 +11,8 @@ SELECT
     'grievanceContactName', COALESCE(value_json ->> 'grievanceContactName', ''),
     'grievanceEmail', COALESCE(value_json ->> 'grievanceEmail', ''),
     'legalBusinessName', COALESCE(value_json ->> 'legalBusinessName', ''),
-    'legalAddress', COALESCE(value_json ->> 'legalAddress', '')
+    'legalAddress', COALESCE(value_json ->> 'legalAddress', ''),
+    'privacyPolicyVersion', COALESCE((SELECT value_json ->> 'privacyPolicyVersion' FROM public.site_settings WHERE key = 'retention_policy'), '2026.1')
   ),
   TRUE,
   updated_by
