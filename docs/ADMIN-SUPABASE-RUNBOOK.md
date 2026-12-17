@@ -8,7 +8,7 @@ This guide describes the current admin application wiring and the required first
 - Project ref: `gmruiukdcmvuckysrnkf`
 - Region: `ap-south-1`
 - Current platform status: `ACTIVE_HEALTHY` (verified 17 December 2026)
-- Live migrations: all 14 repository migrations are applied.
+- Live migrations: the first 14 repository migrations were applied as of 17 December 2026. Branch migration `20261217103000_split_public_legal_settings.sql` is new and remains pending production rollout.
 - Public tables: 22 of 22 have Row Level Security enabled.
 - Edge Functions: all seven expected functions are listed as `ACTIVE`.
 - Storage: `framvix-previews` (25 MB) and `framvix-originals` (configured bucket cap 500 MB) are both private. The organization is on Supabase Free, so the effective per-file upload cap is 50 MB and total Storage allowance is 1 GB.
@@ -68,7 +68,7 @@ Never expose service-role credentials or promote an account from client-side cod
 - `/admin/media`: upload and curate media.
 - `/admin/deliveries`: update gallery delivery state and inspect download logs.
 - `/admin/privacy`, `/admin/consents`, `/admin/data-requests`: privacy incidents, consent records, data requests and grievances.
-- `/admin/settings`: persist studio/contact/gallery/privacy configuration in `site_settings`. WhatsApp and booking email are exposed through the public `contact_config` row and automatically displayed by the Contact page; the public inquiry form creates rows in `inquiries` for the Admin → Bookings → Inquiries tab.
+- `/admin/settings`: persist studio/contact/legal/gallery/privacy configuration in `site_settings`. Booking WhatsApp/email/phone display use public `contact_config`; registered legal name/address and grievance contact use the separate public `legal_contact_config` consumed by Privacy Policy and Grievance pages. Operational gallery and retention settings remain private. The public inquiry form creates rows in `inquiries` for Admin → Bookings → Inquiries.
 
 ## Client onboarding workflow
 
@@ -98,7 +98,7 @@ Never expose service-role credentials or promote an account from client-side cod
 
 The following live checks completed on 17 December 2026:
 
-- Hosted migration history matches all 14 migrations in the current repository branch.
+- Hosted migration history matches the 14 historical migrations that existed before the current branch added `20261217103000_split_public_legal_settings.sql`. The new migration is intentionally not yet applied to production.
 - All 22 public application tables have RLS enabled.
 - Both gallery buckets are private and have the expected 25 MB / 500 MB object limits.
 - All seven expected Edge Functions are `ACTIVE`; only `public-wedding-stories` has JWT verification disabled, as intended for approved public stories.
@@ -110,6 +110,7 @@ Before launch, still complete:
 - Sign in to Admin and test a client invitation/password setup using a dedicated mailbox.
 - Test a real client account against another client's gallery to confirm isolation; test passcode, signed viewing, original downloads, ZIP export and access revocation.
 - Confirm public signup is disabled and the production Auth Site URL / redirect allow-list is set to `https://framvix.in`.
+- Test `20261217103000_split_public_legal_settings.sql` against local/staging data first. It separates the booking contact record from the legal notice record. Do not run `supabase db push` against production until the migration and app flow have been reviewed and explicitly approved.
 - Confirm Vercel production environment variables, custom-domain DNS and HTTPS for `framvix.in`.
 - Verify the public contact form reaches the Admin Inquiries tab and configure real booking email / WhatsApp details plus SMTP if email delivery is required.
 - Replace visual-study imagery with authentic, client-approved FRAMVIX photographs and films.
