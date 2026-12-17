@@ -50,7 +50,7 @@ export function AdminSettingsPage() {
             if (typeof val.defaultAllowOriginalDownload === 'boolean')
               setDefaultOriginalDl(val.defaultAllowOriginalDownload);
             if (typeof val.signedUrlTtlSeconds === 'number') setSignedUrlTtl(val.signedUrlTtlSeconds);
-            if (typeof val.maxUploadMb === 'number') setMaxUploadMb(val.maxUploadMb);
+            if (typeof val.maxUploadMb === 'number') setMaxUploadMb(Math.min(50, Math.max(10, val.maxUploadMb)));
           }
           if (row.key === 'retention_policy') {
             if (typeof val.inquiryRetentionMonths === 'number')
