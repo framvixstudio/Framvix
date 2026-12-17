@@ -24,7 +24,7 @@ export function ServicesPage() {
             {offerings.map((item, index) => (
               <motion.article
                 key={item.no}
-                className="fvx-service-detail-card grid overflow-hidden border border-[#eee5e8] bg-white md:grid-cols-[.8fr_1.2fr]"
+                className="fvx-service-detail-card grid overflow-hidden border border-white/10 bg-[#121214] md:grid-cols-[.8fr_1.2fr]"
                 initial={{ opacity:0, y:24 }}
                 whileInView={{ opacity:1, y:0 }}
                 viewport={{ once:true, amount:.15 }}
@@ -35,7 +35,7 @@ export function ServicesPage() {
                 </div>
                 <div className="flex flex-col justify-between p-7 sm:p-10">
                   <small className="text-[9px] font-bold tracking-[.2em] text-[#ff8069]">{item.no} / SERVICE</small>
-                  <div className="my-9"><h2 className="font-serif text-4xl text-[#302b36] sm:text-5xl">{item.title}</h2><p className="mt-4 max-w-xl text-sm leading-7 text-[#817887]">{item.copy}</p></div>
+                  <div className="my-9"><h2 className="font-serif text-4xl text-white sm:text-5xl">{item.title}</h2><p className="mt-4 max-w-xl text-sm leading-7 text-white/55">{item.copy}</p></div>
                   <Link to="/contact" className="fvx-text-link">Discuss your coverage <ArrowUpRight className="h-4 w-4" /></Link>
                 </div>
               </motion.article>

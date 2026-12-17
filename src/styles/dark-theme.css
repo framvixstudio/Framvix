@@ -1,0 +1,195 @@
+/* FRAMVIX DARK SYSTEM — applied globally, including the immersive home */
+:root {
+  color-scheme: dark;
+  --fvx-bg:#0b0b0c;
+  --fvx-panel:#141416;
+  --fvx-panel-raised:#1d1d20;
+  --fvx-line:#343437;
+  --fvx-text:#f4f0e8;
+  --fvx-muted:#a6a29a;
+  --fvx-accent:#ff6347;
+  --fvx-accent-soft:#ff8b73;
+  --fvx-ease:cubic-bezier(.22,1,.36,1);
+}
+html,body { min-height:100%; background:#0b0b0c !important; color:#f4f0e8; }
+body {
+  background:
+    radial-gradient(ellipse at 7% 0%,rgba(112,74,54,.095),transparent 34rem),
+    radial-gradient(ellipse at 95% 20%,rgba(66,52,78,.07),transparent 36rem),
+    #0b0b0c !important;
+  color:#f4f0e8;
+  font-family:'Manrope',system-ui,sans-serif;
+}
+h1,h2,h3,h4,.font-serif { font-family:'Cormorant Garamond',Georgia,serif; }
+button,input,textarea,select { font-family:'Manrope',system-ui,sans-serif; }
+::selection { background:rgba(255,99,71,.3); color:#f4f0e8; }
+
+/* Home remains an immersive canvas, with the same navigation used everywhere. */
+.fvx-home-shell {
+  position:relative;
+  width:100%;
+  height:100svh;
+  min-height:600px;
+  overflow:hidden;
+  background:#0b0b0c !important;
+}
+.fvx-home-shell main { width:100%; height:100svh; min-height:0; overflow:hidden !important; }
+.fvx-home-shell main > div { width:100%; height:100%; min-height:0; }
+.fvx-home-shell .film-grain { display:none; }
+.fvx-home-shell .fvx-site-header {
+  position:absolute;
+  top:18px;
+  left:50%;
+  z-index:40;
+  width:min(calc(100% - 40px),1480px);
+  transform:translateX(-50%);
+  border:1px solid rgba(244,240,232,.12);
+  border-radius:18px;
+  background:rgba(11,11,12,.78);
+  box-shadow:0 16px 48px rgba(0,0,0,.3);
+  backdrop-filter:blur(20px);
+}
+.fvx-home-shell .fvx-site-header-inner { width:100%; min-height:76px; padding:0 20px; }
+.fvx-home-shell .fvx-site-brand img { width:150px; }
+.fvx-home-shell .fvx-site-nav { gap:clamp(9px,1.4vw,22px); }
+.fvx-home-shell .fvx-site-nav a { font-size:9px; }
+.fvx-home-shell .fvx-site-actions { gap:12px; }
+.fvx-home-shell .fvx-site-actions .fvx-button-primary { min-height:42px; }
+.fvx-home-shell .fvx-nav-toggle { border-radius:13px; background:rgba(255,255,255,.035); }
+.fvx-home-shell .fvx-mobile-nav { border-radius:0 0 18px 18px; background:rgba(16,16,18,.98); }
+
+/* Deep charcoal controls over the photo dive; no white UI cards. */
+.fvx-infinite-dive { background:#0b0b0c !important; color:#f4f0e8 !important; }
+.fvx-dive-next-card,.fvx-dive-current-card {
+  border:1px solid rgba(244,240,232,.12) !important;
+  border-radius:15px !important;
+  background:rgba(17,17,20,.88) !important;
+  color:#f4f0e8 !important;
+  box-shadow:0 18px 48px rgba(0,0,0,.35) !important;
+  backdrop-filter:blur(18px);
+}
+.fvx-dive-next-card>img { border-radius:10px !important; }
+.fvx-dive-next-copy small,.fvx-dive-current-card small { color:#9d9692 !important; }
+.fvx-dive-next-copy strong,.fvx-dive-current-card strong { color:#f4f0e8 !important; }
+.fvx-dive-next-copy span,.fvx-dive-current-card em { color:#aaa39d !important; }
+.fvx-dive-next-card button { background:#ff6347 !important; color:#fff !important; }
+.fvx-dive-current-card strong span { color:#8c8581 !important; }
+.fvx-dive-pause {
+  border:1px solid rgba(244,240,232,.16) !important;
+  background:rgba(12,12,14,.76) !important;
+  color:#f4f0e8 !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.2);
+}
+.fvx-dive-chapter h1 { color:#fff !important; }
+.fvx-dive-chapter-label { color:rgba(255,255,255,.92) !important; }
+.fvx-dive-loader { background:#0b0b0c !important; color:#f4f0e8 !important; }
+
+/* Shared public pages, forms and navigation retain deep surfaces and readable contrast. */
+.fvx-public-shell { background:#09090c !important; color:#f4f0e8 !important; }
+.fvx-site-header {
+  border-color:rgba(244,240,232,.1) !important;
+  background:rgba(11,11,12,.94) !important;
+}
+.fvx-site-nav a,.fvx-client-link { color:rgba(244,240,232,.66) !important; }
+.fvx-site-nav a:hover,.fvx-site-nav a.active,.fvx-client-link:hover { color:#fff !important; }
+.fvx-mobile-nav { border-color:rgba(244,240,232,.1) !important; background:#101012 !important; }
+.fvx-mobile-nav a { color:#f4f0e8 !important; border-color:rgba(244,240,232,.08) !important; }
+.fvx-mobile-nav a.active { color:#ff8069 !important; }
+.fvx-mobile-nav small { color:#77736d !important; }
+.fvx-mobile-client-link { color:#ff8b73 !important; }
+.fvx-public-shell main section[class*="bg-void"] { background-color:#09090c !important; }
+.fvx-public-shell main section[class*="bg-charcoal"] { background-color:#111114 !important; }
+.fvx-public-shell main article[class*="bg-charcoal"],
+.fvx-public-shell main [class*="bg-[#121214]"] { background-color:#141416 !important; }
+.fvx-public-shell main [class*="text-[#302b36]"],
+.fvx-public-shell main [class*="text-[#817887]"] { color:#f4f0e8 !important; }
+.fvx-public-shell main input:not([type="checkbox"]):not([type="radio"]),
+.fvx-public-shell main textarea,.fvx-public-shell main select {
+  border-color:rgba(255,255,255,.13) !important;
+  border-radius:13px !important;
+  background:#111114 !important;
+  color:#f4f0e8 !important;
+}
+.fvx-public-shell main input::placeholder,.fvx-public-shell main textarea::placeholder { color:#7e7a7d !important; }
+.fvx-public-shell main input:focus,.fvx-public-shell main textarea:focus,.fvx-public-shell main select:focus {
+  border-color:rgba(255,99,71,.8) !important;
+  box-shadow:0 0 0 3px rgba(255,99,71,.12) !important;
+}
+.fvx-public-shell main input[type="checkbox"],.fvx-public-shell main input[type="radio"] { accent-color:#ff6347; }
+.fvx-public-shell main .fvx-empty-state {
+  border-color:rgba(255,255,255,.14);
+  background:radial-gradient(circle at 50% 0%,rgba(255,99,71,.09),transparent 60%),#111114;
+}
+.fvx-public-page-hero {
+  border-color:rgba(255,255,255,.08) !important;
+  border-radius:24px !important;
+  background:
+    radial-gradient(circle at 82% 12%,rgba(91,65,83,.18),transparent 27rem),
+    radial-gradient(circle at 12% 90%,rgba(110,67,54,.12),transparent 30rem),
+    #111114 !important;
+  box-shadow:0 18px 55px rgba(0,0,0,.16);
+}
+.fvx-public-page-hero-copy h1 { color:#f4f0e8 !important; }
+.fvx-public-page-hero-copy h1 em { color:#ff8b73 !important; }
+.fvx-public-page-hero-copy>p { color:#aaa39d !important; }
+.fvx-public-page-meta { color:#8e8883 !important; }
+.fvx-public-page-kicker,.fvx-public-kicker { color:#ff8b73 !important; }
+.fvx-public-page-visual-frame { border-color:rgba(244,240,232,.14) !important; background:#141416 !important; }
+.fvx-public-page-hero-bottom { border-color:rgba(244,240,232,.1) !important; color:#817b76 !important; }
+.fvx-section-title { color:#f4f0e8 !important; }
+.fvx-section-intro { color:#a6a29a !important; }
+.fvx-service-card,.fvx-service-detail-card { background:#141416 !important; border-color:rgba(255,255,255,.09) !important; }
+.fvx-service-card h3,.fvx-service-detail-card h2 { color:#f4f0e8 !important; }
+.fvx-service-card p,.fvx-service-detail-card p { color:#a6a29a !important; }
+.fvx-studio-band { border-color:rgba(255,255,255,.1) !important; background:linear-gradient(135deg,#171416,#111217) !important; }
+.fvx-studio-band h2 { color:#f4f0e8 !important; }
+.fvx-studio-band p { color:#a6a29a !important; }
+.fvx-booking-band { background:#ed553b !important; color:#171514 !important; }
+.fvx-booking-band h2 { color:#171514 !important; }
+.fvx-booking-band p { color:rgba(23,21,20,.78) !important; }
+
+/* Admin, client portal, and auth all use the same dark tokens. */
+.fvx-admin-app { color:#f5f1eb !important; }
+.fvx-admin-main { color:#f5f1eb !important; }
+.fvx-admin-main article,.fvx-admin-main fieldset,
+.fvx-admin-main form[class*="border"],
+.fvx-admin-main [class*="border-hairline"][class*="bg-charcoal"],
+.fvx-admin-main [class*="border-hairline"][class*="bg-void"] {
+  border-color:rgba(255,255,255,.085) !important;
+  background-color:#121317;
+}
+.fvx-admin-main input:not([type="checkbox"]):not([type="radio"]),
+.fvx-admin-main textarea,.fvx-admin-main select,
+.fvx-portal-main input:not([type="checkbox"]):not([type="radio"]),
+.fvx-portal-main textarea,.fvx-portal-main select {
+  border-color:rgba(255,255,255,.12) !important;
+  background:#090a0d !important;
+  color:#f5f1eb !important;
+}
+.fvx-portal-app { color:#f5f1eb !important; }
+.fvx-portal-header { background:rgba(9,10,13,.88) !important; }
+.fvx-portal-main article,.fvx-portal-main form[class*="border"] {
+  border-color:rgba(255,255,255,.085) !important;
+  background-color:#121317;
+}
+.fvx-auth-page { background:#09090c !important; color:#f4f0e8 !important; }
+.fvx-auth-card { border-color:rgba(255,255,255,.11) !important; background:linear-gradient(145deg,rgba(28,27,32,.96),rgba(13,13,17,.98)) !important; }
+.fvx-auth-card input { border-color:rgba(255,255,255,.13) !important;background:#090a0d !important;color:#f4f0e8 !important; }
+
+/* Small-screen navigation and cards stay usable without horizontal overflow. */
+@media(max-width:1100px) {
+  .fvx-home-shell .fvx-site-header-inner { min-height:68px; padding:0 14px; }
+  .fvx-home-shell .fvx-site-brand img { width:136px; }
+}
+@media(max-width:760px) {
+  .fvx-home-shell .fvx-site-header { top:10px; width:calc(100% - 20px); }
+  .fvx-home-shell .fvx-site-header-inner { width:100%; }
+  .fvx-dive-chapter { left:16px !important; right:16px !important; bottom:148px !important; max-width:none !important; }
+  .fvx-dive-chapter h1 { font-size:clamp(38px,10.5vw,62px) !important; }
+  .fvx-dive-bottom { right:12px !important; left:12px !important; bottom:12px !important; gap:7px !important; }
+  .fvx-dive-next-card,.fvx-dive-current-card { min-height:74px; border-radius:13px !important; }
+  .fvx-footer-main { width:calc(100% - 36px); padding-top:50px; }
+}
+@media(max-width:390px) {
+  .fvx-dive-current-card { min-width:78px !important; }
+}
