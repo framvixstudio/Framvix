@@ -38,7 +38,7 @@ export function CinematicHero() {
           </h1>
           <p>Photography and films shaped around real people, real feeling and the moments in between.</p>
           <div className="fvx-hero-actions">
-            <Link to="/work" className="fvx-hero-primary">Explore the work <span>↗</span></Link>
+            <a href="#studio-work" className="fvx-hero-primary">Explore the gallery <span>↗</span></a>
             <Link to="/contact" className="fvx-hero-secondary">Start a conversation</Link>
           </div>
           <div className="fvx-hero-meta">
@@ -74,8 +74,8 @@ export function CinematicHero() {
               <div className="fvx-camera-screen"><span>01:24</span><i /></div>
               <span className="fvx-camera-grip" />
               <span className="fvx-camera-shutter" />
-              <Link
-                to="/work"
+              <a
+                href="#studio-work"
                 aria-label="Enter the FRAMVIX gallery"
                 className="fvx-camera-lens"
               >
@@ -83,7 +83,7 @@ export function CinematicHero() {
                 <span className="fvx-lens-ring fvx-lens-ring-mid" />
                 <span className="fvx-lens-glass"><i /><b /></span>
                 <span className="fvx-lens-enter">ENTER<br />GALLERY</span>
-              </Link>
+              </a>
             </div>
             <div className="fvx-camera-side" aria-hidden="true" />
             <div className="fvx-camera-under" aria-hidden="true" />
