@@ -40,11 +40,13 @@ export function AdminMediaPage() {
       setFeedback('Supabase is not configured. Gallery media cannot be loaded.');
       return;
     }
-    supabase
-      .from('albums')
-      .select('*, projects(title, client_id, event_date)')
-      .order('created_at', { ascending: false })
-      .then(({ data, error }) => {
+
+    const loadAlbums = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('albums')
+          .select('*, projects(title, client_id, event_date)')
+          .order('created_at', { ascending: false });
         if (error) {
           setFeedback(`Gallery list could not be loaded: ${error.message}`);
           return;
@@ -52,10 +54,12 @@ export function AdminMediaPage() {
         const list = (data as AlbumRow[]) ?? [];
         setAlbums(list);
         if (list[0]) setSelectedAlbumId(list[0].id);
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         setFeedback(error instanceof Error ? error.message : 'Gallery list could not be loaded.');
-      });
+      }
+    };
+
+    void loadAlbums();
   }, []);
 
   const loadAssets = useCallback(async () => {
