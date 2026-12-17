@@ -21,7 +21,7 @@ export function PortalSettingsPage() {
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
   const [marketingUpdates, setMarketingUpdates] = useState(false);
 
-  // Separate photography publication permissions (never blocks private gallery delivery)
+  // Client-stated publication preferences (studio approval remains separate)
   const [websitePub, setWebsitePub] = useState(false);
   const [instagramPub, setInstagramPub] = useState(false);
   const [promoPub, setPromoPub] = useState(false);
@@ -30,12 +30,26 @@ export function PortalSettingsPage() {
   const [guardianConfirmed, setGuardianConfirmed] = useState(false);
   const [pubSaved, setPubSaved] = useState(false);
   const [deletionRef, setDeletionRef] = useState<string | null>(null);
+  const [activePolicyVersion, setActivePolicyVersion] = useState(legalConfig.privacyPolicyVersion);
 
   useEffect(() => {
     setFullName(profile?.full_name ?? '');
     setPhone(profile?.phone ?? clientRecord?.phone ?? '');
 
     if (!supabase || !user) return;
+
+    supabase
+      .from('site_settings')
+      .select('value_json')
+      .eq('key', 'legal_contact_config')
+      .eq('is_public', true)
+      .maybeSingle()
+      .then(({ data }) => {
+        const values = data?.value_json as Record<string, unknown> | undefined;
+        if (typeof values?.privacyPolicyVersion === 'string') {
+          setActivePolicyVersion(values.privacyPolicyVersion);
+        }
+      });
 
     supabase
       .from('notification_preferences')
@@ -139,7 +153,7 @@ export function PortalSettingsPage() {
       subject_email: user.email,
       purpose: 'CLIENT_PUBLICATION_PREFERENCES',
       status: websitePub || instagramPub || promoPub || testimonialPub ? 'GRANTED' : 'WITHDRAWN',
-      policy_version: legalConfig.privacyPolicyVersion,
+      policy_version: activePolicyVersion,
       consent_method: 'CLIENT_PORTAL_SETTINGS',
       metadata: {
         website_publication: websitePub,
@@ -278,17 +292,18 @@ export function PortalSettingsPage() {
               Separate From Your Private Gallery Delivery
             </h2>
             <p className="text-xs leading-relaxed text-muted">
-              Private gallery delivery is ALWAYS active regardless of these toggles. Grant or
-              withdraw permission for public showcases below. Note: one couple&apos;s consent does
-              not automatically grant marketing rights over identifiable wedding guests or minors.
+              Private gallery delivery is ALWAYS active regardless of these choices. Record your
+              preferences for possible public showcases below. The studio verifies the required
+              evidence and approves any publication separately; one couple&apos;s preference does not
+              authorize use of identifiable guests&apos; or minors&apos; images.
             </p>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
-                { label: 'Allow Website Portfolio Feature', state: websitePub, set: setWebsitePub },
-                { label: 'Allow Instagram / Social Media (@framvix_studio)', state: instagramPub, set: setInstagramPub },
-                { label: 'Allow Promotional Studio Use', state: promoPub, set: setPromoPub },
-                { label: 'Allow Client Testimonial Display', state: testimonialPub, set: setTestimonialPub },
+                { label: 'Request Website Portfolio Feature', state: websitePub, set: setWebsitePub },
+                { label: 'Request Instagram / Social Media (@framvix_studio)', state: instagramPub, set: setInstagramPub },
+                { label: 'Request Promotional Studio Use', state: promoPub, set: setPromoPub },
+                { label: 'Request Client Testimonial Display', state: testimonialPub, set: setTestimonialPub },
                 { label: 'Identifiable Guests Appear in Selected Frames', state: guestsPresent, set: setGuestsPresent },
                 { label: 'Guardian Consent Confirmed Where Minors Appear', state: guardianConfirmed, set: setGuardianConfirmed },
               ].map((item) => (
