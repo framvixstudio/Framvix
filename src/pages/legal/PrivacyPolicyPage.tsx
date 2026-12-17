@@ -6,8 +6,16 @@ import { legalConfig } from '@/data/legalConfig';
 import { siteConfig } from '@/data/siteConfig';
 import { supabase } from '@/lib/supabase';
 
+interface PublicLegalDetails {
+  registeredLegalName: string;
+  registeredAddress: string;
+  grievanceContactName: string;
+  grievanceEmail: string;
+  privacyPolicyVersion: string;
+}
+
 export function PrivacyPolicyPage() {
-  const [publicLegalDetails, setPublicLegalDetails] = useState({
+  const [publicLegalDetails, setPublicLegalDetails] = useState<PublicLegalDetails>({
     registeredLegalName: legalConfig.businessEntity.registeredLegalName,
     registeredAddress: legalConfig.businessEntity.registeredAddress,
     grievanceContactName: legalConfig.grievanceContact.contactPerson,
