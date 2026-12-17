@@ -76,6 +76,7 @@ test('mobile homepage preserves native page scrolling while the visual story aut
   assert.match(component, /if \(captureWheelForStory\) \{\s*stage\.addEventListener\('wheel'/);
   assert.match(component, /if \(captureWheelForStory\) \{\s*stage\.removeEventListener\('wheel'/);
   assert.match(styles, /touch-action:pan-y/);
+  assert.match(component, /href="#studio-explore"/);
   assert.match(globalStyles, /The cinematic sequence is a visual hero on phones[\s\S]*?overflow-y:auto[\s\S]*?\.fvx-home-shell \{[\s\S]*?overflow:visible/);
 });
 
