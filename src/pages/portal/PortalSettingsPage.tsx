@@ -30,7 +30,7 @@ export function PortalSettingsPage() {
   const [guardianConfirmed, setGuardianConfirmed] = useState(false);
   const [pubSaved, setPubSaved] = useState(false);
   const [deletionRef, setDeletionRef] = useState<string | null>(null);
-  const [activePolicyVersion, setActivePolicyVersion] = useState(legalConfig.privacyPolicyVersion);
+  const [activePolicyVersion, setActivePolicyVersion] = useState<string>(legalConfig.privacyPolicyVersion);
 
   useEffect(() => {
     setFullName(profile?.full_name ?? '');
