@@ -68,7 +68,7 @@ The live database check confirmed all 22 public application tables have RLS enab
 - `framvix-previews`: private bucket, 25 MB per object.
 - `framvix-originals`: private bucket, 500 MB per object.
 
-Do not make these buckets public. Private media URLs are created by the authenticated `sign-media-url` Edge Function after role, gallery, expiry and download-permission checks. The uploader accepts JPG, PNG, WebP, AVIF, MP4 and MOV; each preview upload is limited to 25 MB and each original archive is limited to 500 MB. Oversized videos must be exported to a web-ready preview before upload.
+Do not make these buckets public. Private media URLs are created by the authenticated `sign-media-url` Edge Function after role, gallery, expiry and download-permission checks. Upload a web-ready preview (JPG, PNG, WebP, AVIF, MP4 or MOV; maximum 25 MB) and optionally select its matching high-resolution original separately (JPG, PNG, WebP, AVIF, TIFF, MP4 or MOV; maximum 500 MB). Original files are matched to previews by filename without the extension. When no separate original is selected, the preview itself is archived. Oversized videos must be exported to a web-ready preview before upload.
 
 ### Edge Functions
 
