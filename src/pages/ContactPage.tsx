@@ -311,7 +311,7 @@ export function ContactPage() {
                               href={`mailto:${publicContact.email}`}
                               className="text-ivory underline decoration-copper/50 underline-offset-4 hover:text-copper"
                             >
-                              {siteConfig.contact.email}
+                              {publicContact.email}
                             </a>
                           ) : (
                             <span className="text-xs text-muted">
