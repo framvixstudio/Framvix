@@ -12,7 +12,7 @@
   font-family:'Poppins',system-ui,sans-serif;
   cursor:grab;
   user-select:none;
-  touch-action:pan-y;
+  touch-action:none;
 }
 .fvx-infinite-dive:active { cursor:grabbing; }
 .fvx-dive-canvas,

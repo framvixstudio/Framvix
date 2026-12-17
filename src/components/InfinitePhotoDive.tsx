@@ -57,7 +57,7 @@ function wrapIndex(index: number): number {
 export function InfinitePhotoDive() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const progressDotRef = useRef<HTMLSpanElement>(null);
+  const progressDotRef = useRef<HTMLElement>(null);
   const positionRef = useRef(0.08);
   const speedRef = useRef(0.085);
   const directionRef = useRef(1);
@@ -124,7 +124,7 @@ export function InfinitePhotoDive() {
             if (texture) {
               loaded.set(index, { texture, image });
               setLoadedCount(loaded.size);
-              if (!ready && (loaded.has(0) && loaded.has(1) && loaded.has(2))) setReady(true);
+              if (loaded.has(0)) setReady(true);
             }
           }
           pending.delete(index);
@@ -132,6 +132,7 @@ export function InfinitePhotoDive() {
           processQueue();
         };
         image.onerror = () => {
+          if (index === 0) { setWebglFailed(true); setReady(true); }
           pending.delete(index);
           activeLoads -= 1;
           processQueue();
@@ -154,7 +155,7 @@ export function InfinitePhotoDive() {
         const forward = wrapIndex(key - index);
         const backward = wrapIndex(index - key);
         const distance = Math.min(forward, backward);
-        if (distance > 5) {
+        if (distance > 4) {
           gl.deleteTexture(scene.texture);
           loaded.delete(key);
         }
@@ -258,7 +259,9 @@ export function InfinitePhotoDive() {
       }
       if (progressDotRef.current) {
         const progress = ((index + fraction) / total) * 100;
-        progressDotRef.current.style.top = progress + '%';
+        const stageHeight = stage.getBoundingClientRect().height;
+        const trackHeight = Math.max(0, stageHeight - 55 - 24);
+        progressDotRef.current.style.top = (55 + (progress / 100) * trackHeight) + 'px';
       }
 
       if (gl && program && uniforms && canvas.width > 0 && canvas.height > 0) {
@@ -404,7 +407,7 @@ export function InfinitePhotoDive() {
               </AnimatePresence>
             </div>
             <div className="fvx-dive-side-index" aria-hidden="true">
-              <span>THE WEDDING STORY</span><i ref={progressDotRef} /><small>01 — {String(storyScenes.length).padStart(2, '0')}</small>
+              <span>THE WEDDING STORY</span><i ref={progressDotRef} /><small>{String(current.id).padStart(2, '0')} — {String(storyScenes.length).padStart(2, '0')}</small>
             </div>
             <div className="fvx-dive-bottom">
               <div className="fvx-dive-next-card">
