@@ -185,9 +185,9 @@ export function ContactPage() {
             title="Tell us what"
             accent="you are celebrating."
             description="Share the date, place and feeling you have in mind. We will personally review your inquiry and help shape the right photography and film coverage."
-            imageSrc={contactFrame?.src}
+            imageSrc={contactFrame?.src ?? '/media/placeholders/hero-wedding.jpg'}
             imageAlt={contactFrame?.alt ?? "FRAMVIX Studio wedding photography"}
-            imageLabel="Let's begin with a conversation"
+            imageLabel={contactFrame ? "Let's begin with a conversation" : "Visual study / sample imagery"}
             meta="Patna · Available across India"
           />
 

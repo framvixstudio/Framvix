@@ -9,6 +9,7 @@ import { portfolioFrames } from '@/data/portfolio';
 
 export function AboutPage() {
   const aboutFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
+  const aboutImage = aboutFrame?.src ?? '/media/placeholders/studio-bts.jpg';
 
   return (
     <>
@@ -37,7 +38,7 @@ export function AboutPage() {
                   observe with sensitivity, guide gently when needed, and craft photographs and
                   films that stay emotionally true decades from the day they were made.
                 </p>
-                <div className="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-4 py-4 text-xs uppercase tracking-editorial text-muted">
+                <div className="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-[#eee5e8] bg-white px-4 py-4 text-xs uppercase tracking-editorial text-muted">
                   <span className="inline-flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-copper" />
                     {siteConfig.locationFull}
@@ -48,18 +49,18 @@ export function AboutPage() {
 
             <div className="lg:col-span-6">
               <Reveal delay={0.15}>
-                <div className="fvx-about-image-panel relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_55%),linear-gradient(145deg,#19181c,#09090c)]">
+                <div className="fvx-about-image-panel relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#fff1e9]">
                   <img
-                    src={aboutFrame?.src ?? siteConfig.assets.markDark}
-                    alt={aboutFrame?.alt ?? "FRAMVIX Studio brand mark"}
-                    className={`absolute inset-0 h-full w-full object-cover ${aboutFrame ? '' : 'object-contain p-10'}`}
+                    src={aboutImage}
+                    alt={aboutFrame?.alt ?? "Studio behind-the-scenes visual study"}
+                    className="absolute inset-0 h-full w-full object-cover"
                     loading="eager"
                   />
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#08090b]/90 via-[#08090b]/10 to-[#08090b]/10" />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/10 to-transparent" />
                   <div aria-hidden="true" className="absolute inset-5 rounded-[1.5rem] border border-white/[0.1]" />
                   <div className="absolute bottom-8 left-8 right-8 z-10">
-                    <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#edc08d]">The FRAMVIX perspective</span>
-                    <p className="mt-2 max-w-sm font-serif text-3xl font-light leading-tight text-white sm:text-4xl">The feeling is in the details.</p>
+                    <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#dc765f]">The FRAMVIX perspective</span>
+                    <p className="mt-2 max-w-sm font-serif text-3xl font-light leading-tight text-[#302b36] sm:text-4xl">The feeling is in the details.</p>
                   </div>
                 </div>
               </Reveal>
