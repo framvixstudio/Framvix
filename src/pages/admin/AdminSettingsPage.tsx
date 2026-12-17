@@ -20,7 +20,7 @@ export function AdminSettingsPage() {
   const [policyVersion, setPolicyVersion] = useState('2026.1');
   const [defaultOriginalDl, setDefaultOriginalDl] = useState(false);
   const [signedUrlTtl, setSignedUrlTtl] = useState(300);
-  const [maxUploadMb, setMaxUploadMb] = useState(150);
+  const [maxUploadMb, setMaxUploadMb] = useState(50);
   const [inquiryRetentionMonths, setInquiryRetentionMonths] = useState(24);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -291,11 +291,14 @@ export function AdminSettingsPage() {
                   <input
                     type="number"
                     min={10}
-                    max={500}
+                    max={50}
                     value={maxUploadMb}
                     onChange={(e) => setMaxUploadMb(Number(e.target.value))}
                     className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
                   />
+                  <p className="mt-2 text-[10px] leading-relaxed text-muted">
+                    Effective per-file limit is capped at 50 MB by the current Supabase Free plan. This setting can lower the app limit, but cannot raise the provider limit.
+                  </p>
                 </div>
               </div>
               <div>
