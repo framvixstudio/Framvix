@@ -44,7 +44,7 @@ The public key is designed for browser use; Row Level Security is the data bound
 
 ### Database
 
-The live `framvix-production` database was checked on 17 December 2026 and reports all 14 repository migrations applied:
+The live `framvix-production` database was checked on 17 December 2026 and had the first 14 repository migrations applied. This branch adds a fifteenth migration (`20261217103000_split_public_legal_settings.sql`) for the separated public Contact and legal-notice settings; that new migration has not been applied to production.
 
 1. `0001_initial_schema`
 2. `0002_rls_policies`
@@ -61,7 +61,7 @@ The live `framvix-production` database was checked on 17 December 2026 and repor
 13. `security_hardening` (`20261207175732`)
 14. `private_passcode_policy` (`20261207175828`)
 
-The live database check confirmed all 22 public application tables have RLS enabled.
+The live database check confirmed all 22 public application tables have RLS enabled. Do not run `supabase db push` against production as part of local testing; first validate the new migration against a local or staging database and review it separately before production rollout.
 
 ### Private media storage
 
@@ -112,7 +112,7 @@ PWA service-worker registration is production-only. Test installation on an HTTP
 
 ## Owner configuration before public launch
 
-Set the studio WhatsApp number and booking email in Admin → Settings → Brand & Contact. These values are stored in the public `contact_config` setting and the Contact page reads them from Supabase. Keep `src/data/siteConfig.ts` fallback values for phone display, Instagram, location and optional form endpoint in sync. Public Contact form submissions are stored in the Admin → Bookings → Inquiries tab; they do not automatically send a booking-notification email. Configure an email/webhook notification workflow separately if alerts are required.
+Set the studio WhatsApp number, public phone display and booking email in Admin → Settings → Brand & Contact. These are stored in the public `contact_config` row and read by the Contact page. Registered legal name, business address and grievance contact are kept in a separate public `legal_contact_config` row and displayed on the Privacy Policy and Grievance pages. Only enter details that the studio is ready to publish. Public Contact form submissions are stored in the Admin → Bookings → Inquiries tab; they do not automatically send a booking-notification email. Configure an email/webhook notification workflow separately if alerts are required.
 
 Complete `src/data/legalConfig.ts` and the Admin Settings with the actual legal business identity, business address and designated privacy/grievance contact. Review legal policy wording with an appropriate professional before publishing it as final.
 
@@ -133,6 +133,7 @@ Configure production Vercel environment variables with the same public Supabase 
 
 - Admin projects can publish a separate public wedding story at `/stories/project/:slug`. A story appears only when the project is explicitly published and at least one curated album has a recorded website-publication permission for the linked client.
 - Public story media comes from a curated album-level approval. Use a dedicated album containing only selected frames approved for website display; do not enable public permission on an entire private delivery album unless every included item is approved.
+- Client Portal preferences create append-only entries in `privacy_consents`; they are requests/choices, not automatic publication authorization. Only Admin/Staff can activate records in `media_publication_permissions` after reviewing retained evidence.
 - Gallery Settings records the evidence method and a studio attestation timestamp. The timestamp records when the studio entered the permission in Admin; it is not proof that the client actually consented. Retain the signed form/email/WhatsApp evidence separately.
 - Albums containing minors are excluded from public output unless guardian permission is confirmed. Individual media-level permissions, when present, override the album-level approval.
 - Album ZIP export is generated as a streamed archive with a 200 MB / 200-file cap. Larger galleries should use individual downloads or a separate studio export.
