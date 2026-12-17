@@ -6,13 +6,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/data/siteConfig';
 
 export function AdminLoginPage() {
-  const { user, role, isConfigured, signIn } = useAuth();
+  const { user, role, isConfigured, signIn, sendPasswordReset } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   if (user && (role === 'ADMIN' || role === 'STAFF')) {
     return <Navigate to="/admin/dashboard" replace />;
@@ -20,6 +22,23 @@ export function AdminLoginPage() {
   if (user && role === 'CLIENT') {
     return <Navigate to="/portal/dashboard" replace />;
   }
+
+  const handlePasswordReset = async () => {
+    setError('');
+    setNotice('');
+    if (!email.trim()) {
+      setError('Enter your studio email address first.');
+      return;
+    }
+    setResetting(true);
+    const result = await sendPasswordReset(email);
+    setResetting(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setNotice('If this address belongs to an account, a secure password reset link will arrive by email.');
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -108,9 +127,15 @@ export function AdminLoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-2 w-full border border-hairline bg-void px-4 py-3 text-sm text-ivory focus:border-copper focus:outline-none"
               />
+              <div className="mt-2 text-right">
+                <button type="button" onClick={() => void handlePasswordReset()} disabled={resetting} className="text-[11px] text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-ivory disabled:opacity-50">
+                  {resetting ? 'Sending reset link…' : 'Forgot password?'}
+                </button>
+              </div>
             </div>
 
-            {error && <p className="text-xs text-copper">{error}</p>}
+            {error && <p role="alert" className="text-xs text-copper">{error}</p>}
+            {notice && <p role="status" className="text-xs leading-relaxed text-ivory">{notice}</p>}
 
             <button
               type="submit"
