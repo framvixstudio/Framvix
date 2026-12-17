@@ -385,7 +385,7 @@ export function InfinitePhotoDive() {
       <AnimatePresence>
         {ready && (
           <>
-tion.header>
+
             <div className="fvx-dive-chapter">
               <AnimatePresence mode="wait">
                 <motion.div key={current.chapter} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.65 }}>
