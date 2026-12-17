@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight, Play } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { CinematicHero } from '@/components/CinematicHero';
 import { BookingCTA } from '@/components/BookingCTA';
-import { siteConfig } from '@/data/siteConfig';
 
 const visualFrames = [
   { src: '/media/placeholders/bridal-portrait.jpg', label: 'Portraits', title: 'The quiet in-between' },
@@ -87,7 +85,7 @@ export function HomePage() {
           <div className="fvx-section-topline"><span>03 / Moving pictures</span><span>Films that bring it all back</span></div>
           <div className="fvx-film-feature">
             <Link to="/films" className="fvx-film-poster group" aria-label="Explore FRAMVIX films">
-              <img src="/media/placeholders/framvix-hero-reel.mp4" alt="" onError={(event) => { event.currentTarget.src = '/media/placeholders/wedding-mandap.jpg'; }} />
+              <img src="/media/placeholders/wedding-mandap.jpg" alt="Wedding film visual reference" />
               <span className="fvx-film-play"><Play className="h-5 w-5 fill-current" /></span>
             </Link>
             <div className="fvx-film-copy">
