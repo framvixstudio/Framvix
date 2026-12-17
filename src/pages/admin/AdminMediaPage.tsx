@@ -41,15 +41,16 @@ export function AdminMediaPage() {
       setFeedback('Supabase is not configured. Gallery media cannot be loaded.');
       return;
     }
+    const client = supabase;
 
     const loadAlbums = async () => {
       try {
         const [albumResult, settingsResult] = await Promise.all([
-          supabase
+          client
             .from('albums')
             .select('*, projects(title, client_id, event_date)')
             .order('created_at', { ascending: false }),
-          supabase
+          client
             .from('site_settings')
             .select('value_json')
             .eq('key', 'gallery_defaults')
