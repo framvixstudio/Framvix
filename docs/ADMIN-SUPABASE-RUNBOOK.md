@@ -11,7 +11,7 @@ This guide describes the current admin application wiring and the required first
 - Live migrations: all 14 repository migrations are applied.
 - Public tables: 22 of 22 have Row Level Security enabled.
 - Edge Functions: all seven expected functions are listed as `ACTIVE`.
-- Storage: `framvix-previews` (25 MB) and `framvix-originals` (500 MB) are both private.
+- Storage: `framvix-previews` (25 MB) and `framvix-originals` (configured bucket cap 500 MB) are both private. The organization is on Supabase Free, so the effective per-file upload cap is 50 MB and total Storage allowance is 1 GB.
 
 The project was restored after being inactive. `ACTIVE_HEALTHY` confirms platform availability, not end-to-end login, invitation, upload or mobile-browser certification.
 
@@ -83,7 +83,7 @@ Never expose service-role credentials or promote an account from client-side cod
 1. Create a project and then create an album from Galleries.
 2. Set expiry, publish state, passcode and individual/album/original download permissions deliberately.
 3. Record publication permission separately before making identifiable client media public. Confirm guardian permission if minors appear.
-4. Upload web-ready previews in Media Studio (JPG, PNG, WebP, AVIF, MP4 or MOV; max 25 MB). Optionally select matching high-resolution originals separately using the same filename without the extension (JPG, PNG, WebP, AVIF, TIFF, MP4 or MOV; max 500 MB). The app stores these in the private `framvix-previews` and `framvix-originals` buckets respectively. When no separate original is selected, the preview is archived as the original.
+4. Upload web-ready previews in Media Studio (JPG, PNG, WebP, AVIF, MP4 or MOV; max 25 MB). Optionally select matching high-resolution originals separately using the same filename without the extension (JPG, PNG, WebP, AVIF, TIFF, MP4 or MOV; max 50 MB on the current Free plan). The app stores these in the private `framvix-previews` and `framvix-originals` buckets respectively. When no separate original is selected, the preview is archived as the original.
 5. Originals and previews are intended to remain private. Client viewing/downloads are routed through signed-media and download Edge Functions, which enforce account, gallery, permission and expiry checks.
 6. Update delivery status through Deliveries after review and handover.
 
