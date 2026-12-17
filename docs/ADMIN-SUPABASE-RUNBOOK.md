@@ -7,9 +7,13 @@ This guide describes the current admin application wiring and the required first
 - Supabase project: `framvix-production`
 - Project ref: `gmruiukdcmvuckysrnkf`
 - Region: `ap-south-1`
-- Current platform status at the last audit: `INACTIVE`
+- Current platform status: `ACTIVE_HEALTHY` (verified 17 December 2026)
+- Live migrations: all 14 repository migrations are applied.
+- Public tables: 22 of 22 have Row Level Security enabled.
+- Edge Functions: all seven expected functions are listed as `ACTIVE`.
+- Storage: `framvix-previews` (25 MB) and `framvix-originals` (500 MB) are both private.
 
-The project must return to `ACTIVE_HEALTHY` before the database-backed admin portal can be considered operational. While inactive, table, migration and advisor queries are unavailable; do not treat an unavailable advisor result as a clean bill of health.
+The project was restored after being inactive. `ACTIVE_HEALTHY` confirms platform availability, not end-to-end login, invitation, upload or mobile-browser certification.
 
 ## Local and Vercel environment
 
@@ -47,6 +51,8 @@ WHERE ur.user_id = u.id
 
 4. Confirm exactly one row was updated. If zero rows changed, stop and inspect the Auth user/profile/role records rather than creating a duplicate.
 5. Sign in at `/admin/login`. The account must have `profiles.account_status = 'ACTIVE'` and `user_roles.role = 'ADMIN'`.
+
+A live, privacy-preserving role-count check on 17 December 2026 found one active Admin role. Do not rerun the bootstrap UPDATE unless the currently assigned Admin is confirmed to be the wrong owner account.
 
 Never expose service-role credentials or promote an account from client-side code.
 
@@ -88,14 +94,25 @@ Never expose service-role credentials or promote an account from client-side cod
 - Seven Edge Functions are listed in Supabase metadata: `invite-client`, `toggle-client-access`, `set-gallery-passcode`, `verify-gallery-passcode`, `sign-media-url`, `download-album` and `public-wedding-stories`.
 - Sensitive functions are configured with JWT verification; `public-wedding-stories` is intentionally public read.
 
-## Verification still required after the project is active
+## Verified backend checks and remaining launch QA
 
-- Confirm hosted migration history matches the repository migrations.
-- Inspect all public tables with verbose columns/foreign keys.
-- Run Supabase Security, Performance and Health checks and resolve findings.
-- Verify Storage buckets and their RLS policies.
-- Test admin login, client invite, password setup, gallery passcode, signed media viewing, downloads and access revocation with dedicated test users.
-- Verify the contact form and email delivery.
-- Confirm the actual production domain before changing canonical metadata, Auth URLs, Vercel variables or DNS.
+The following live checks completed on 17 December 2026:
 
-At the last audit, Supabase reported the project as `INACTIVE`; hosted database checks timed out or were unavailable. Therefore code wiring and migration definitions have been reviewed, but live database health and end-to-end behaviour have not been certified.
+- Hosted migration history matches all 14 migrations in the current repository branch.
+- All 22 public application tables have RLS enabled.
+- Both gallery buckets are private and have the expected 25 MB / 500 MB object limits.
+- All seven expected Edge Functions are `ACTIVE`; only `public-wedding-stories` has JWT verification disabled, as intended for approved public stories.
+- One active Admin role is present.
+- Supabase's latest advisory reports leaked-password protection disabled (security warning). This setting is available on Pro and above; see https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection. The audit also reports unused-index notices as informational findings.
+
+Before launch, still complete:
+
+- Sign in to Admin and test a client invitation/password setup using a dedicated mailbox.
+- Test a real client account against another client's gallery to confirm isolation; test passcode, signed viewing, original downloads, ZIP export and access revocation.
+- Confirm public signup is disabled and the production Auth Site URL / redirect allow-list is set to `https://framvix.in`.
+- Confirm Vercel production environment variables, custom-domain DNS and HTTPS for `framvix.in`.
+- Verify the public contact form reaches the Admin Inquiries tab and configure real booking email / WhatsApp details plus SMTP if email delivery is required.
+- Replace visual-study imagery with authentic, client-approved FRAMVIX photographs and films.
+- Complete visual QA at desktop, tablet and narrow mobile widths, including reduced-motion and WebGL fallback behaviour.
+
+Live infrastructure and database metadata are healthy, but the public site deployment, Admin login, client-side gallery flows and real-device visual behaviour have not been certified from this environment.
