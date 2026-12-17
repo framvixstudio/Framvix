@@ -34,6 +34,7 @@ export function PortalGalleryDetailPage() {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadingAlbum, setDownloadingAlbum] = useState(false);
   const [albumDownloadError, setAlbumDownloadError] = useState('');
+  const [mediaActionError, setMediaActionError] = useState('');
 
   const fetchSignedUrls = useCallback(
     async (albumId: string, items: MediaAssetRow[], passcode: string) => {
@@ -126,25 +127,36 @@ export function PortalGalleryDetailPage() {
   const toggleFavourite = async (item: MediaAssetRow) => {
     if (!supabase || !album?.allow_favourites) return;
     const nextVal = !item.is_favourite;
+    setMediaActionError('');
     setMedia((prev) => prev.map((m) => (m.id === item.id ? { ...m, is_favourite: nextVal } : m)));
-    await supabase.from('media_assets').update({ is_favourite: nextVal }).eq('id', item.id);
+    const { error } = await supabase.from('media_assets').update({ is_favourite: nextVal }).eq('id', item.id);
+    if (error) {
+      setMedia((prev) => prev.map((m) => (m.id === item.id ? { ...m, is_favourite: item.is_favourite } : m)));
+      setMediaActionError(`Favourite could not be saved: ${error.message}`);
+    }
   };
 
   const handleDownload = async (item: MediaAssetRow, kind: 'download_preview' | 'download_original') => {
     if (!supabase || !album) return;
+    setMediaActionError('');
     setDownloadingId(item.id);
-    const { data, error } = await supabase.functions.invoke('sign-media-url', {
-      body: {
-        mediaId: item.id,
-        albumId: album.id,
-        intent: kind,
-        passcode: verifiedPasscode,
-      },
-    });
-    setDownloadingId(null);
-
-    if (!error && data?.signedUrl) {
-      window.open(data.signedUrl as string, '_blank', 'noopener,noreferrer');
+    try {
+      const { data, error } = await supabase.functions.invoke('sign-media-url', {
+        body: {
+          mediaId: item.id,
+          albumId: album.id,
+          intent: kind,
+          passcode: verifiedPasscode,
+        },
+      });
+      if (error) throw new Error(error.message);
+      if (!data?.signedUrl) throw new Error('A secure download link was not returned. Check the gallery permission and expiry settings.');
+      const opened = window.open(data.signedUrl as string, '_blank', 'noopener,noreferrer');
+      if (!opened) setMediaActionError('Your browser blocked the download tab. Allow pop-ups for this site and try again.');
+    } catch (error) {
+      setMediaActionError(error instanceof Error ? error.message : 'The media download could not be prepared. Please retry.');
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -318,6 +330,12 @@ export function PortalGalleryDetailPage() {
                 displayed media.
               </p>
             </div>
+
+            {mediaActionError && (
+              <p role="alert" className="mt-4 rounded-xl border border-red-400/25 bg-red-400/[0.06] p-3 text-xs text-red-200">
+                {mediaActionError}
+              </p>
+            )}
 
             {/* Filter Bar */}
             <div className="fvx-portal-filterbar mt-8 flex flex-wrap gap-2">
