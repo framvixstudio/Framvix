@@ -16,6 +16,7 @@ import { PublicProjectStoryPage } from '@/pages/PublicProjectStoryPage';
 import { FilmsPage } from '@/pages/FilmsPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { ContactPage } from '@/pages/ContactPage';
+import { ReviewsPage } from '@/pages/ReviewsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 // Privacy & Legal Center
@@ -50,6 +51,7 @@ import { AdminPrivacyIncidentsPage } from '@/pages/admin/AdminPrivacyIncidentsPa
 import { AdminConsentsPage } from '@/pages/admin/AdminConsentsPage';
 import { AdminDataRequestsPage } from '@/pages/admin/AdminDataRequestsPage';
 import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
+import { AdminReviewsPage } from '@/pages/admin/AdminReviewsPage';
 
 export function App() {
   return (
@@ -68,6 +70,7 @@ export function App() {
                 <Route path="/films" element={<FilmsPage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
+                <Route path="/reviews" element={<ReviewsPage />} />
 
                 <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                 <Route path="/cookie-policy" element={<CookiePolicyPage />} />
@@ -230,6 +233,15 @@ export function App() {
                 element={
                   <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
                     <AdminSettingsPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/admin/reviews"
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
+                    <AdminReviewsPage />
                   </ProtectedRoute>
                 }
               />
