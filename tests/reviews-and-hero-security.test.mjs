@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const migration = read('../supabase/migrations/20261220000000_home_hero_media_and_reviews.sql');
-const intakeMigration = read('../supabase/migrations/20261220001000_allow_private_whatsapp_review_intake.sql');
+const migration = read('../supabase/migrations/20261219190052_home_hero_media_and_reviews.sql');
+const intakeMigration = read('../supabase/migrations/20261219191854_allow_private_whatsapp_review_intake.sql');
 
 test('public reviews require consent and remain pending until studio approval', () => {
   assert.match(migration, /status = 'PENDING'/);
