@@ -78,7 +78,7 @@ export function Navbar() {
               className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-semibold text-white/70 transition-colors hover:text-white"
             >
               <LockKeyhole className="h-3.5 w-3.5" />
-              Client Access
+              Client Login
             </Link>
             <Link to="/contact" className="fvx-button-primary !min-h-0 !px-4 !py-2.5 !text-[10px]">
               Book Your Date
@@ -152,7 +152,7 @@ export function Navbar() {
                 className="fvx-button-secondary w-full"
               >
                 <LockKeyhole className="h-4 w-4" />
-                Client Gallery Login
+                Client Login
               </Link>
               <Link
                 to="/contact"

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { CinematicHero } from '@/components/CinematicHero';
+import { InstagramPresence } from '@/components/InstagramPresence';
+import { ReviewsSection } from '@/components/ReviewsSection';
 import { SectionHeading } from '@/components/SectionHeading';
 import { EditorialImage } from '@/components/EditorialImage';
 import { ProjectCard } from '@/components/ProjectCard';
@@ -14,7 +16,6 @@ import { VideoModal } from '@/components/VideoModal';
 import { portfolioFrames } from '@/data/portfolio';
 import { weddingStories } from '@/data/stories';
 import { filmsCatalog } from '@/data/films';
-import { testimonials } from '@/data/testimonials';
 import type { FilmItem, MediaAsset } from '@/types/content';
 import { siteConfig } from '@/data/siteConfig';
 
@@ -336,32 +337,9 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Section 9 — Testimonials (Rendered strictly when real client testimonials are configured) */}
-      {testimonials.length > 0 && (
-        <section className="border-t border-hairline bg-void py-24 sm:py-32">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-            <SectionHeading eyebrow="Kind Words" title="From Our Couples." align="center" />
-            <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {testimonials.map((t) => (
-                <blockquote
-                  key={t.id}
-                  className="flex flex-col justify-between border border-hairline bg-charcoal/50 p-8"
-                >
-                  <p className="font-serif text-xl font-light italic leading-relaxed text-ivory">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <footer className="mt-6 border-t border-hairline pt-4">
-                    <p className="text-sm font-medium text-ivory">{t.author}</p>
-                    <p className="mt-0.5 text-xs uppercase tracking-editorial text-copper">
-                      {t.context}
-                    </p>
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Section 9 — Instagram & Client Reviews */}
+      <InstagramPresence />
+      <ReviewsSection limit={3} showMoreLink />
 
       {/* Section 10 — Booking CTA */}
       <BookingCTA />

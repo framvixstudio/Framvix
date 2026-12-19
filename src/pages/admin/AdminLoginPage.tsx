@@ -50,13 +50,13 @@ export function AdminLoginPage() {
       />
 
       <div className="fvx-auth-page flex min-h-screen flex-col items-center justify-center px-5 py-16">
-        <Link to="/" className="fvx-auth-logo mb-8">
+        <a href={siteConfig.domain} className="fvx-auth-logo mb-8">
           <img
             src={siteConfig.assets.logoHorizontal}
             alt="FRAMVIX Studio"
             className="h-9 w-auto object-contain"
           />
-        </Link>
+        </a>
 
         <div className="fvx-auth-card mt-2 w-full max-w-md">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest2 text-copper">
@@ -125,9 +125,9 @@ export function AdminLoginPage() {
             <Link to="/portal/login" className="hover:text-ivory">
               Client Login
             </Link>
-            <Link to="/" className="hover:text-ivory">
+            <a href={siteConfig.domain} className="hover:text-ivory">
               Public Website
-            </Link>
+            </a>
           </div>
         </div>
       </div>

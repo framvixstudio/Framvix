@@ -17,6 +17,7 @@ import {
   Settings,
   ShieldAlert,
   Sparkles,
+  Star,
   UploadCloud,
   Users,
   X,
@@ -34,6 +35,7 @@ const studioNav = [
   { label: 'Galleries', path: '/admin/galleries', icon: Images, hint: 'Private albums' },
   { label: 'Media studio', path: '/admin/media', icon: UploadCloud, hint: 'Upload & curate' },
   { label: 'Deliveries', path: '/admin/deliveries', icon: PackageCheck, hint: 'Client handover' },
+  { label: 'Reviews', path: '/admin/reviews', icon: Star, hint: 'Client feedback' },
 ];
 
 const trustNav = [
@@ -152,9 +154,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link to="/" className="fvx-admin-profile-action">
+            <a href={siteConfig.domain} className="fvx-admin-profile-action">
               <ExternalLink className="h-3.5 w-3.5" /> Website
-            </Link>
+            </a>
             <button type="button" onClick={() => void handleLogout()} className="fvx-admin-profile-action is-signout">
               <LogOut className="h-3.5 w-3.5" /> Sign out
             </button>
@@ -206,9 +208,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <span className="fvx-admin-live"><span /> Workspace</span>
-              <Link to="/" className="fvx-admin-top-action hidden sm:inline-flex">
+              <a href={siteConfig.domain} className="fvx-admin-top-action hidden sm:inline-flex">
                 View website <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
+              </a>
               <span className="hidden h-8 w-px bg-white/10 sm:block" />
               <span className="fvx-admin-top-avatar" title={profile?.full_name || profile?.email || 'Admin'}>
                 {initials || 'F'}

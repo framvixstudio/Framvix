@@ -10,6 +10,8 @@ export const siteConfig = {
   brandName: 'FRAMVIX STUDIO',
   shortName: 'FRAMVIX',
   domain: 'https://framvix.in',
+  adminDomain: 'https://admin.framvix.in',
+  lensDomain: 'https://lens.framvix.in',
   headline: 'Stories Worth Reliving.',
   secondaryTagline: 'Every Frame Holds a Story.',
   serviceLine: 'Wedding Photography & Cinematography',
@@ -23,7 +25,8 @@ export const siteConfig = {
    * Authentic FRAMVIX Studio Brand Assets (located in /public/brand/)
    */
   assets: {
-    logoHorizontal: '/brand/framvix-logo-horizontal.png',
+    logoHorizontal: '/brand/framvix-logo-horizontal-dark.svg',
+    logoHorizontalOnDark: '/brand/framvix-logo-horizontal.png',
     markDark: '/brand/framvix-mark-dark.jpg',
     markLight: '/brand/framvix-mark-light.jpg',
   },
@@ -62,6 +65,7 @@ export const siteConfig = {
     { label: 'Work', path: '/work' },
     { label: 'Stories', path: '/stories' },
     { label: 'Films', path: '/films' },
+    { label: 'Reviews', path: '/reviews' },
     { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' },
   ],
