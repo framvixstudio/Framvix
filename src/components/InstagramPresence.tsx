@@ -72,7 +72,7 @@ export function InstagramPresence() {
           <a href={instagramUrl} target="_blank" rel="noreferrer" className="fvx-instagram-board" aria-label={`Visit FRAMVIX Studio on Instagram, @${handle}`}>
             <div className="fvx-instagram-board-top">
               <span className="fvx-instagram-board-mark"><Instagram size={17} /></span>
-              <span><strong>@{handle}</strong><small>FRAMVIX STUDIO · PATNA, INDIA</small></span>
+              <span><strong>@{handle}</strong><small>FRAMVIX STUDIO · STORIES WORTH RELIVING</small></span>
               <ArrowUpRight size={17} />
             </div>
             <div className="fvx-instagram-board-art">
@@ -80,7 +80,7 @@ export function InstagramPresence() {
               <div className="fvx-instagram-tile fvx-instagram-tile--photo"><span>REAL MOMENTS.<br />REAL PEOPLE.</span></div>
               <div className="fvx-instagram-tile fvx-instagram-tile--lilac"><Sparkles size={24} /><span>THE LITTLE<br />DETAILS</span></div>
             </div>
-            <div className="fvx-instagram-board-bottom"><span>GOOD STORIES, OFF THE CLOCK.</span><span>FOLLOW THE JOURNEY ↗</span></div>
+            <div className="fvx-instagram-board-bottom"><span>A LITTLE MORE FRAMVIX, EVERY DAY.</span><span>FOLLOW THE JOURNEY ↗</span></div>
           </a>
         </Reveal>
       </div>
