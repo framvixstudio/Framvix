@@ -9,9 +9,9 @@ interface BookingCTAProps {
 }
 
 export function BookingCTA({
-  headline = 'Your story could be our next favourite.',
-  description = "Planning a wedding or celebration? Let's create something timeless together.",
-  ctaLabel = 'Tell us about your event',
+  headline = 'Big day coming up? Let’s make it unforgettable.',
+  description = "Tell us what you are celebrating. We’ll bring the cameras, good energy and lots of heart.",
+  ctaLabel = 'Tell us about your celebration',
 }: BookingCTAProps) {
   return (
     <section className="fvx-home-booking-cta">
