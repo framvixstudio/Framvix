@@ -28,8 +28,8 @@ export function CinematicHero() {
             className="fvx-playful-title"
           >
             Good stories<br />
-            deserve a <em>great</em><br />
-            frame.
+            deserve a<br />
+            <em>great</em> frame.
           </motion.h1>
 
           <motion.p
