@@ -205,7 +205,7 @@ LANGUAGE SQL
 STABLE
 SECURITY INVOKER
 SET search_path = ''
-AS $
+AS $$
   SELECT
     reviews.id,
     reviews.public_name,
@@ -219,7 +219,7 @@ AS $
     AND reviews.publication_consent = TRUE
   ORDER BY reviews.is_featured DESC, reviews.created_at DESC
   LIMIT 60;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.get_public_studio_reviews() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_public_studio_reviews() TO anon, authenticated;
@@ -232,7 +232,7 @@ LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF auth.uid() IS NULL OR NOT public.is_admin_or_staff() THEN
     RAISE EXCEPTION 'Not authorized to view studio review records'
@@ -244,7 +244,7 @@ BEGIN
     FROM public.studio_reviews AS reviews
     ORDER BY reviews.created_at DESC;
 END;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.get_admin_studio_reviews() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_admin_studio_reviews() TO authenticated;
