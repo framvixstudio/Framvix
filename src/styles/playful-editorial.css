@@ -1423,3 +1423,363 @@ h1,h2,h3,h4,h5,h6,.font-serif,.font-sans,.font-editorial,
 @media (max-width:700px) {
   .fvx-hero-background-media video { object-position:60% center; }
 }
+
+
+/* ==========================================================================
+   FRAMVIX playful refresh — clear contrast, happy colour and friendly rhythm
+   Public website only. Admin/client workspace logic and media overlays stay intact.
+   ========================================================================== */
+:root {
+  --fvx-bg: #fffaf4;
+  --fvx-surface: #ffffff;
+  --fvx-text: #302a35;
+  --fvx-muted: #746b79;
+  --fvx-accent: #8b68c5;
+  --fvx-accent-strong: #7050a9;
+  --fvx-peach: #ffd5c4;
+  --fvx-coral: #ed987f;
+  --fvx-mint: #dff0df;
+  --fvx-butter: #ffedaf;
+}
+
+.fvx-public-shell,
+.fvx-public-shell main {
+  color: #302a35;
+}
+
+.fvx-public-shell main section[class*="bg-[#"],
+.fvx-public-shell main section.fvx-home-intro,
+.fvx-public-shell main section.fvx-home-work,
+.fvx-public-shell main section.fvx-home-categories-section,
+.fvx-public-shell main section.fvx-home-stories,
+.fvx-public-shell main section.fvx-home-films,
+.fvx-public-shell main section.fvx-home-why,
+.fvx-public-shell main section.fvx-home-booking-cta {
+  border-color: #eee3ed !important;
+  background-color: #fffaf4 !important;
+  background-image: linear-gradient(135deg, rgba(246,238,255,.88), rgba(255,247,237,.94) 52%, rgba(240,249,239,.82)) !important;
+  color: #302a35 !important;
+}
+
+.fvx-public-shell main section.fvx-home-intro {
+  background-image: linear-gradient(125deg,#fff1ea 0%,#fffaf4 48%,#f2ebff 100%) !important;
+}
+
+.fvx-public-shell main section.fvx-home-work {
+  background-image: linear-gradient(180deg,#fffaf4,#fff 100%) !important;
+}
+
+.fvx-public-shell main section.fvx-home-categories-section {
+  background-image: radial-gradient(ellipse at 8% 12%,rgba(255,213,196,.78),transparent 25rem),linear-gradient(135deg,#fff7ee,#f5efff 60%,#f0f8ef) !important;
+}
+
+.fvx-public-shell main section.fvx-home-stories {
+  background-image: linear-gradient(135deg,#f7f0ff,#fffaf5 58%,#fff0e8) !important;
+}
+
+.fvx-public-shell main section.fvx-home-films {
+  background-image: linear-gradient(135deg,#eff8f0,#fffaf4 54%,#f2edff) !important;
+}
+
+.fvx-public-shell main section.fvx-home-why {
+  background-image: radial-gradient(ellipse at 92% 0%,rgba(224,210,255,.75),transparent 28rem),linear-gradient(135deg,#fff8ed,#fffaf4 52%,#fef0e9) !important;
+}
+
+.fvx-public-shell main section.fvx-home-intro h2,
+.fvx-public-shell main section.fvx-home-work h2,
+.fvx-public-shell main section.fvx-home-categories-section h2,
+.fvx-public-shell main section.fvx-home-stories h2,
+.fvx-public-shell main section.fvx-home-films h2,
+.fvx-public-shell main section.fvx-home-why h2,
+.fvx-public-shell main section.fvx-home-booking-cta h2 {
+  color: #302a35 !important;
+}
+
+.fvx-public-shell main section.fvx-home-intro p,
+.fvx-public-shell main section.fvx-home-work p,
+.fvx-public-shell main section.fvx-home-categories-section p,
+.fvx-public-shell main section.fvx-home-stories p,
+.fvx-public-shell main section.fvx-home-films p,
+.fvx-public-shell main section.fvx-home-why p,
+.fvx-public-shell main section.fvx-home-booking-cta p {
+  color: #746b79 !important;
+}
+
+.fvx-section-title {
+  color: #302a35 !important;
+  font-family: "Outfit",system-ui,sans-serif !important;
+  font-size: clamp(2rem,4.2vw,3.6rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.065em !important;
+  line-height: 1.02 !important;
+}
+
+.fvx-section-subtitle {
+  color: #746b79 !important;
+  font-size: .96rem !important;
+  line-height: 1.8 !important;
+}
+
+.fvx-kicker {
+  color: #7855b2 !important;
+  font-size: .66rem !important;
+  font-weight: 850 !important;
+  letter-spacing: .12em !important;
+}
+
+.fvx-kicker::before {
+  width: .55rem !important;
+  height: .55rem !important;
+  border-radius: 50%;
+  background: #ee987f !important;
+}
+
+.fvx-button-primary {
+  border: 1px solid #7652b4 !important;
+  background: linear-gradient(115deg,#8260c2,#a681d7) !important;
+  color: #fff !important;
+  box-shadow: 0 9px 22px rgba(113,80,169,.19) !important;
+  font-size: .76rem !important;
+  font-weight: 800 !important;
+  letter-spacing: .015em !important;
+  text-transform: none !important;
+}
+
+.fvx-button-primary:hover {
+  border-color: #ed987f !important;
+  background: linear-gradient(115deg,#7652b4,#ed987f) !important;
+  box-shadow: 0 14px 28px rgba(113,80,169,.23) !important;
+}
+
+.fvx-button-secondary {
+  border: 1px solid #dfd2e8 !important;
+  background: rgba(255,255,255,.82) !important;
+  color: #4a4051 !important;
+  font-size: .76rem !important;
+  font-weight: 750 !important;
+  letter-spacing: .01em !important;
+  text-transform: none !important;
+}
+
+.fvx-home-intro-art {
+  min-height: 420px;
+  border: 1px solid #e8d9ef !important;
+  border-radius: 2rem !important;
+  background: radial-gradient(circle at 50% 20%,#fff 0%,transparent 52%),linear-gradient(145deg,#e9dcff,#ffdfd0 56%,#fff0b9) !important;
+  box-shadow: 0 22px 55px rgba(91,68,112,.12);
+}
+
+.fvx-home-intro-art > div:first-child {
+  border-color: rgba(255,255,255,.72) !important;
+}
+
+.fvx-home-intro-art img {
+  border: 8px solid rgba(255,255,255,.88);
+  border-radius: 1.5rem;
+  background: #fff;
+}
+
+.fvx-home-intro-art span,
+.fvx-home-intro-art p {
+  color: #4b3c5a !important;
+}
+
+.fvx-home-category-grid {
+  gap: 1rem !important;
+}
+
+.fvx-category-card {
+  min-height: 205px;
+  border: 1px solid rgba(89,67,103,.10) !important;
+  border-radius: 1.45rem !important;
+  padding: 1.25rem !important;
+  color: #302a35 !important;
+  box-shadow: 0 12px 30px rgba(70,51,83,.055);
+  transition: transform .22s ease,box-shadow .22s ease,border-color .22s ease !important;
+}
+
+.fvx-category-card:hover {
+  transform: translateY(-5px) rotate(-.5deg);
+  border-color: rgba(125,88,179,.28) !important;
+  box-shadow: 0 18px 36px rgba(70,51,83,.11);
+}
+
+.fvx-category-card--1 { background: linear-gradient(145deg,#ffe0d2,#fff1e8) !important; }
+.fvx-category-card--2 { background: linear-gradient(145deg,#e9ddff,#f7f0ff) !important; }
+.fvx-category-card--3 { background: linear-gradient(145deg,#fff0b8,#fff8df) !important; }
+.fvx-category-card--4 { background: linear-gradient(145deg,#dff0df,#f2faf0) !important; }
+.fvx-category-card--5 { background: linear-gradient(145deg,#dcecff,#f1f7ff) !important; }
+
+.fvx-category-card h3 {
+  color: #302a35 !important;
+  font-family: "Outfit",system-ui,sans-serif !important;
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+
+.fvx-category-card p { color: #665d6d !important; }
+.fvx-category-card > div:first-child span { color: #7654b0 !important; }
+.fvx-category-card > div:first-child svg { color: #7654b0 !important; }
+
+.fvx-why-grid {
+  display: grid;
+  grid-template-columns: repeat(1,minmax(0,1fr));
+  gap: 1rem !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.fvx-why-card {
+  min-height: 220px;
+  border: 1px solid rgba(89,67,103,.10);
+  border-radius: 1.4rem;
+  background: #fff !important;
+  padding: 1.55rem !important;
+  box-shadow: 0 12px 30px rgba(70,51,83,.055);
+  transition: transform .22s ease,box-shadow .22s ease;
+}
+
+.fvx-why-card:hover {
+  transform: translateY(-4px) rotate(-.35deg);
+  box-shadow: 0 18px 38px rgba(70,51,83,.10);
+}
+
+.fvx-why-card--1 { background: #fff0e8 !important; }
+.fvx-why-card--2 { background: #f0eaff !important; }
+.fvx-why-card--3 { background: #fff7d9 !important; }
+.fvx-why-card--4 { background: #eaf6e9 !important; }
+.fvx-why-card--5 { background: #edf3ff !important; }
+.fvx-why-card--6 { background: #ffedf3 !important; }
+
+.fvx-why-card > span {
+  display: inline-flex;
+  border-radius: 999px;
+  background: rgba(255,255,255,.72);
+  padding: .4rem .65rem;
+  color: #7654b0 !important;
+  font-size: .65rem !important;
+  font-weight: 900 !important;
+}
+
+.fvx-why-card h3 {
+  color: #302a35 !important;
+  font-family: "Outfit",system-ui,sans-serif !important;
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+
+.fvx-why-card p {
+  color: #665d6d !important;
+  font-size: .84rem;
+  line-height: 1.7;
+}
+
+.fvx-film-card {
+  overflow: hidden;
+  border: 1px solid #e9dfec !important;
+  border-radius: 1.4rem !important;
+  background: #fff !important;
+  box-shadow: 0 14px 34px rgba(70,51,83,.07);
+}
+
+.fvx-home-booking-cta {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4.5rem,8vw,7rem) 0 !important;
+  background: radial-gradient(ellipse at 5% 90%,rgba(255,213,196,.92),transparent 26rem),radial-gradient(ellipse at 95% 5%,rgba(220,207,255,.94),transparent 28rem),linear-gradient(120deg,#fff3e8,#f5edff 55%,#edf8ee) !important;
+}
+
+.fvx-home-booking-cta::before,
+.fvx-home-booking-cta::after {
+  position: absolute;
+  width: 12rem;
+  height: 12rem;
+  border: 1px dashed rgba(117,83,174,.3);
+  border-radius: 42% 58% 55% 45%;
+  content: "";
+  pointer-events: none;
+}
+
+.fvx-home-booking-cta::before { top: -5rem; left: -4rem; transform: rotate(22deg); }
+.fvx-home-booking-cta::after { right: -4rem; bottom: -6rem; transform: rotate(-18deg); }
+
+.fvx-home-booking-cta > div,
+.fvx-home-booking-cta > div > div { position: relative; z-index: 1; }
+
+.fvx-home-booking-cta h2 {
+  max-width: 900px;
+  font-family: "Outfit",system-ui,sans-serif !important;
+  font-size: clamp(2.65rem,6vw,5.5rem) !important;
+  font-weight: 850 !important;
+  letter-spacing: -.075em !important;
+  line-height: .98 !important;
+}
+
+.fvx-home-booking-cta > div > div > span {
+  border: 1px solid #e5d8ed !important;
+  background: rgba(255,255,255,.78) !important;
+  color: #7654b0 !important;
+  letter-spacing: .08em !important;
+}
+
+.fvx-home-booking-cta p {
+  color: #6d6372 !important;
+  font-size: 1rem !important;
+}
+
+.fvx-home-booking-cta .fvx-button-secondary {
+  border-color: #d8c9e8 !important;
+}
+
+.fvx-reviews-section {
+  background: radial-gradient(ellipse at 95% 12%,rgba(220,200,255,.30),transparent 30rem),linear-gradient(120deg,#fffaf4,#fff 55%,#fff0e8) !important;
+}
+
+.fvx-reviews-section .fvx-section-title { max-width: 680px; }
+.fvx-reviews-empty {
+  min-height: 150px;
+  border-style: solid;
+  border-color: #e6d9f1;
+  background: rgba(255,255,255,.72);
+  color: #7654b0;
+}
+.fvx-reviews-empty h3 { color: #302a35 !important; }
+.fvx-reviews-empty p { color: #746b79 !important; }
+.fvx-review-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: .5rem;
+  border: 1px solid #d9c9ea;
+  border-radius: 999px;
+  background: #f6f0ff;
+  padding: .55rem .85rem;
+  color: #7654b0;
+  font-size: .68rem;
+  font-weight: 800;
+  transition: background .2s ease,transform .2s ease;
+}
+.fvx-review-retry:hover { transform: translateY(-1px); background: #eee4ff; }
+
+.fvx-instagram-section {
+  border-color: #ece1ef !important;
+  background: radial-gradient(ellipse at 4% 100%,rgba(255,203,181,.34),transparent 26rem),linear-gradient(120deg,#fff4e9,#f3edff 60%,#f2f8ee) !important;
+}
+
+@media (min-width: 640px) {
+  .fvx-why-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 1024px) {
+  .fvx-why-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  .fvx-home-intro-art { min-height: 350px; }
+  .fvx-why-card { min-height: 0; }
+  .fvx-home-booking-cta { padding: 4.5rem 0 !important; }
+  .fvx-home-booking-cta h2 { font-size: clamp(2.45rem,11vw,3.5rem) !important; }
+}
