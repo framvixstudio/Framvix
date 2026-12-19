@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   Check,
@@ -13,12 +13,7 @@ import { SEO } from '@/components/SEO';
 import { PublicPageHero } from '@/components/PublicPageHero';
 import { portfolioFrames } from '@/data/portfolio';
 import { Reveal } from '@/components/Reveal';
-import {
-  buildWhatsAppLink,
-  hasConfiguredEmail,
-  hasConfiguredWhatsApp,
-  siteConfig,
-} from '@/data/siteConfig';
+import { siteConfig } from '@/data/siteConfig';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { legalConfig } from '@/data/legalConfig';
 
@@ -63,10 +58,47 @@ export function ContactPage() {
   >('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [publicWhatsAppNumber, setPublicWhatsAppNumber] = useState(siteConfig.contact.whatsappNumber);
+  const [publicPhoneDisplay, setPublicPhoneDisplay] = useState(siteConfig.contact.phoneDisplay);
+  const [publicBookingEmail, setPublicBookingEmail] = useState(siteConfig.contact.email);
+  const [publicInstagramHandle, setPublicInstagramHandle] = useState(siteConfig.instagramHandle);
+  const [lastSubmittedWhatsAppLink, setLastSubmittedWhatsAppLink] = useState<string | null>(null);
 
-  const whatsappConfigured = hasConfiguredWhatsApp();
-  const emailConfigured = hasConfiguredEmail();
+  useEffect(() => {
+    let active = true;
+    const loadPublicContact = async () => {
+      if (!supabase) return;
+      const { data } = await supabase
+        .from('site_settings')
+        .select('key, value_json')
+        .in('key', ['studio_profile', 'contact_config'])
+        .eq('is_public', true);
+
+      if (!active || !data) return;
+      for (const row of data) {
+        const value = row.value_json as Record<string, unknown>;
+        if (row.key === 'studio_profile' && typeof value.instagram === 'string') {
+          setPublicInstagramHandle(value.instagram.startsWith('@') ? value.instagram : `@${value.instagram}`);
+        }
+        if (row.key === 'contact_config') {
+          if (typeof value.whatsappNumber === 'string') setPublicWhatsAppNumber(value.whatsappNumber);
+          if (typeof value.phoneDisplay === 'string') setPublicPhoneDisplay(value.phoneDisplay);
+          if (typeof value.email === 'string') setPublicBookingEmail(value.email);
+        }
+      }
+    };
+    void loadPublicContact();
+    return () => { active = false; };
+  }, []);
+
+  const whatsappDigits = publicWhatsAppNumber.replace(/\\D/g, '');
+  const whatsappConfigured = whatsappDigits.length >= 8;
+  const emailConfigured = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(publicBookingEmail.trim());
   const endpointConfigured = siteConfig.contact.formEndpoint.trim().length > 0;
+  const publicInstagramUrl = `https://www.instagram.com/${publicInstagramHandle.replace(/^@/, '')}/`;
+  const buildPublicWhatsAppLink = (message: string) => whatsappConfigured
+    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(message)}`
+    : null;
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -114,6 +146,7 @@ export function ContactPage() {
 
     setStatus('submitting');
     setErrorMessage('');
+    const whatsappLinkForSubmission = buildPublicWhatsAppLink(formattedInquiryText);
 
     try {
       if (supabase && isSupabaseConfigured) {
@@ -144,6 +177,7 @@ export function ContactPage() {
       }
 
       setStatus('delivered');
+      setLastSubmittedWhatsAppLink(whatsappLinkForSubmission);
       setForm(initialForm);
     } catch {
       setStatus('error');
@@ -163,9 +197,9 @@ export function ContactPage() {
     }
   };
 
-  const whatsappDirectLink = buildWhatsAppLink(formattedInquiryText);
+  const whatsappDirectLink = buildPublicWhatsAppLink(formattedInquiryText);
   const mailtoDirectLink = emailConfigured
-    ? `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
+    ? `mailto:${publicBookingEmail}?subject=${encodeURIComponent(
         `Booking Inquiry: ${form.eventType} — ${form.name}`
       )}&body=${encodeURIComponent(formattedInquiryText)}`
     : null;
@@ -221,12 +255,12 @@ export function ContactPage() {
                         </dt>
                         <dd className="mt-1">
                           <a
-                            href={siteConfig.instagramUrl}
+                            href={publicInstagramUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-ivory underline decoration-copper/50 underline-offset-4 transition-colors hover:text-copper"
                           >
-                            {siteConfig.instagramHandle}
+                            {publicInstagramHandle}
                           </a>
                         </dd>
                       </div>
@@ -241,16 +275,12 @@ export function ContactPage() {
                         <dd className="mt-1">
                           {whatsappConfigured ? (
                             <a
-                              href={
-                                buildWhatsAppLink(
-                                  'Hello FRAMVIX Studio, I would like to inquire about booking a shoot.'
-                                ) ?? '#'
-                              }
+                              href={buildPublicWhatsAppLink('Hello FRAMVIX Studio, I would like to inquire about booking a shoot.') ?? '#'}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-ivory underline decoration-copper/50 underline-offset-4 hover:text-copper"
                             >
-                              {siteConfig.contact.phoneDisplay || 'Message on WhatsApp'}
+                              {publicPhoneDisplay || publicWhatsAppNumber || 'Message on WhatsApp'}
                             </a>
                           ) : (
                             <span className="text-xs text-muted">
@@ -271,10 +301,10 @@ export function ContactPage() {
                         <dd className="mt-1">
                           {emailConfigured ? (
                             <a
-                              href={`mailto:${siteConfig.contact.email}`}
+                              href={`mailto:${publicBookingEmail}`}
                               className="text-ivory underline decoration-copper/50 underline-offset-4 hover:text-copper"
                             >
-                              {siteConfig.contact.email}
+                              {publicBookingEmail}
                             </a>
                           ) : (
                             <span className="text-xs text-muted">
@@ -521,6 +551,11 @@ export function ContactPage() {
                         <p className="mt-1 text-xs text-muted">
                           FRAMVIX Studio will review your dates and follow up shortly.
                         </p>
+                        {lastSubmittedWhatsAppLink && (
+                          <a href={lastSubmittedWhatsAppLink} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full border border-copper/40 px-4 py-2 text-xs font-semibold text-copper hover:bg-copper/10">
+                            <MessageCircle className="h-3.5 w-3.5" /> Continue this inquiry on WhatsApp
+                          </a>
+                        )}
                       </div>
                     </div>
                   )}
