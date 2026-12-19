@@ -17,6 +17,7 @@ import {
   Settings,
   ShieldAlert,
   Sparkles,
+  Star,
   UploadCloud,
   Users,
   X,
@@ -34,6 +35,7 @@ const studioNav = [
   { label: 'Galleries', path: '/admin/galleries', icon: Images, hint: 'Private albums' },
   { label: 'Media studio', path: '/admin/media', icon: UploadCloud, hint: 'Upload & curate' },
   { label: 'Deliveries', path: '/admin/deliveries', icon: PackageCheck, hint: 'Client handover' },
+  { label: 'Reviews', path: '/admin/reviews', icon: Star, hint: 'Client feedback' },
 ];
 
 const trustNav = [
