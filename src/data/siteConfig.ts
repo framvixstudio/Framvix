@@ -65,6 +65,7 @@ export const siteConfig = {
     { label: 'Work', path: '/work' },
     { label: 'Stories', path: '/stories' },
     { label: 'Films', path: '/films' },
+    { label: 'Reviews', path: '/reviews' },
     { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' },
   ],
