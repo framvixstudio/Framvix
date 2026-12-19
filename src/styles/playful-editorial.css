@@ -1,4 +1,4 @@
-/* FRAMVIX Playful Editorial System
+/* FRAMVIX Playful Website System
    Fresh visual language for the existing production application.
    Functionality, route structure and access controls remain untouched. */
 
@@ -1707,7 +1707,7 @@ h1,h2,h3,h4,h5,h6,.font-serif,.font-sans,.font-editorial,
 .fvx-home-booking-cta::before { top: -5rem; left: -4rem; transform: rotate(22deg); }
 .fvx-home-booking-cta::after { right: -4rem; bottom: -6rem; transform: rotate(-18deg); }
 
-.fvx-home-booking-cta > div,
+.fvx-home-booking-cta > div:not([aria-hidden="true"]),
 .fvx-home-booking-cta > div > div { position: relative; z-index: 1; }
 
 .fvx-home-booking-cta h2 {
