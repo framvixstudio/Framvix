@@ -22,8 +22,8 @@ export function AdminSettingsPage() {
   const [signedUrlTtl, setSignedUrlTtl] = useState(300);
   const [maxUploadMb, setMaxUploadMb] = useState(150);
   const [inquiryRetentionMonths, setInquiryRetentionMonths] = useState(24);
-  const [heroMediaUrl, setHeroMediaUrl] = useState('');
-  const [heroMediaType, setHeroMediaType] = useState<'image' | 'video'>('image');
+  const [heroMediaUrl, setHeroMediaUrl] = useState('/media/placeholders/framvix-hero-reel.mp4');
+  const [heroMediaType, setHeroMediaType] = useState<'image' | 'video'>('video');
   const [heroMediaEnabled, setHeroMediaEnabled] = useState(true);
   const [heroMediaPoster, setHeroMediaPoster] = useState('/media/placeholders/hero-wedding.jpg');
   const [heroFile, setHeroFile] = useState<File | null>(null);
