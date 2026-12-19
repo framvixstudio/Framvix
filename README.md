@@ -53,7 +53,7 @@ The public key is designed for browser use; Row Level Security is the data bound
 
 ### Database
 
-The connected production project has 14 applied migrations. This branch adds one additive timestamped migration that is pending review/application:
+The connected production project has 16 applied migrations, including the two additive review/media migrations below:
 
 1. `0001_initial_schema`
 2. `0002_rls_policies`
@@ -69,9 +69,10 @@ The connected production project has 14 applied migrations. This branch adds one
 12. `0012_consent_aware_public_stories`
 13. `20261207175732_security_hardening`
 14. `20261207175828_private_passcode_policy`
-15. `20261220000000_home_hero_media_and_reviews` (branch migration; not yet applied to production)
+15. `20261219190052_home_hero_media_and_reviews`
+16. `20261220001000_allow_private_whatsapp_review_intake`
 
-All existing public application tables have RLS enabled. The new migration adds RLS to `studio_reviews`.
+All existing public application tables have RLS enabled. The new migrations add RLS to `studio_reviews` and narrowly scoped public/admin review access.
 
 ### Public homepage media
 
