@@ -61,7 +61,7 @@ export function ContactPage() {
   const [publicWhatsAppNumber, setPublicWhatsAppNumber] = useState(siteConfig.contact.whatsappNumber);
   const [publicPhoneDisplay, setPublicPhoneDisplay] = useState(siteConfig.contact.phoneDisplay);
   const [publicBookingEmail, setPublicBookingEmail] = useState(siteConfig.contact.email);
-  const [publicInstagramHandle, setPublicInstagramHandle] = useState(siteConfig.instagramHandle);
+  const [publicInstagramHandle, setPublicInstagramHandle] = useState<string>(siteConfig.instagramHandle);
   const [lastSubmittedWhatsAppLink, setLastSubmittedWhatsAppLink] = useState<string | null>(null);
 
   useEffect(() => {
