@@ -20,7 +20,7 @@ test('public review feed uses invoker security and only approved consented recor
 });
 
 test('public roles cannot select review contact or moderation columns', () => {
-  assert.match(migration, /GRANT SELECT \([\s\S]*?public_name,[\s\S]*?is_featured\) ON TABLE public\.studio_reviews TO anon, authenticated/);
+  assert.match(migration, /GRANT SELECT \([\s\S]*?public_name,[\s\S]*?is_featured\s*\)\s*ON TABLE public\.studio_reviews TO anon, authenticated/);
   assert.doesNotMatch(migration, /GRANT SELECT ON TABLE public\.studio_reviews TO anon/);
   assert.match(migration, /REVOKE ALL ON TABLE public\.studio_reviews FROM PUBLIC, anon, authenticated/);
 });
@@ -45,7 +45,7 @@ test('homepage and admin screens are wired to the same hero media setting', () =
   assert.match(hero, /home_hero_media/);
   assert.match(hero, /autoPlay muted loop playsInline/);
   assert.match(settings, /home_hero_media/);
-  assert.match(settings, /storage\.from\('framvix-public-site'\)/);
+  assert.match(settings, /supabase\.storage\s*\.from\('framvix-public-site'\)/);
 });
 
 test('public review forms and admin moderation use the expected secure paths', () => {
