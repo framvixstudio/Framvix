@@ -1204,7 +1204,7 @@ h1,h2,h3,h4,h5,h6,.font-serif,.font-sans,.font-editorial,
 .fvx-instagram-tile span { font-size:.74rem;font-weight:900;letter-spacing:.1em;line-height:1.22; }
 .fvx-instagram-tile--peach { background:linear-gradient(145deg,#ffd5c3,#ffe9d7);color:#674a42; }
 .fvx-instagram-tile--lilac { background:linear-gradient(145deg,#ded0fa,#f2eaff);color:#58466f; }
-.fvx-instagram-tile--photo { grid-row:span 2;justify-content:flex-end;background:linear-gradient(160deg,rgba(33,28,38,.04),rgba(33,28,38,.62)),url('/media/placeholders/framvix-hero-reel.mp4'),linear-gradient(135deg,#d9c5b5,#80665c);background-size:cover;background-position:center;color:white; }
+.fvx-instagram-tile--photo { grid-row:span 2;justify-content:flex-end;background:linear-gradient(160deg,rgba(33,28,38,.04),rgba(33,28,38,.62)),url('/media/placeholders/hero-wedding.jpg'),linear-gradient(135deg,#d9c5b5,#80665c);background-size:cover;background-position:center;color:white; }
 .fvx-instagram-tile--photo::before { position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(35,29,38,.48));content:""; }
 .fvx-instagram-tile--photo span { position:relative;z-index:1; }
 .fvx-instagram-board-bottom { display:flex;justify-content:space-between;gap:.5rem;padding:.95rem .35rem .3rem;color:#938998;font-size:.48rem;font-weight:900;letter-spacing:.11em; }
@@ -1410,4 +1410,16 @@ h1,h2,h3,h4,h5,h6,.font-serif,.font-sans,.font-editorial,
   .fvx-admin-review-toolbar select { width:100%; }
   .fvx-reviews-summary { width:fit-content; }
   .fvx-review-rating-input { align-items:flex-start;flex-direction:column; }
+}
+
+
+/* Video background sits behind all hero collage and editorial copy. */
+.fvx-hero-background-media { z-index:0; }
+.fvx-playful-hero::before { z-index:1; }
+.fvx-playful-hero-grid,.fvx-playful-hero-foot { z-index:2; }
+.fvx-playful-copy { position:relative;z-index:3; }
+.fvx-playful-art { position:relative;z-index:2; }
+.fvx-hero-background-media video { object-position:center 45%; }
+@media (max-width:700px) {
+  .fvx-hero-background-media video { object-position:60% center; }
 }
