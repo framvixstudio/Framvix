@@ -20,11 +20,11 @@ export function SectionHeading({
   return (
     <Reveal className={`flex max-w-3xl flex-col ${alignment} ${className}`}>
       {eyebrow && <span className="fvx-kicker">{eyebrow}</span>}
-      <h2 className="mt-4 font-serif text-4xl font-light leading-[0.98] tracking-[-0.035em] text-[#f5f1eb] sm:text-5xl lg:text-6xl">
+      <h2 className="fvx-section-title mt-4">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-5 max-w-2xl text-sm leading-7 text-white/50 sm:text-base sm:leading-8">
+        <p className="fvx-section-subtitle mt-5 max-w-2xl">
           {subtitle}
         </p>
       )}

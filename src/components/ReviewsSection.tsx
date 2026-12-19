@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MessageSquareQuote, Star } from 'lucide-react';
+import { ArrowRight, MessageSquareQuote, RefreshCw, Star } from 'lucide-react';
 import { SectionHeading } from '@/components/SectionHeading';
 import { Reveal } from '@/components/Reveal';
 import { supabase } from '@/lib/supabase';
@@ -24,11 +24,14 @@ export function ReviewsSection({ limit = 3, showMoreLink = true }: ReviewsSectio
   const [reviews, setReviews] = useState<PublicStudioReview[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
 
     const loadReviews = async () => {
+      setLoading(true);
+      setLoadError('');
       if (!supabase) {
         if (active) {
           setLoadError('Reviews will appear here once the studio database is connected.');
@@ -51,7 +54,7 @@ export function ReviewsSection({ limit = 3, showMoreLink = true }: ReviewsSectio
 
     void loadReviews();
     return () => { active = false; };
-  }, []);
+  }, [retryCount]);
 
   const visibleReviews = reviews.slice(0, limit);
   const averageRating = reviews.length
@@ -64,8 +67,8 @@ export function ReviewsSection({ limit = 3, showMoreLink = true }: ReviewsSectio
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading
             eyebrow="Kind words, kept close"
-            title="Stories told by the people who lived them."
-            subtitle="The sweetest part of the work is hearing how it felt to be there. These are real words shared by our clients."
+            title="Our clients said it better than we ever could."
+            subtitle="The hugs, happy tears and lovely little details do not end when the celebration does. Here are a few words from the people who shared their day with us."
           />
           <div className="fvx-reviews-summary">
             <span className="fvx-reviews-summary-icon"><MessageSquareQuote className="h-5 w-5" /></span>
@@ -113,7 +116,12 @@ export function ReviewsSection({ limit = 3, showMoreLink = true }: ReviewsSectio
           <div className="fvx-reviews-empty mt-10">
             <MessageSquareQuote size={24} />
             <h3>Every lovely story starts with a first hello.</h3>
-            <p>{loadError || 'Our first approved client reviews will find their place here soon.'}</p>
+            <p>{loadError || 'Our first approved client reviews will find their place here soon. Be the first to share a little love.'}</p>
+            {loadError && (
+              <button type="button" className="fvx-review-retry" onClick={() => setRetryCount((count) => count + 1)}>
+                <RefreshCw size={13} /> Try loading again
+              </button>
+            )}
           </div>
         )}
 
