@@ -18,12 +18,8 @@ SET public = TRUE,
     file_size_limit = 157286400,
     allowed_mime_types = EXCLUDED.allowed_mime_types;
 
-DROP POLICY IF EXISTS framvix_public_site_media_read ON storage.objects;
-CREATE POLICY framvix_public_site_media_read
-  ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'framvix-public-site');
-
+-- The bucket is public, so media is served by public object URL. Deliberately
+-- do not add an object-listing SELECT policy for anonymous visitors.
 DROP POLICY IF EXISTS framvix_public_site_media_admin_insert ON storage.objects;
 CREATE POLICY framvix_public_site_media_admin_insert
   ON storage.objects
@@ -122,6 +118,13 @@ CREATE POLICY studio_reviews_admin_manage
   USING (public.is_admin_or_staff())
   WITH CHECK (public.is_admin_or_staff());
 
+DROP POLICY IF EXISTS studio_reviews_public_read ON public.studio_reviews;
+CREATE POLICY studio_reviews_public_read
+  ON public.studio_reviews
+  FOR SELECT
+  TO anon, authenticated
+  USING (status = 'APPROVED' AND publication_consent = TRUE);
+
 DROP POLICY IF EXISTS studio_reviews_public_submit ON public.studio_reviews;
 CREATE POLICY studio_reviews_public_submit
   ON public.studio_reviews
@@ -143,8 +146,10 @@ CREATE POLICY studio_reviews_public_submit
     AND (contact_phone IS NULL OR char_length(trim(contact_phone)) BETWEEN 7 AND 25)
   );
 
--- Public visitors can submit a review but cannot read contact details or moderation fields.
+-- Least-privilege browser access. Visitors can insert only submission fields
+-- and read only the public columns of approved, consented reviews.
 REVOKE ALL ON TABLE public.studio_reviews FROM PUBLIC, anon, authenticated;
+
 GRANT INSERT (
   client_name,
   public_name,
@@ -154,10 +159,38 @@ GRANT INSERT (
   contact_email,
   contact_phone,
   publication_consent
-) ON TABLE public.studio_reviews TO anon, authenticated;
-GRANT SELECT, UPDATE, DELETE ON TABLE public.studio_reviews TO authenticated;
+) ON TABLE public.studio_reviews TO anon;
 
--- A narrowly scoped SECURITY DEFINER function exposes only approved, consented public fields.
+-- Authenticated clients may submit reviews too. Admin/staff inserts can also
+-- record the source as WHATSAPP; RLS still blocks client moderation fields.
+GRANT INSERT ON TABLE public.studio_reviews TO authenticated;
+
+GRANT SELECT (
+  id,
+  public_name,
+  event_type,
+  rating,
+  review_text,
+  created_at,
+  is_featured
+) ON TABLE public.studio_reviews TO anon, authenticated;
+
+GRANT UPDATE (
+  public_name,
+  event_type,
+  rating,
+  review_text,
+  publication_consent,
+  status,
+  source,
+  is_featured,
+  internal_notes,
+  approved_at,
+  approved_by
+) ON TABLE public.studio_reviews TO authenticated;
+GRANT DELETE ON TABLE public.studio_reviews TO authenticated;
+
+-- Public feed runs with the caller's column grants and RLS policy.
 CREATE OR REPLACE FUNCTION public.get_public_studio_reviews()
 RETURNS TABLE (
   id UUID,
@@ -170,9 +203,9 @@ RETURNS TABLE (
 )
 LANGUAGE SQL
 STABLE
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = ''
-AS $$
+AS $
   SELECT
     reviews.id,
     reviews.public_name,
@@ -186,10 +219,35 @@ AS $$
     AND reviews.publication_consent = TRUE
   ORDER BY reviews.is_featured DESC, reviews.created_at DESC
   LIMIT 60;
-$$;
+$;
 
 REVOKE ALL ON FUNCTION public.get_public_studio_reviews() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_public_studio_reviews() TO anon, authenticated;
+
+-- Full review records, including contact details, are returned only after an
+-- explicit active ADMIN/STAFF role check inside this narrowly scoped RPC.
+CREATE OR REPLACE FUNCTION public.get_admin_studio_reviews()
+RETURNS SETOF public.studio_reviews
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.is_admin_or_staff() THEN
+    RAISE EXCEPTION 'Not authorized to view studio review records'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+    SELECT reviews.*
+    FROM public.studio_reviews AS reviews
+    ORDER BY reviews.created_at DESC;
+END;
+$;
+
+REVOKE ALL ON FUNCTION public.get_admin_studio_reviews() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_admin_studio_reviews() TO authenticated;
 
 COMMENT ON TABLE public.studio_reviews IS
   'Client-submitted reviews. Public display is admin-moderated and requires explicit publication consent. Contact details remain private.';
