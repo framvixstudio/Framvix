@@ -66,10 +66,7 @@ export function AdminReviewsPage() {
       setLoading(false);
       return;
     }
-    const { data, error } = await supabase
-      .from('studio_reviews')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const { data, error } = await supabase.rpc('get_admin_studio_reviews');
     if (error) {
       setLoadError(error.message);
     } else {
