@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ConsentProvider } from '@/contexts/ConsentContext';
@@ -60,7 +60,7 @@ export function App() {
             <Routes>
               {/* Public Website + Legal Routes */}
               <Route element={<Layout />}>
-                <Route path="/" element={<HomePage />} />
+                <Route path="/" element={window.location.hostname === "admin.framvix.in" ? <Navigate to="/admin/login" replace /> : <HomePage />} />
                 <Route path="/work" element={<WorkPage />} />
                 <Route path="/stories" element={<StoriesPage />} />
                 <Route path="/stories/project/:slug" element={<PublicProjectStoryPage />} />
