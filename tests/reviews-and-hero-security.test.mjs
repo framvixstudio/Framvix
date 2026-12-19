@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const migration = read('../supabase/migrations/20261220000000_home_hero_media_and_reviews.sql');
+const intakeMigration = read('../supabase/migrations/20261220001000_allow_private_whatsapp_review_intake.sql');
 
 test('public reviews require consent and remain pending until studio approval', () => {
   assert.match(migration, /status = 'PENDING'/);
@@ -23,6 +24,14 @@ test('public roles cannot select review contact or moderation columns', () => {
   assert.match(migration, /GRANT SELECT \([\s\S]*?public_name,[\s\S]*?is_featured\s*\)\s*ON TABLE public\.studio_reviews TO anon, authenticated/);
   assert.doesNotMatch(migration, /GRANT SELECT ON TABLE public\.studio_reviews TO anon/);
   assert.match(migration, /REVOKE ALL ON TABLE public\.studio_reviews FROM PUBLIC, anon, authenticated/);
+});
+
+test('admin can store private WhatsApp feedback while public submissions require consent', () => {
+  assert.match(intakeMigration, /auth\.uid\(\) IS NOT NULL AND public\.is_admin_or_staff\(\)/);
+  assert.match(intakeMigration, /OR publication_consent = TRUE/);
+  assert.match(intakeMigration, /status = 'PENDING'/);
+  assert.match(intakeMigration, /approved_at IS NULL/);
+  assert.match(intakeMigration, /is_featured = FALSE/);
 });
 
 test('private review details are returned only by a guarded admin RPC', () => {
