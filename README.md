@@ -1,6 +1,6 @@
 # FRAMVIX Studio
 
-FRAMVIX Studio is a responsive photography, film and storytelling website with a studio workspace and private client portal. The visual system uses a playful pastel foundation with expressive editorial typography.
+FRAMVIX Studio is a responsive photography, film and storytelling website with a studio workspace and private client portal. The visual system uses a playful pastel foundation, expressive editorial layouts and one consistent Outfit type family.
 
 ## Domain architecture
 
@@ -12,8 +12,9 @@ The main website and admin workspace use this codebase. Lens remains independent
 
 ## Applications
 
-- Public portfolio: `/`, `/work`, `/stories`, `/films`, `/about`, `/contact`
-- Admin workspace: `/admin/login`, `/admin/dashboard`
+- Public portfolio: `/`, `/work`, `/stories`, `/films`, `/about`, `/contact`, `/reviews`
+- Public client login: `/portal/login` (the only account entry advertised on public pages)
+- Admin workspace: `/admin/login`, `/admin/dashboard`, `/admin/reviews`
 - Client portal: `/portal/login`, `/portal/dashboard`
 - Account invitation/password setup: `/auth/set-password`
 - Privacy centre: `/privacy-policy`, `/cookie-policy`, `/privacy-center`, `/privacy-requests`, `/grievance-redressal`
@@ -52,7 +53,7 @@ The public key is designed for browser use; Row Level Security is the data bound
 
 ### Database
 
-The current project has 12 applied migrations:
+The current project has 12 migrations already applied in the connected production project; the new branch includes one additive migration pending review/application:
 
 1. `0001_initial_schema`
 2. `0002_rls_policies`
@@ -66,8 +67,16 @@ The current project has 12 applied migrations:
 10. `0010_vault_gallery_passcode_pepper`
 11. `0011_future_proof_media_favourite_guard`
 12. `0012_consent_aware_public_stories`
+13. `0013_home_hero_media_and_reviews` (branch migration; not yet applied to production)
 
-All 22 public application tables have RLS enabled.
+All existing public application tables have RLS enabled. The new migration adds RLS to `studio_reviews`.
+
+### Public homepage media
+
+- `framvix-public-site`: public bucket used only for approved homepage hero media; uploads are restricted to ADMIN accounts and the `home-hero/` path.
+- Admin Settings lets an ADMIN upload a hero image or video, preview it, enable/disable it, and publish the chosen media via the public `home_hero_media` setting.
+- Videos use muted, looping, inline playback; reduced-motion users receive the configured poster image instead.
+- Do not place private client delivery files in this bucket. Keep the private preview/original buckets below private.
 
 ### Private media storage
 
@@ -134,6 +143,15 @@ Configure production Vercel environment variables with the same public Supabase 
 - Supabase leaked-password protection is not enabled on the Free plan; current Supabase documentation lists that protection as available on Pro and above.
 - Supabase Security/Health advisors returned no findings in the latest check; the Auth leaked-password setting remains the known warning.
 - Never claim a private gallery is secure based on an unlisted URL or a client-side hidden button alone.
+
+## Homepage reviews and social presence
+
+- The homepage loads only reviews returned by `get_public_studio_reviews()`; only reviews with `status = APPROVED` and explicit publication consent can appear.
+- The public `/reviews` page accepts client submissions. New reviews are pending by default and are not displayed until a studio ADMIN/STAFF member reviews them.
+- Client contact email/phone and internal moderation notes are private. The public feed returns only public name, event type, rating, text, date and featured flag; the admin uses an authorization-checked RPC for the private record.
+- Admin `/admin/reviews` manages website reviews and manually records reviews received via WhatsApp. Approval is disabled unless publication consent is recorded.
+- Admin Settings stores the Instagram handle and WhatsApp number in public-approved `site_settings` entries. The public site builds Instagram and WhatsApp links from those values.
+- Booking enquiry forms continue to save into the existing `inquiries` table. WhatsApp is a click-to-chat handoff, not an automated incoming-message webhook; incoming WhatsApp messages must be recorded by the studio using the review inbox when they contain review feedback.
 
 ## Current product follow-ups
 
