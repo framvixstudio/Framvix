@@ -22,39 +22,39 @@ import { siteConfig } from '@/data/siteConfig';
 const whyFramvixPillars = [
   {
     number: '01',
-    title: 'Emotion-Driven Storytelling',
+    title: 'We notice the little things',
     description:
-      'We watch for the unspoken gestures—a parent’s quiet breath, a fleeting glance during the pheras, and laughter that cannot be staged.',
+      'We look for the real stuff: your people laughing, a proud parent getting emotional and the moments nobody planned.',
   },
   {
     number: '02',
-    title: 'Creative Visual Direction',
+    title: 'Your day, your kind of magic',
     description:
-      'Every frame is composed with architectural balance, intentional negative space, and timeless shadow-and-light depth.',
+      'No one-size-fits-all poses. We make space for your personalities, your traditions and your own kind of fun.',
   },
   {
     number: '03',
-    title: 'Attention to Detail',
+    title: 'The tiny details matter',
     description:
-      'From heirloom weave and dark mehndi to ambient candlelight, we document the textures that bring your memory back in full.',
+      'The flowers, the bangles, the decor, the happy mess backstage—we love the little things that make your day yours.',
   },
   {
     number: '04',
-    title: 'Professional Photography',
+    title: 'Colours that feel like you',
     description:
-      'True-to-skin color science and fine-art darkroom restraint so your photographs feel dignified decades from today.',
+      'We keep skin tones natural and colours full of life, so your photos still feel like you years from now.',
   },
   {
     number: '05',
-    title: 'Cinematic Filmmaking',
+    title: 'Films with all the feels',
     description:
-      'Narrative-led wedding films shaped by natural sound, measured pacing, and atmospheric color grading—never generic highlight templates.',
+      'Your vows, the music, the laughter and the dance floor. We bring the day back to life, not just into a montage.',
   },
   {
     number: '06',
-    title: 'Personalized Experiences',
+    title: 'A team that feels like family',
     description:
-      'We take on select celebrations so every couple receives unhurried preparation, thoughtful guidance, and calm presence on the day.',
+      'From planning to posing to delivery, we keep communication clear and the experience easy for you and your family.',
   },
 ];
 
@@ -92,7 +92,7 @@ export function HomePage() {
       {/* Section 3 — Brand Introduction */}
       <section
         id="brand-introduction"
-        className="border-t border-hairline bg-void py-24 sm:py-32"
+        className="fvx-home-intro border-t py-16 sm:py-20"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12">
           <div className="lg:col-span-6">
@@ -110,8 +110,7 @@ export function HomePage() {
                 uniquely yours.
               </p>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted/85">
-                Rooted in Patna and travelling across India, we work quietly in the midst of the
-                joy—framing weddings with editorial restraint and cinematic honesty.
+                Rooted in Patna and happy to travel across India, we bring the cameras, good energy and a little extra care to every celebration.
               </p>
               <div className="mt-9">
                 <Link
@@ -127,7 +126,7 @@ export function HomePage() {
 
           <div className="lg:col-span-6">
             <Reveal delay={0.12}>
-              <div className="relative mx-auto flex min-h-[430px] max-w-xl items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_54%),linear-gradient(145deg,#18171a,#0b0b0e_72%)] p-8 sm:min-h-[500px]">
+              <div className="fvx-home-intro-art relative mx-auto flex min-h-[430px] max-w-xl items-center justify-center overflow-hidden rounded-[2rem] border p-8 sm:min-h-[500px]">
                 <div aria-hidden="true" className="absolute inset-7 rounded-[1.5rem] border border-white/[0.07]" />
                 <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d6a36d]/15 sm:h-96 sm:w-96" />
                 <div className="relative z-10 flex flex-col items-center text-center">
@@ -144,13 +143,13 @@ export function HomePage() {
 
       {/* Section 4 — Featured Work */}
       {featuredFrames.length > 0 && (
-      <section className="border-t border-hairline bg-charcoal/50 py-24 sm:py-32">
+      <section className="fvx-home-work border-t py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <SectionHeading
-              eyebrow="Selected Portfolio"
-              title="A Collection of Beautiful Stories."
-              subtitle="Editorial frames curated across weddings, pre-weddings, and intimate celebrations."
+              eyebrow="Fresh from the frame"
+              title="A few moments we absolutely loved."
+              subtitle="A little peek at the smiles, happy chaos and beautiful details we have been lucky to capture."
             />
             <Reveal delay={0.1}>
               <Link
@@ -185,19 +184,19 @@ export function HomePage() {
       )}
 
       {/* Section 5 — Photography Categories */}
-      <section className="border-t border-white/[0.07] bg-[#0d0d11] py-24 sm:py-32">
+      <section className="fvx-home-categories-section border-t py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <SectionHeading
-            eyebrow="What we capture"
-            title="Every celebration has its own rhythm."
-            subtitle="Explore the kind of stories we love to frame. The portfolio will feature only photographs and films from real FRAMVIX assignments."
+            eyebrow="A little bit of everything"
+            title="Your kind of celebration. Our kind of happy."
+            subtitle="From the big shaadi energy to the tiny in-between moments, these are the stories we love being part of."
           />
-          <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="fvx-home-category-grid mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
             {homeCategories.map((category, index) => (
               <Reveal key={category.category} delay={index * 0.05}>
                 <Link
                   to={`/work?category=${encodeURIComponent(category.category)}`}
-                  className="group flex h-full min-h-[190px] flex-col justify-between rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.055] to-white/[0.015] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#d6a36d]/35 hover:from-[#d6a36d]/[0.09]"
+                  className={`fvx-category-card fvx-category-card--${index + 1} group flex h-full flex-col justify-between`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold tracking-[0.22em] text-[#d6a36d]">0{index + 1}</span>
@@ -216,13 +215,13 @@ export function HomePage() {
 
       {/* Section 6 — Wedding Stories */}
       {featuredStories.length > 0 && (
-      <section className="border-t border-hairline bg-charcoal/40 py-24 sm:py-32">
+      <section className="fvx-home-stories border-t py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <SectionHeading
-              eyebrow="Editorial Journals"
-              title="Every Love Story Deserves Its Own Frame."
-              subtitle="Step inside complete celebrations—told chapter by chapter through still photographs and motion."
+              eyebrow="The whole happy story"
+              title="Real weddings. Real people. All the feels."
+              subtitle="Take a closer look at the days, families and little details that made each celebration one of a kind."
             />
             <Reveal delay={0.1}>
               <Link
@@ -248,13 +247,13 @@ export function HomePage() {
 
       {/* Section 7 — Cinematic Films */}
       {featuredFilms.length > 0 && (
-      <section className="border-t border-hairline bg-void py-24 sm:py-32">
+      <section className="fvx-home-films border-t py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <SectionHeading
-              eyebrow="Cinematography"
-              title="Feel Every Moment Again."
-              subtitle="Motion studies graded in warm darkroom tones—designed to preserve voice, atmosphere, and emotion."
+              eyebrow="Press play"
+              title="The smiles move. The memories stay."
+              subtitle="Watch the hugs, happy tears, dance-floor madness and all the little sounds that make a day yours."
             />
             <Reveal delay={0.1}>
               <Link
@@ -270,7 +269,7 @@ export function HomePage() {
           <div className="mt-14 grid grid-cols-1 gap-7 lg:grid-cols-3">
             {featuredFilms.map((film, idx) => (
               <Reveal key={film.id} delay={idx * 0.08}>
-                <article className="group border border-hairline bg-charcoal/50">
+                <article className="fvx-film-card group border">
                   <button
                     type="button"
                     onClick={() => setActiveFilm(film)}
@@ -313,17 +312,17 @@ export function HomePage() {
       )}
 
       {/* Section 8 — Why FRAMVIX */}
-      <section className="border-t border-hairline bg-charcoal/40 py-24 sm:py-32">
+      <section className="fvx-home-why border-t py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <SectionHeading
-            eyebrow="Craft & Ethos"
-            title="Why Couples Choose FRAMVIX."
-            subtitle="No fabricated claims—only deliberate visual craft, sincere presence, and respect for your celebration."
+            eyebrow="Why folks pick us"
+            title="Good people. Good pictures. Great memories."
+            subtitle="We keep things thoughtful, relaxed and full of heart—from the first hello to the final gallery."
           />
 
-          <div className="mt-14 grid grid-cols-1 gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-3">
+          <div className="fvx-why-grid mt-10">
             {whyFramvixPillars.map((pillar, idx) => (
-              <Reveal key={pillar.number} delay={idx * 0.05} className="bg-void p-8 sm:p-10">
+              <Reveal key={pillar.number} delay={idx * 0.05} className={`fvx-why-card fvx-why-card--${idx + 1}`}>
                 <span className="text-xs font-medium uppercase tracking-widest2 text-copper">
                   {pillar.number}
                 </span>
