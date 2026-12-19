@@ -442,7 +442,7 @@ h1, h2, h3, h4, .font-editorial {
   font-weight:800;
   letter-spacing:-.07em;
 }
-.fvx-public-page-hero-copy h1 em { color:var(--fvx-accent);font-family:"Playfair Display",Georgia,serif;font-weight:500; }
+.fvx-public-page-hero-copy h1 em { color:var(--fvx-accent);font-family:"DM Sans",Georgia,serif;font-weight:500; }
 .fvx-public-page-hero-copy > p { color:var(--fvx-muted); }
 .fvx-public-kicker { color:var(--fvx-accent-strong); }
 .fvx-public-kicker svg { color:var(--fvx-coral); }
@@ -599,7 +599,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-admin-menu-button { border-color:#e2d5ef;background:#f4edff;color:#7858ad; }
 .fvx-admin-mobile-overlay { background:rgba(48,39,52,.24); }
 .fvx-admin-main h1 { color:var(--fvx-text) !important;font-weight:800; }
-.fvx-admin-main h1 em { color:var(--fvx-accent);font-family:"Playfair Display",Georgia,serif;font-weight:500; }
+.fvx-admin-main h1 em { color:var(--fvx-accent);font-family:"DM Sans",Georgia,serif;font-weight:500; }
 .fvx-admin-main > div:first-child:has(> h1),
 .fvx-admin-main > div:first-child:has(> div > h1) { border-color:#e9e1e9; }
 .fvx-admin-main > div:first-child:has(> h1)::after,
@@ -669,7 +669,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-dashboard-hero-content > p { color:#776f7b !important; }
 .fvx-dashboard-hero-art { opacity:.56; }
 .fvx-dashboard-hero-secondary { border-color:#e4d9eb;background:#fff;color:#6f6475; }
-.fvx-dashboard-section-head h2 { color:var(--fvx-text) !important;font-family:"Playfair Display",Georgia,serif; }
+.fvx-dashboard-section-head h2 { color:var(--fvx-text) !important;font-family:"DM Sans",Georgia,serif; }
 .fvx-dashboard-section-head h2 span { color:#916dc1 !important; }
 .fvx-dashboard-section-meta { color:#978d99; }
 .fvx-dashboard-stat,
@@ -729,7 +729,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-portal-main h1,
 .fvx-portal-main h2 { color:var(--fvx-text) !important; }
 .fvx-portal-main h1 { font-weight:800; }
-.fvx-portal-main h1 em { color:var(--fvx-accent);font-family:"Playfair Display",Georgia,serif;font-weight:500; }
+.fvx-portal-main h1 em { color:var(--fvx-accent);font-family:"DM Sans",Georgia,serif;font-weight:500; }
 .fvx-portal-main p { color:var(--fvx-muted); }
 .fvx-portal-main [class*="text-white"],
 .fvx-portal-main [class*="text-ivory"] { color:var(--fvx-text) !important; }
