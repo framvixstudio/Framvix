@@ -70,7 +70,7 @@ The connected production project has 16 applied migrations, including the two ad
 13. `20261207175732_security_hardening`
 14. `20261207175828_private_passcode_policy`
 15. `20261219190052_home_hero_media_and_reviews`
-16. `20261220001000_allow_private_whatsapp_review_intake`
+16. `20261219191854_allow_private_whatsapp_review_intake`
 
 All existing public application tables have RLS enabled. The new migrations add RLS to `studio_reviews` and narrowly scoped public/admin review access.
 
