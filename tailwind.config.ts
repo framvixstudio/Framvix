@@ -14,7 +14,7 @@ export default {
         hairline: '#ECE3E9',
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        serif: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       letterSpacing: {
