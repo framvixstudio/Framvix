@@ -91,9 +91,9 @@ export function ContactPage() {
     return () => { active = false; };
   }, []);
 
-  const whatsappDigits = publicWhatsAppNumber.replace(/\\D/g, '');
+  const whatsappDigits = publicWhatsAppNumber.replace(/\D/g, '');
   const whatsappConfigured = whatsappDigits.length >= 8;
-  const emailConfigured = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(publicBookingEmail.trim());
+  const emailConfigured = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(publicBookingEmail.trim());
   const endpointConfigured = siteConfig.contact.formEndpoint.trim().length > 0;
   const publicInstagramUrl = `https://www.instagram.com/${publicInstagramHandle.replace(/^@/, '')}/`;
   const buildPublicWhatsAppLink = (message: string) => whatsappConfigured
@@ -309,7 +309,7 @@ export function ContactPage() {
                           ) : (
                             <span className="text-xs text-muted">
                               Direct booking email pending — use the form alongside or DM{' '}
-                              {siteConfig.instagramHandle}.
+                              {publicInstagramHandle}.
                             </span>
                           )}
                         </dd>
@@ -616,7 +616,7 @@ export function ContactPage() {
                         )}
 
                         <a
-                          href={siteConfig.instagramUrl}
+                          href={publicInstagramUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 border border-hairline px-4 py-2.5 text-xs uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
