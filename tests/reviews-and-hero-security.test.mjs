@@ -53,7 +53,8 @@ test('public review forms and admin moderation use the expected secure paths', (
   const feed = read('../src/components/ReviewsSection.tsx');
   const admin = read('../src/pages/admin/AdminReviewsPage.tsx');
   assert.match(form, /publication_consent: true/);
-  assert.match(form, /from\('studio_reviews'\)\.insert/);\n  assert.doesNotMatch(form, /status:\s*'APPROVED'/);
+  assert.match(form, /from\('studio_reviews'\)\.insert/);
+  assert.doesNotMatch(form, /status:\s*'APPROVED'/);
   assert.match(feed, /get_public_studio_reviews/);
   assert.match(admin, /get_admin_studio_reviews/);
   assert.match(admin, /publication_consent/);
