@@ -14,17 +14,17 @@ export function BookingCTA({
   ctaLabel = 'Tell us about your event',
 }: BookingCTAProps) {
   return (
-    <section className="relative overflow-hidden border-t border-white/[0.07] bg-[#0d0d11] py-24 sm:py-32">
+    <section className="fvx-home-booking-cta">
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(214,163,109,0.12),transparent_58%)]" />
       <div className="relative mx-auto max-w-5xl px-5 text-center sm:px-8">
         <Reveal>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#d6a36d]/20 bg-[#d6a36d]/[0.07] px-4 py-2 text-[9px] font-bold uppercase tracking-[0.22em] text-[#edc08d]">
+          <span className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.12em]">
             <Sparkles className="h-3.5 w-3.5" /> Let's make it memorable
           </span>
-          <h2 className="mx-auto mt-7 max-w-4xl font-serif text-4xl font-light leading-[0.98] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
+          <h2 className="mx-auto mt-7 max-w-4xl">
             {headline}
           </h2>
-          <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-white/50 sm:text-base">{description}</p>
+          <p className="mx-auto mt-6 max-w-xl text-sm leading-7 sm:text-base">{description}</p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Link to="/contact" className="fvx-button-primary">{ctaLabel} <ArrowUpRight className="h-4 w-4" /></Link>
             <Link to="/stories" className="fvx-button-secondary">Explore stories</Link>
