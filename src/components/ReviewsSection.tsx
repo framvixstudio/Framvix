@@ -67,8 +67,8 @@ export function ReviewsSection({ limit = 3, showMoreLink = true }: ReviewsSectio
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading
             eyebrow="Kind words, kept close"
-            title="Stories told by the people who lived them."
-            subtitle="The sweetest part of the work is hearing how it felt to be there. These are real words shared by our clients."
+            title="Our clients said it better than we ever could."
+            subtitle="The hugs, happy tears and lovely little details do not end when the celebration does. Here are a few words from the people who shared their day with us."
           />
           <div className="fvx-reviews-summary">
             <span className="fvx-reviews-summary-icon"><MessageSquareQuote className="h-5 w-5" /></span>
