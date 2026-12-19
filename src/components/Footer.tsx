@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Camera, Instagram, Lock, MapPin, Shield, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Instagram, Lock, MapPin, Shield, Smartphone, Sparkles } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
 import { useConsent } from '@/contexts/ConsentContext';
 import { triggerInstallModal } from './PwaManager';
@@ -30,10 +30,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 rounded-[2rem] border border-white/[0.07] bg-white/[0.018] p-6 sm:p-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:p-10">
           <div className="lg:col-span-4">
             <Link to="/" aria-label="FRAMVIX Studio Home" className="inline-flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#d6a36d]/25 bg-[#d6a36d]/[0.08]">
-                <Camera className="h-5 w-5 text-[#edc08d]" />
-              </span>
-              <img src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" className="h-8 w-auto object-contain" />
+              <img src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" className="h-9 w-auto object-contain" />
             </Link>
             <p className="mt-6 max-w-sm font-serif text-2xl font-light italic text-white/90">
               &ldquo;{siteConfig.secondaryTagline}&rdquo;
@@ -91,7 +88,19 @@ export function Footer() {
 
         <div className="mt-6 flex flex-col gap-3 px-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/30 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {currentYear} {siteConfig.brandName}. All rights reserved.</p>
-          <p>Made with care in {siteConfig.locationShort}</p>
+          <p className="flex flex-wrap items-center gap-1.5">
+            <span>Made with care in {siteConfig.locationShort}</span>
+            <span aria-hidden="true">·</span>
+            <span>Website by</span>
+            <a
+              href="https://aslicreative.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-[#edc08d] transition-colors hover:text-white"
+            >
+              AsliCreative
+            </a>
+          </p>
         </div>
       </div>
     </footer>
