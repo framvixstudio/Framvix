@@ -10,6 +10,8 @@ export const siteConfig = {
   brandName: 'FRAMVIX STUDIO',
   shortName: 'FRAMVIX',
   domain: 'https://framvix.in',
+  adminDomain: 'https://admin.framvix.in',
+  lensDomain: 'https://lens.framvix.in',
   headline: 'Stories Worth Reliving.',
   secondaryTagline: 'Every Frame Holds a Story.',
   serviceLine: 'Wedding Photography & Cinematography',
