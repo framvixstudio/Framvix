@@ -37,7 +37,7 @@ body {
 }
 
 h1, h2, h3, h4, .font-editorial {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "DM Sans", system-ui, sans-serif;
   text-wrap: balance;
 }
 
@@ -318,7 +318,8 @@ h1, h2, h3, h4, .font-editorial {
   font-weight:800;
   letter-spacing:.13em;
 }
-.fvx-playful-eyebrow span { width:.48rem;height:.48rem;border-radius:50%;background:var(--fvx-coral);box-shadow:0 0 0 4px rgba(238,152,125,.15); }
+.fvx-playful-eyebrow > span:first-child { width:.48rem;height:.48rem;flex:0 0 .48rem;border-radius:50%;background:var(--fvx-coral);box-shadow:0 0 0 4px rgba(238,152,125,.15); }
+.fvx-playful-eyebrow > span:last-child { display:inline; width:auto;height:auto;flex:0 1 auto; }
 .fvx-playful-title {
   margin:1.45rem 0 1.15rem;
   color:var(--fvx-text);
@@ -331,7 +332,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-playful-title em {
   display:inline-block;
   color:var(--fvx-accent);
-  font-family:"Playfair Display",Georgia,serif;
+  font-family:"DM Sans",system-ui,sans-serif;
   font-weight:500;
   letter-spacing:-.065em;
 }
@@ -995,4 +996,82 @@ h1, h2, h3, h4, .font-editorial {
 }
 .fvx-public-shell main .fixed.inset-0[class*="bg-void/95"] [class*="bg-void/"] {
   background:rgba(9,9,13,.82) !important;
+}
+
+
+/* Final typography and small-screen layout corrections. */
+html, body, button, input, textarea, select, option {
+  font-family:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+h1,h2,h3,h4,h5,h6,.font-serif,.font-sans,.font-editorial,
+.fvx-playful-title,.fvx-playful-title em,
+.fvx-public-page-hero-copy h1,.fvx-public-page-hero-copy h1 em,
+.fvx-admin-main h1,.fvx-admin-main h1 em,
+.fvx-portal-main h1,.fvx-portal-main h1 em {
+  font-family:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+.fvx-playful-title em,
+.fvx-public-page-hero-copy h1 em,
+.fvx-admin-main h1 em,
+.fvx-portal-main h1 em {
+  font-style:italic;
+  font-weight:700;
+}
+
+.fvx-auth-logo {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:10.5rem;
+  min-height:3.7rem;
+  border:1px solid #e9e1e9;
+  border-radius:1.1rem;
+  background:#fff;
+  padding:.55rem .85rem;
+  box-shadow:0 8px 24px rgba(63,48,69,.06);
+}
+.fvx-auth-logo img {
+  display:block;
+  width:auto;
+  max-width:100%;
+  height:2.35rem;
+  object-fit:contain;
+}
+
+.fvx-playful-eyebrow {
+  max-width:100%;
+  gap:.55rem;
+  white-space:nowrap;
+  font-size:clamp(.54rem,2.5vw,.62rem);
+  letter-spacing:.11em;
+}
+.fvx-playful-hero-grid > * { min-width:0; }
+.fvx-playful-title {
+  max-width:100%;
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
+.fvx-playful-art { min-width:0; }
+.fvx-playful-frame img { width:100%;height:100%;object-fit:cover; }
+
+@media (max-width:700px) {
+  .fvx-playful-eyebrow { gap:.45rem;padding:.52rem .68rem;font-size:clamp(.5rem,2.35vw,.6rem);letter-spacing:.085em; }
+  .fvx-playful-title { font-size:clamp(3.15rem,12.7vw,4.5rem);line-height:.96;letter-spacing:-.075em; }
+  .fvx-playful-hero-grid { gap:1.1rem; }
+  .fvx-playful-copy { width:100%; }
+  .fvx-playful-intro { max-width:31rem; }
+  .fvx-playful-actions { gap:.65rem; }
+  .fvx-playful-note { margin-top:1.2rem; }
+  .fvx-playful-art { min-height:clamp(320px,98vw,390px); }
+  .fvx-playful-frame.is-main { height:77%; }
+  .fvx-auth-page { padding-left:1rem;padding-right:1rem;padding-top:max(2.2rem,env(safe-area-inset-top));padding-bottom:max(2rem,env(safe-area-inset-bottom)); }
+  .fvx-auth-card { width:100%;max-width:27rem;padding:clamp(1.15rem,5vw,1.65rem); }
+  .fvx-auth-logo { margin-bottom:1.25rem; }
+}
+@media (max-width:390px) {
+  .fvx-playful-eyebrow { gap:.38rem;letter-spacing:.065em;font-size:.49rem; }
+  .fvx-playful-title { font-size:clamp(3rem,12.4vw,3.35rem); }
+  .fvx-playful-hero-grid { width:calc(100% - 32px); }
+  .fvx-playful-hero-foot { width:calc(100% - 32px); }
 }
