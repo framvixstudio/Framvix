@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const migration = read('../supabase/migrations/0013_home_hero_media_and_reviews.sql');
+
+test('public reviews require consent and remain pending until studio approval', () => {
+  assert.match(migration, /status = 'PENDING'/);
+  assert.match(migration, /publication_consent = TRUE/);
+  assert.match(migration, /approved_at IS NULL/);
+  assert.match(migration, /approved_by IS NULL/);
+  assert.match(migration, /status <> 'APPROVED' OR publication_consent = TRUE/);
+});
+
+test('public review feed uses invoker security and only approved consented records', () => {
+  assert.match(migration, /get_public_studio_reviews\(\)[\s\S]*?SECURITY INVOKER/);
+  assert.match(migration, /WHERE reviews\.status = 'APPROVED'[\s\S]*?AND reviews\.publication_consent = TRUE/);
+  assert.match(migration, /studio_reviews_public_read[\s\S]*?status = 'APPROVED' AND publication_consent = TRUE/);
+});
+
+test('public roles cannot select review contact or moderation columns', () => {
+  assert.match(migration, /GRANT SELECT \([\s\S]*?public_name,[\s\S]*?is_featured\) ON TABLE public\.studio_reviews TO anon, authenticated/);
+  assert.doesNotMatch(migration, /GRANT SELECT ON TABLE public\.studio_reviews TO anon/);
+  assert.match(migration, /REVOKE ALL ON TABLE public\.studio_reviews FROM PUBLIC, anon, authenticated/);
+});
+
+test('private review details are returned only by a guarded admin RPC', () => {
+  assert.match(migration, /get_admin_studio_reviews\(\)[\s\S]*?SECURITY DEFINER/);
+  assert.match(migration, /IF auth\.uid\(\) IS NULL OR NOT public\.is_admin_or_staff\(\)/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.get_admin_studio_reviews\(\) FROM PUBLIC, anon/);
+  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.get_admin_studio_reviews\(\) TO authenticated/);
+});
+
+test('hero media uploads are limited to admin-controlled home-hero objects', () => {
+  assert.match(migration, /framvix-public-site/);
+  assert.match(migration, /name LIKE 'home-hero\/%'/);
+  assert.match(migration, /AND public\.is_admin\(\)/);
+  assert.doesNotMatch(migration, /framvix-previews.*public|framvix-originals.*public/);
+});
+
+test('homepage and admin screens are wired to the same hero media setting', () => {
+  const hero = read('../src/components/CinematicHero.tsx');
+  const settings = read('../src/pages/admin/AdminSettingsPage.tsx');
+  assert.match(hero, /home_hero_media/);
+  assert.match(hero, /autoPlay muted loop playsInline/);
+  assert.match(settings, /home_hero_media/);
+  assert.match(settings, /storage\.from\('framvix-public-site'\)/);
+});
+
+test('public review forms and admin moderation use the expected secure paths', () => {
+  const form = read('../src/components/ReviewForm.tsx');
+  const feed = read('../src/components/ReviewsSection.tsx');
+  const admin = read('../src/pages/admin/AdminReviewsPage.tsx');
+  assert.match(form, /publication_consent: true/);
+  assert.match(form, /status/);
+  assert.match(feed, /get_public_studio_reviews/);
+  assert.match(admin, /get_admin_studio_reviews/);
+  assert.match(admin, /publication_consent/);
+});
+
+test('public navigation keeps client login but does not advertise studio admin', () => {
+  const navbar = read('../src/components/Navbar.tsx');
+  const footer = read('../src/components/Footer.tsx');
+  assert.match(navbar, /\/portal\/login/);
+  assert.doesNotMatch(navbar, /\/admin\/login|Studio Admin/);
+  assert.doesNotMatch(footer, /Studio admin|\/admin\/login/);
+});
