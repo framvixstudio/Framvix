@@ -1,6 +1,14 @@
 # FRAMVIX Studio
 
-Premium wedding photography and cinematography website with a studio workspace and private client portal.
+FRAMVIX Studio is a responsive photography, film and storytelling website with a studio workspace and private client portal. The visual system uses a playful pastel foundation with expressive editorial typography.
+
+## Domain architecture
+
+- Public website: `https://framvix.in`
+- Admin workspace: `https://admin.framvix.in` (the host root opens `/admin/login`)
+- FRAMVIX Lens: `https://lens.framvix.in` (separate existing application; not bundled into this repo)
+
+The main website and admin workspace use this codebase. Lens remains independently deployed.
 
 ## Applications
 
@@ -96,7 +104,7 @@ For local development, allow:
 - Site URL: `http://localhost:5173`
 - Redirect URL: `http://localhost:5173/**`
 
-Before production, set the Site URL to `https://framvix.in` and allow `https://framvix.in/**`. Keep the local URL in the allow-list for local testing.
+Before production, set the Site URL to `https://framvix.in` and allow `https://framvix.in/**` plus `https://admin.framvix.in/**`. Keep the local URL in the allow-list for local testing.
 
 The password reset and invitation redirect route is `/auth/set-password`.
 
