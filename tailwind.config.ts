@@ -14,8 +14,8 @@ export default {
         hairline: '#ECE3E9',
       },
       fontFamily: {
-        serif: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Outfit"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Outfit"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       letterSpacing: {
         editorial: '0.14em',
