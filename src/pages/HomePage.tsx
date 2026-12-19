@@ -99,15 +99,15 @@ export function HomePage() {
             <Reveal>
               <span className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-widest2 text-copper">
                 <span className="h-px w-6 bg-copper/60" aria-hidden="true" />
-                The Philosophy
+                A quick hello
               </span>
               <h2 className="mt-5 font-serif text-4xl font-light leading-[1.1] text-ivory sm:text-5xl lg:text-6xl">
-                Not Just Moments. Stories That Stay.
+                Big feelings. Little details. All yours.
               </h2>
               <p className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
                 Every celebration has a rhythm. Every couple has a story. At FRAMVIX Studio, we
-                capture the emotions, details and unforgettable moments that make your story
-                uniquely yours.
+                catch the happy tears, the loud laughs and all the tiny moments that make
+                your celebration unmistakably yours.
               </p>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted/85">
                 Rooted in Patna and happy to travel across India, we bring the cameras, good energy and a little extra care to every celebration.
@@ -117,7 +117,7 @@ export function HomePage() {
                   to="/about"
                   className="inline-flex items-center gap-2 border-b border-copper/70 pb-1.5 text-xs font-medium uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
                 >
-                  <span>Discover Our Approach</span>
+                  <span>Get to know us</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
