@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, Lock } from 'lucide-react';
+import { Check, ImagePlus, Lock, Trash2, UploadCloud, Video } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -22,6 +22,13 @@ export function AdminSettingsPage() {
   const [signedUrlTtl, setSignedUrlTtl] = useState(300);
   const [maxUploadMb, setMaxUploadMb] = useState(150);
   const [inquiryRetentionMonths, setInquiryRetentionMonths] = useState(24);
+  const [heroMediaUrl, setHeroMediaUrl] = useState('');
+  const [heroMediaType, setHeroMediaType] = useState<'image' | 'video'>('image');
+  const [heroMediaEnabled, setHeroMediaEnabled] = useState(true);
+  const [heroMediaPoster, setHeroMediaPoster] = useState('/media/placeholders/hero-wedding.jpg');
+  const [heroFile, setHeroFile] = useState<File | null>(null);
+  const [heroLocalPreview, setHeroLocalPreview] = useState('');
+  const [heroMediaError, setHeroMediaError] = useState('');
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState('');
 
@@ -52,6 +59,12 @@ export function AdminSettingsPage() {
             if (typeof val.signedUrlTtlSeconds === 'number') setSignedUrlTtl(val.signedUrlTtlSeconds);
             if (typeof val.maxUploadMb === 'number') setMaxUploadMb(val.maxUploadMb);
           }
+          if (row.key === 'home_hero_media') {
+            if (typeof val.url === 'string') setHeroMediaUrl(val.url);
+            if (val.type === 'image' || val.type === 'video') setHeroMediaType(val.type);
+            if (typeof val.enabled === 'boolean') setHeroMediaEnabled(val.enabled);
+            if (typeof val.poster === 'string') setHeroMediaPoster(val.poster);
+          }
           if (row.key === 'retention_policy') {
             if (typeof val.inquiryRetentionMonths === 'number')
               setInquiryRetentionMonths(val.inquiryRetentionMonths);
@@ -60,11 +73,73 @@ export function AdminSettingsPage() {
       });
   }, []);
 
+  useEffect(() => {
+    if (!heroFile) {
+      setHeroLocalPreview('');
+      return;
+    }
+    const preview = URL.createObjectURL(heroFile);
+    setHeroLocalPreview(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [heroFile]);
+
+  const handleHeroFileChange = (file: File | undefined) => {
+    if (!file) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'video/mp4', 'video/webm', 'video/quicktime'];
+    if (!allowedTypes.includes(file.type)) {
+      setHeroMediaError('Choose a JPG, PNG, WebP, AVIF, MP4, WebM or MOV file.');
+      return;
+    }
+    if (file.size > 150 * 1024 * 1024) {
+      setHeroMediaError('The hero media must be 150 MB or smaller.');
+      return;
+    }
+    setHeroMediaError('');
+    setHeroFile(file);
+    setHeroMediaType(file.type.startsWith('video/') ? 'video' : 'image');
+    setHeroMediaEnabled(true);
+    setSaved(false);
+  };
+
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     if (!supabase || !isAdmin) return;
     setSaved(false);
     setSaveError('');
+
+    let nextHeroMedia = {
+      enabled: heroMediaEnabled,
+      url: heroMediaUrl,
+      type: heroMediaType,
+      poster: heroMediaPoster,
+    };
+
+    if (heroFile) {
+      const safeName = heroFile.name.replace(/[^a-zA-Z0-9._-]+/g, '-').slice(-90);
+      const mediaPath = `home-hero/${Date.now()}-${safeName}`;
+      const { error: uploadError } = await supabase.storage
+        .from('framvix-public-site')
+        .upload(mediaPath, heroFile, {
+          upsert: false,
+          cacheControl: '3600',
+          contentType: heroFile.type,
+        });
+
+      if (uploadError) {
+        setSaveError(`Hero media upload failed: ${uploadError.message}`);
+        return;
+      }
+
+      const { data: publicMedia } = supabase.storage
+        .from('framvix-public-site')
+        .getPublicUrl(mediaPath);
+      nextHeroMedia = {
+        enabled: true,
+        url: publicMedia.publicUrl,
+        type: heroFile.type.startsWith('video/') ? 'video' : 'image',
+        poster: heroFile.type.startsWith('video/') ? heroMediaPoster : publicMedia.publicUrl,
+      };
+    }
 
     const results = await Promise.all([
       supabase.from('site_settings').upsert(
@@ -115,6 +190,16 @@ export function AdminSettingsPage() {
       ),
       supabase.from('site_settings').upsert(
         {
+          key: 'home_hero_media',
+          category: 'WEBSITE',
+          is_public: true,
+          updated_by: user?.id ?? null,
+          value_json: nextHeroMedia,
+        },
+        { onConflict: 'key' }
+      ),
+      supabase.from('site_settings').upsert(
+        {
           key: 'retention_policy',
           category: 'PRIVACY',
           is_public: false,
@@ -133,6 +218,11 @@ export function AdminSettingsPage() {
       setSaveError(failed.error.message);
       return;
     }
+    setHeroMediaUrl(nextHeroMedia.url);
+    setHeroMediaType(nextHeroMedia.type);
+    setHeroMediaEnabled(nextHeroMedia.enabled);
+    setHeroMediaPoster(nextHeroMedia.poster);
+    setHeroFile(null);
     setSaved(true);
   };
 
@@ -156,6 +246,62 @@ export function AdminSettingsPage() {
 
         <form onSubmit={handleSave} className="mt-8 space-y-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <fieldset disabled={!isAdmin} className="fvx-admin-hero-settings space-y-4 border border-hairline bg-charcoal/40 p-6 lg:col-span-2">
+              <legend className="px-2 text-xs uppercase tracking-widest2 text-copper">
+                Homepage background media
+              </legend>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_.85fr] lg:items-center">
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-ivory">
+                    {heroMediaType === 'video' ? <Video size={17} /> : <ImagePlus size={17} />}
+                    Admin-controlled hero {heroMediaType}
+                  </div>
+                  <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted">
+                    Upload the image or video that plays behind the public homepage hero. Videos autoplay muted, loop and play inline. This bucket is public because the asset is intentionally displayed on framvix.in; never upload private client gallery media here.
+                  </p>
+                  <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-copper/50 bg-void px-4 py-4 text-xs font-semibold text-ivory transition hover:bg-white">
+                    <UploadCloud size={17} />
+                    Choose image or video
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
+                      className="sr-only"
+                      onChange={(event) => handleHeroFileChange(event.target.files?.[0])}
+                    />
+                  </label>
+                  <p className="mt-2 text-[10px] text-muted">JPG, PNG, WebP, AVIF, MP4, WebM or MOV · Maximum 150 MB.</p>
+                  {heroFile && <p className="mt-2 text-xs text-copper">Selected: {heroFile.name}</p>}
+                  {heroMediaError && <p role="alert" className="mt-2 text-xs text-red-600">{heroMediaError}</p>}
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-2 text-xs text-ivory">
+                      <input type="checkbox" checked={heroMediaEnabled} onChange={(event) => { setHeroMediaEnabled(event.target.checked); setSaved(false); }} />
+                      Show background media on homepage
+                    </label>
+                    <button type="button" className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-red-600" onClick={() => { setHeroMediaEnabled(false); setHeroFile(null); setSaved(false); }}>
+                      <Trash2 size={14} /> Remove from homepage
+                    </button>
+                  </div>
+                </div>
+                <div className="fvx-admin-hero-preview">
+                  {heroMediaEnabled && (heroLocalPreview || heroMediaUrl) ? (
+                    heroMediaType === 'video' ? (
+                      <video key={heroLocalPreview || heroMediaUrl} autoPlay muted loop playsInline controls className="h-full w-full object-cover">
+                        <source src={heroLocalPreview || heroMediaUrl} />
+                      </video>
+                    ) : (
+                      <img src={heroLocalPreview || heroMediaUrl} alt="Homepage hero media preview" className="h-full w-full object-cover" />
+                    )
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-muted">
+                      <ImagePlus size={25} />
+                      <span className="text-xs">No custom hero media active</span>
+                    </div>
+                  )}
+                  <span className="fvx-admin-hero-preview-label">{heroMediaEnabled ? 'HOMEPAGE PREVIEW' : 'HIDDEN ON HOMEPAGE'}</span>
+                </div>
+              </div>
+            </fieldset>
+
             {/* Brand & Contact */}
             <fieldset disabled={!isAdmin} className="space-y-4 border border-hairline bg-charcoal/40 p-6">
               <legend className="px-2 text-xs uppercase tracking-widest2 text-copper">
