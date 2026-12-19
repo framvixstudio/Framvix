@@ -1,13 +1,60 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowRight, ArrowUpRight, Heart, Sparkles } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
+import { supabase } from '@/lib/supabase';
+
+interface HeroMediaSetting {
+  enabled?: boolean;
+  url?: string;
+  type?: 'image' | 'video';
+  poster?: string;
+}
+
+const defaultHeroVideo = '/media/placeholders/framvix-hero-reel.mp4';
 
 export function CinematicHero() {
   const reduceMotion = useReducedMotion();
+  const [heroMedia, setHeroMedia] = useState<HeroMediaSetting | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadHeroMedia = async () => {
+      if (!supabase) return;
+      const { data } = await supabase
+        .from('site_settings')
+        .select('value_json')
+        .eq('key', 'home_hero_media')
+        .eq('is_public', true)
+        .maybeSingle();
+      if (!active || !data) return;
+      setHeroMedia(data.value_json as HeroMediaSetting);
+    };
+    void loadHeroMedia();
+    return () => { active = false; };
+  }, []);
+
+  const mediaEnabled = heroMedia?.enabled !== false;
+  const mediaUrl = heroMedia?.url || (heroMedia === null ? defaultHeroVideo : '');
+  const mediaType = heroMedia?.type || (heroMedia === null ? 'video' : 'image');
+  const poster = heroMedia?.poster || '/media/placeholders/hero-wedding.jpg';
 
   return (
     <section aria-label="FRAMVIX Studio introduction" className="fvx-playful-hero">
+      {mediaEnabled && mediaUrl && (
+        <div className="fvx-hero-background-media" aria-hidden="true">
+          {mediaType === 'video' && !reduceMotion ? (
+            <video autoPlay muted loop playsInline preload="metadata" poster={poster}>
+              <source src={mediaUrl} />
+            </video>
+          ) : (
+            <img src={mediaType === 'video' ? poster : mediaUrl} alt="" fetchPriority="high" />
+          )}
+          <div className="fvx-hero-background-overlay" />
+        </div>
+      )}
+
       <div className="fvx-playful-hero-grid">
         <div className="fvx-playful-copy">
           <motion.div
@@ -81,7 +128,7 @@ export function CinematicHero() {
           <span className="fvx-playful-sticker is-bottom">made with <b>feeling ✳</b></span>
           <span className="fvx-playful-spark is-one" aria-hidden="true">✳</span>
           <span className="fvx-playful-spark is-two" aria-hidden="true">✳</span>
-          <span className="fvx-playful-sample">VISUAL STUDIES · SAMPLE IMAGERY</span>
+          <span className="fvx-playful-sample">STORIES · FEELINGS · FRAMES</span>
         </motion.div>
       </div>
 
