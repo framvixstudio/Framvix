@@ -25,7 +25,8 @@ export const siteConfig = {
    * Authentic FRAMVIX Studio Brand Assets (located in /public/brand/)
    */
   assets: {
-    logoHorizontal: '/brand/framvix-logo-horizontal.png',
+    logoHorizontal: '/brand/framvix-logo-horizontal-dark.svg',
+    logoHorizontalOnDark: '/brand/framvix-logo-horizontal.png',
     markDark: '/brand/framvix-mark-dark.jpg',
     markLight: '/brand/framvix-mark-light.jpg',
   },
