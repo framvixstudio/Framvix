@@ -31,6 +31,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://framvix.in/reviews</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://framvix.in/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
