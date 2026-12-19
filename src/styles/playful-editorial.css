@@ -25,7 +25,7 @@ html {
   color-scheme: light;
   background: var(--fvx-bg);
   color: var(--fvx-text);
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
 }
 
 body {
@@ -37,7 +37,7 @@ body {
 }
 
 h1, h2, h3, h4, .font-editorial {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   text-wrap: balance;
 }
 
@@ -323,7 +323,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-playful-title {
   margin:1.45rem 0 1.15rem;
   color:var(--fvx-text);
-  font-family:"DM Sans",sans-serif;
+  font-family:"Outfit",sans-serif;
   font-size:clamp(3.65rem,7.5vw,6.8rem);
   font-weight:800;
   letter-spacing:-.085em;
@@ -332,7 +332,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-playful-title em {
   display:inline-block;
   color:var(--fvx-accent);
-  font-family:"DM Sans",system-ui,sans-serif;
+  font-family:"Outfit",system-ui,sans-serif;
   font-weight:500;
   letter-spacing:-.065em;
 }
@@ -438,11 +438,11 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-public-page-hero-glow { opacity:.35; }
 .fvx-public-page-hero-copy h1 {
   color:var(--fvx-text);
-  font-family:"DM Sans",sans-serif;
+  font-family:"Outfit",sans-serif;
   font-weight:800;
   letter-spacing:-.07em;
 }
-.fvx-public-page-hero-copy h1 em { color:var(--fvx-accent);font-family:"DM Sans",Georgia,serif;font-weight:500; }
+.fvx-public-page-hero-copy h1 em { color:var(--fvx-accent);font-family:"Outfit",Georgia,serif;font-weight:500; }
 .fvx-public-page-hero-copy > p { color:var(--fvx-muted); }
 .fvx-public-kicker { color:var(--fvx-accent-strong); }
 .fvx-public-kicker svg { color:var(--fvx-coral); }
@@ -599,7 +599,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-admin-menu-button { border-color:#e2d5ef;background:#f4edff;color:#7858ad; }
 .fvx-admin-mobile-overlay { background:rgba(48,39,52,.24); }
 .fvx-admin-main h1 { color:var(--fvx-text) !important;font-weight:800; }
-.fvx-admin-main h1 em { color:var(--fvx-accent);font-family:"DM Sans",Georgia,serif;font-weight:500; }
+.fvx-admin-main h1 em { color:var(--fvx-accent);font-family:"Outfit",Georgia,serif;font-weight:500; }
 .fvx-admin-main > div:first-child:has(> h1),
 .fvx-admin-main > div:first-child:has(> div > h1) { border-color:#e9e1e9; }
 .fvx-admin-main > div:first-child:has(> h1)::after,
@@ -669,7 +669,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-dashboard-hero-content > p { color:#776f7b !important; }
 .fvx-dashboard-hero-art { opacity:.56; }
 .fvx-dashboard-hero-secondary { border-color:#e4d9eb;background:#fff;color:#6f6475; }
-.fvx-dashboard-section-head h2 { color:var(--fvx-text) !important;font-family:"DM Sans",Georgia,serif; }
+.fvx-dashboard-section-head h2 { color:var(--fvx-text) !important;font-family:"Outfit",Georgia,serif; }
 .fvx-dashboard-section-head h2 span { color:#916dc1 !important; }
 .fvx-dashboard-section-meta { color:#978d99; }
 .fvx-dashboard-stat,
@@ -729,7 +729,7 @@ h1, h2, h3, h4, .font-editorial {
 .fvx-portal-main h1,
 .fvx-portal-main h2 { color:var(--fvx-text) !important; }
 .fvx-portal-main h1 { font-weight:800; }
-.fvx-portal-main h1 em { color:var(--fvx-accent);font-family:"DM Sans",Georgia,serif;font-weight:500; }
+.fvx-portal-main h1 em { color:var(--fvx-accent);font-family:"Outfit",Georgia,serif;font-weight:500; }
 .fvx-portal-main p { color:var(--fvx-muted); }
 .fvx-portal-main [class*="text-white"],
 .fvx-portal-main [class*="text-ivory"] { color:var(--fvx-text) !important; }
@@ -1002,14 +1002,14 @@ h1, h2, h3, h4, .font-editorial {
 /* Final typography and small-screen layout corrections. */
 html, body, button, input, textarea, select, option,
 *, *::before, *::after {
-  font-family:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  font-family:"Outfit",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
 }
 h1,h2,h3,h4,h5,h6,.font-serif,.font-sans,.font-editorial,
 .fvx-playful-title,.fvx-playful-title em,
 .fvx-public-page-hero-copy h1,.fvx-public-page-hero-copy h1 em,
 .fvx-admin-main h1,.fvx-admin-main h1 em,
 .fvx-portal-main h1,.fvx-portal-main h1 em {
-  font-family:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  font-family:"Outfit",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
 }
 .fvx-playful-title em,
 .fvx-public-page-hero-copy h1 em,
