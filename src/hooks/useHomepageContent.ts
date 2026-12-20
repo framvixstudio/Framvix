@@ -7,11 +7,12 @@ export function useHomepageContent(): HomepageContent {
   const [content, setContent] = useState<HomepageContent>(DEFAULT_HOMEPAGE_CONTENT);
 
   useEffect(() => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
 
     let active = true;
     const load = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('site_settings')
         .select('value_json')
         .eq('key', 'homepage_content')
