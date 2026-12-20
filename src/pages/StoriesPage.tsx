@@ -120,6 +120,41 @@ export function StoriesPage() {
               </div>
             </section>
           )}
+          {filteredManagedStories.length > 0 && (
+            <section className="mt-14">
+              <div className="flex flex-col justify-between gap-3 border-b border-hairline pb-5 sm:flex-row sm:items-end">
+                <div>
+                  <span className="text-[11px] uppercase tracking-widest2 text-copper">FRAMVIX Journal</span>
+                  <h2 className="mt-2 font-serif text-3xl font-light text-ivory sm:text-4xl">Stories from the Studio.</h2>
+                </div>
+                <p className="max-w-md text-xs leading-relaxed text-muted">Editorial journals curated and published by the FRAMVIX team.</p>
+              </div>
+              <div className="mt-7 grid grid-cols-1 gap-7 md:grid-cols-2">
+                {filteredManagedStories.map((story, idx) => (
+                  <Reveal key={story.id} delay={idx * 0.05}>
+                    <article className="group h-full overflow-hidden border border-hairline bg-charcoal/50">
+                      <Link to={'/stories/' + story.slug} className="block">
+                        <EditorialImage src={story.coverUrl} alt={story.coverAlt} aspect="wide" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
+                      </Link>
+                      <div className="p-6 sm:p-7">
+                        <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-widest2 text-copper">
+                          <span>{story.category}</span><span>{story.location}</span>
+                        </div>
+                        <Link to={'/stories/' + story.slug} className="mt-3 block">
+                          <h3 className="font-serif text-2xl font-light text-ivory transition-colors group-hover:text-copper sm:text-3xl">{story.title}</h3>
+                        </Link>
+                        {story.subtitle && <p className="mt-1 font-serif text-base italic text-muted">{story.subtitle}</p>}
+                        <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-muted">{story.intro}</p>
+                        <Link to={'/stories/' + story.slug} className="mt-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-editorial text-copper hover:text-ivory">
+                          Read Story <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                      </div>
+                    </article>
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          )}
           {publicStoriesLoading && (
             <p className="mt-10 text-center text-[11px] uppercase tracking-editorial text-muted">Loading published stories…</p>
           )}
@@ -194,7 +229,7 @@ export function StoriesPage() {
               ))}
             </div>
           )}
-          {!featuredLead && publicStories.length === 0 && !publicStoriesLoading && (
+          {!featuredLead && publicStories.length === 0 && filteredManagedStories.length === 0 && !publicStoriesLoading && !websiteContentLoading && (
             <div className="mt-12 fvx-empty-state">
               <div className="max-w-lg">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><BookOpen className="h-6 w-6" /></span>
