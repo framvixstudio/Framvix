@@ -41,6 +41,7 @@ import { PortalSettingsPage } from '@/pages/portal/PortalSettingsPage';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminBookingsPage } from '@/pages/admin/AdminBookingsPage';
+import { AdminContentPage } from '@/pages/admin/AdminContentPage';
 import { AdminCalendarPage } from '@/pages/admin/AdminCalendarPage';
 import { AdminClientsPage } from '@/pages/admin/AdminClientsPage';
 import { AdminProjectsPage } from '@/pages/admin/AdminProjectsPage';
@@ -154,6 +155,14 @@ export function App() {
                 element={
                   <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
                     <AdminBookingsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/content"
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN']} redirectTo="/admin/login">
+                    <AdminContentPage />
                   </ProtectedRoute>
                 }
               />
