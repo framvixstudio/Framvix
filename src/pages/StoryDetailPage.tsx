@@ -9,10 +9,42 @@ import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { getNextStory, getStoryBySlug } from '@/data/stories';
 import { siteConfig } from '@/data/siteConfig';
+import { usePublicWebsiteContent } from '@/hooks/usePublicWebsiteContent';
+import type { WeddingStory } from '@/types/content';
 
 export function StoryDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
-  const story = getStoryBySlug(slug);
+  const { content: websiteContent, loading: websiteContentLoading } = usePublicWebsiteContent();
+  const managedStory = websiteContent.stories.find((item) => item.slug === slug && item.published);
+  const staticStory = getStoryBySlug(slug);
+  const story: WeddingStory | undefined = staticStory ?? (managedStory ? {
+    slug: managedStory.slug,
+    title: managedStory.title,
+    subtitle: managedStory.subtitle,
+    category: managedStory.category,
+    location: managedStory.location,
+    coverImage: managedStory.coverUrl,
+    coverAlt: managedStory.coverAlt,
+    intro: managedStory.intro,
+    closingNote: managedStory.closingNote,
+    featured: false,
+    isSampleShowcase: false,
+    chapters: [{
+      id: 'the-celebration',
+      title: 'The Celebration',
+      narrative: managedStory.closingNote || managedStory.intro,
+      images: [{
+        src: managedStory.coverUrl,
+        alt: managedStory.coverAlt,
+        caption: managedStory.title,
+        aspect: 'wide',
+      }],
+    }],
+    seo: {
+      title: managedStory.title + ' | FRAMVIX Studio',
+      description: managedStory.intro.slice(0, 155),
+    },
+  } : undefined);
   const nextStory = getNextStory(slug);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -34,6 +66,14 @@ export function StoryDetailPage() {
     });
     return list;
   }, [story]);
+
+  if (!story && websiteContentLoading) {
+    return (
+      <section className="flex min-h-[70vh] items-center justify-center bg-void px-5 pt-28 text-center">
+        <p className="text-xs uppercase tracking-widest2 text-muted">Loading published story…</p>
+      </section>
+    );
+  }
 
   if (!story) {
     return (
