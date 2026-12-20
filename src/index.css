@@ -871,10 +871,52 @@
 .fvx-admin-main button:disabled { cursor:not-allowed; opacity:.55; }
 .fvx-admin-main .fvx-empty-state { border-radius:1.4rem; }
 @media (max-width: 1023px) {
-  .fvx-admin-main {
-    /* Keep the final form controls and action rows clear of the fixed mobile nav. */
-    padding-bottom:calc(8.5rem + env(safe-area-inset-bottom)) !important;
-    scroll-padding-bottom:calc(8.5rem + env(safe-area-inset-bottom));
+  /*
+   * Use a real viewport layout: the content gets its own scroll region above
+   * the nav. The nav stays in the flex layout instead of covering page content.
+   */
+  .fvx-admin-shell {
+    display:flex;
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:0 !important;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .fvx-admin-workspace {
+    display:flex;
+    width:100%;
+    height:100%;
+    min-height:0 !important;
+    flex:1 1 auto;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .fvx-admin-topbar {
+    position:relative !important;
+    top:auto !important;
+    z-index:30;
+    flex:0 0 66px;
+  }
+  .fvx-admin-scroll-region {
+    height:auto !important;
+    min-height:0 !important;
+    flex:1 1 auto;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:max(1.5rem, env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom:1.5rem;
+  }
+  .fvx-admin-bottom-nav {
+    position:relative !important;
+    inset:auto !important;
+    z-index:65;
+    width:100%;
+    flex:0 0 auto;
+    padding-bottom:max(.65rem, env(safe-area-inset-bottom)) !important;
   }
   .fvx-admin-main > div:first-child:has(> h1),
   .fvx-admin-main > div:first-child:has(> div > h1) { padding-bottom:1.2rem; }

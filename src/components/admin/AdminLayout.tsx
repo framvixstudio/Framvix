@@ -176,7 +176,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="fvx-admin-app min-h-screen text-[#f5f1eb] lg:flex">
+    <div className="fvx-admin-app fvx-admin-shell min-h-screen text-[#f5f1eb] lg:flex">
       <aside className="fvx-admin-desktop-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:block lg:w-[268px]">
         {sidebar}
       </aside>
@@ -194,7 +194,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <div className="min-h-screen min-w-0 flex-1 lg:ml-[268px]">
+      <div className="fvx-admin-workspace min-h-screen min-w-0 flex-1 lg:ml-[268px]">
         <header className="fvx-admin-topbar sticky top-0 z-30">
           <div className="flex h-[66px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-9">
             <div className="flex min-w-0 items-center gap-3">
@@ -219,14 +219,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="admin-content fvx-admin-main mx-auto min-h-[calc(100vh-66px)] w-full min-w-0 max-w-[1680px] px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-9 lg:pb-9 lg:pt-9">
+        <main className="admin-content fvx-admin-main fvx-admin-scroll-region mx-auto min-h-[calc(100vh-66px)] w-full min-w-0 max-w-[1680px] px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-9 lg:pb-9 lg:pt-9">
           {children}
         </main>
       </div>
 
       <nav
         aria-label="Primary admin navigation"
-        className="fixed inset-x-0 bottom-0 z-[65] grid grid-cols-5 gap-1 border-t border-white/10 bg-[#0d0e12]/95 px-2 pt-2 shadow-2xl backdrop-blur-xl lg:hidden"
+        className="fvx-admin-bottom-nav fixed inset-x-0 bottom-0 z-[65] grid grid-cols-5 gap-1 border-t border-white/10 bg-[#0d0e12]/95 px-2 pt-2 shadow-2xl backdrop-blur-xl lg:hidden"
         style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))' }}
       >
         {mobileNavItems.map((item) => {
