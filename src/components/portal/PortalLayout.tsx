@@ -60,7 +60,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <nav aria-label="Client portal navigation" className="fvx-portal-nav hidden items-center gap-1 lg:flex">
+          <nav aria-label="Client portal navigation" className="fvx-portal-nav hidden items-center gap-1 xl:flex">
             {portalLinks.map((item) => {
               const Icon = item.icon;
               const active = isPortalLinkActive(location.pathname, item.path);
@@ -82,13 +82,13 @@ export function PortalLayout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2 lg:gap-3">
             <NavLink
               to="/portal/settings"
-              className="fvx-portal-mobile-account lg:hidden"
+              className="fvx-portal-mobile-account xl:hidden"
               aria-label={`Account settings for ${displayName}`}
             >
               <span className="fvx-portal-account-avatar">{initials || 'C'}</span>
             </NavLink>
 
-            <div className="hidden items-center gap-3 lg:flex">
+            <div className="hidden items-center gap-3 xl:flex">
               <span className="fvx-portal-account-avatar">{initials || 'C'}</span>
               <span className="max-w-[150px] min-w-0">
                 <span className="block truncate text-[11px] font-semibold text-white/90">{displayName}</span>
@@ -101,7 +101,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <div className="fvx-portal-mobile-strip lg:hidden">
+        <div className="fvx-portal-mobile-strip xl:hidden">
           <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-4 py-2 sm:px-7 lg:px-10">
             <span className="flex min-w-0 items-center gap-2 truncate text-[10px] font-semibold uppercase tracking-[0.15em] text-white/75">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#d6a36d]" /> {currentPage}
@@ -111,7 +111,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="portal-content fvx-portal-main mx-auto max-w-[1500px] px-4 py-6 pb-32 sm:px-7 sm:py-8 sm:pb-32 lg:px-10 lg:py-11 lg:pb-11">
+      <main className="portal-content fvx-portal-main mx-auto max-w-[1500px] px-4 py-6 pb-32 sm:px-7 sm:py-8 sm:pb-32 lg:px-10 lg:py-11 xl:pb-11">
         <div className="fvx-portal-breadcrumb">
           <span className="fvx-portal-breadcrumb-mark"><Sparkles className="h-3.5 w-3.5" /></span>
           <span>FRAMVIX / CLIENT SPACE</span>
@@ -125,7 +125,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
         </footer>
       </main>
 
-      <nav className="fvx-portal-bottom-nav lg:hidden" aria-label="Primary client navigation">
+      <nav className="fvx-portal-bottom-nav xl:hidden" aria-label="Primary client navigation">
         {portalLinks.map((item) => {
           const Icon = item.icon;
           const active = isPortalLinkActive(location.pathname, item.path);
