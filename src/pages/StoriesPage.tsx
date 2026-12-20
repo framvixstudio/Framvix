@@ -10,9 +10,11 @@ import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { weddingStories } from '@/data/stories';
 import { supabase } from '@/lib/supabase';
+import { usePublicWebsiteContent } from '@/hooks/usePublicWebsiteContent';
 import type { PublicStorySummary } from '@/types/publicStories';
 
 export function StoriesPage() {
+  const { content: websiteContent, loading: websiteContentLoading } = usePublicWebsiteContent();
   const [publicStories, setPublicStories] = useState<PublicStorySummary[]>([]);
   const [publicStoriesLoading, setPublicStoriesLoading] = useState(true);
 
@@ -32,12 +34,13 @@ export function StoriesPage() {
     return () => { active = false; };
   }, []);
 
-  const publishedStories = weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/'));
+  const publishedStories = useMemo(() => weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/')), []);
+  const managedStories = useMemo(() => websiteContent.stories.filter((story) => story.published), [websiteContent.stories]);
 
   const categories = useMemo(() => {
-    const unique = Array.from(new Set(publishedStories.map((s) => s.category)));
+    const unique = Array.from(new Set([...publishedStories.map((s) => s.category), ...managedStories.map((s) => s.category)]));
     return ['All', ...unique] as const;
-  }, [publishedStories]);
+  }, [publishedStories, managedStories]);
 
   const [activeCategory, setActiveCategory] = useState<string>('All');
 
@@ -45,6 +48,8 @@ export function StoriesPage() {
     if (activeCategory === 'All') return publishedStories;
     return publishedStories.filter((story) => story.category === activeCategory);
   }, [activeCategory, publishedStories]);
+
+  const filteredManagedStories = useMemo(() => activeCategory === 'All' ? managedStories : managedStories.filter((story) => story.category === activeCategory), [activeCategory, managedStories]);
 
   const featuredLead = filteredStories[0];
   const remainingStories = filteredStories.slice(1);
@@ -64,7 +69,7 @@ export function StoriesPage() {
             title="Every love story"
             accent="has its own frame."
             description="Step inside full celebrations through intimate visual chapters—from quiet beginnings to the final moments on the dance floor."
-            imageSrc={publishedStories[0]?.coverImage}
+            imageSrc={publishedStories[0]?.coverImage ?? managedStories[0]?.coverUrl ?? publicStories[0]?.coverUrl}
             imageAlt={publishedStories[0]?.coverAlt ?? "FRAMVIX Studio wedding journal"}
             imageLabel="The wedding journals"
             meta="Real celebrations · Told with care"
