@@ -9,6 +9,7 @@ import {
   ExternalLink,
   FileCheck2,
   FolderKanban,
+  Globe,
   Images,
   LayoutDashboard,
   LogOut,
@@ -28,6 +29,7 @@ import { siteConfig } from '@/data/siteConfig';
 
 const studioNav = [
   { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard, hint: 'At a glance' },
+  { label: 'Website', path: '/admin/website', icon: Globe, hint: 'Homepage & team' },
   { label: 'Bookings', path: '/admin/bookings', icon: ClipboardCheck, hint: 'Leads & events' },
   { label: 'Calendar', path: '/admin/calendar', icon: CalendarDays, hint: 'Studio schedule' },
   { label: 'Clients', path: '/admin/clients', icon: Users, hint: 'People & access' },
@@ -47,6 +49,13 @@ const trustNav = [
 
 const allNav = [...studioNav, ...trustNav];
 type AdminNavItem = { label: string; path: string; icon: LucideIcon; hint: string };
+
+const mobileNavItems: AdminNavItem[] = [
+  { label: 'Home', path: '/admin/dashboard', icon: LayoutDashboard, hint: 'Overview' },
+  { label: 'Bookings', path: '/admin/bookings', icon: ClipboardCheck, hint: 'Leads' },
+  { label: 'Clients', path: '/admin/clients', icon: Users, hint: 'People' },
+  { label: 'Media', path: '/admin/media', icon: UploadCloud, hint: 'Uploads' },
+];
 
 function getPageLabel(pathname: string) {
   return allNav.find((item) => item.path === pathname)?.label ?? 'Studio workspace';
@@ -189,15 +198,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <header className="fvx-admin-topbar sticky top-0 z-30">
           <div className="flex h-[66px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-9">
             <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(true)}
-                aria-label="Open studio navigation"
-                aria-expanded={sidebarOpen}
-                className="fvx-admin-menu-button lg:hidden"
-              >
-                <Menu className="h-4 w-4" />
-              </button>
               <div className="min-w-0">
                 <div className="hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-white/30 sm:flex">
                   <span>FRAMVIX</span><ChevronRight className="h-3 w-3" /><span>Studio workspace</span>
@@ -219,10 +219,41 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="admin-content fvx-admin-main mx-auto min-h-[calc(100vh-66px)] w-full min-w-0 max-w-[1680px] px-4 py-6 sm:px-6 sm:py-8 lg:px-9 lg:py-9">
+        <main className="admin-content fvx-admin-main mx-auto min-h-[calc(100vh-66px)] w-full min-w-0 max-w-[1680px] px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-9 lg:pb-9 lg:pt-9">
           {children}
         </main>
       </div>
+
+      <nav
+        aria-label="Primary admin navigation"
+        className="fixed inset-x-0 bottom-0 z-[65] grid grid-cols-5 gap-1 border-t border-white/10 bg-[#0d0e12]/95 px-2 pt-2 shadow-2xl backdrop-blur-xl lg:hidden"
+        style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))' }}
+      >
+        {mobileNavItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end
+              className={({ isActive }) => `flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[9px] font-semibold transition-colors ${isActive ? 'bg-[#d6a36d]/15 text-[#edc08d]' : 'text-white/45 hover:text-white/80'}`}
+            >
+              <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+              <span className="max-w-full truncate">{item.label}</span>
+            </NavLink>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          aria-label="Open more studio navigation"
+          aria-expanded={sidebarOpen}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[9px] font-semibold transition-colors ${sidebarOpen ? 'bg-[#d6a36d]/15 text-[#edc08d]' : 'text-white/45 hover:text-white/80'}`}
+        >
+          <Menu className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          <span>More</span>
+        </button>
+      </nav>
     </div>
   );
 }
