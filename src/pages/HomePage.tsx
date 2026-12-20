@@ -200,7 +200,7 @@ export function HomePage() {
           />
           <div className="fvx-home-category-grid mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
             {homeCategories.map((category, index) => (
-              <Reveal key={category.category} delay={index * 0.05}>
+              <Reveal key={category.id} delay={index * 0.05}>
                 <Link
                   to={`/work?category=${encodeURIComponent(category.category)}`}
                   className={`fvx-category-card fvx-category-card--${index + 1} group relative isolate flex min-h-[250px] h-full flex-col justify-between overflow-hidden`}
