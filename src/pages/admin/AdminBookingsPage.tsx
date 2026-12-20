@@ -85,13 +85,14 @@ export function AdminBookingsPage() {
 
   useEffect(() => {
     void loadAll();
-    if (!supabase) return;
-    const channel = supabase
+    const client = supabase;
+    if (!client) return;
+    const channel = client
       .channel('admin-bookings-inquiries')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'inquiries' }, () => void loadAll())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => void loadAll())
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => { void client.removeChannel(channel); };
   }, [loadAll]);
 
   const filteredBookings = useMemo(() => {
