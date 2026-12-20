@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Archive, Plus, Search, X } from 'lucide-react';
+import { Archive, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -53,21 +53,46 @@ export function AdminBookingsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyBookingForm);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [actionFeedback, setActionFeedback] = useState('');
 
   const loadAll = useCallback(async () => {
-    if (!supabase) return;
-    const [bRes, iRes, cRes] = await Promise.all([
-      supabase.from('bookings').select('*').order('event_date', { ascending: true }),
-      supabase.from('inquiries').select('*').order('created_at', { ascending: false }),
-      supabase.from('clients').select('*').order('full_name', { ascending: true }),
-    ]);
-    setBookings((bRes.data as BookingRow[]) ?? []);
-    setInquiries((iRes.data as InquiryRow[]) ?? []);
-    setClients((cRes.data as ClientRow[]) ?? []);
+    if (!supabase) {
+      setLoadError('Supabase is not configured. Booking and inquiry records cannot be loaded.');
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const [bRes, iRes, cRes] = await Promise.all([
+        supabase.from('bookings').select('*').order('event_date', { ascending: true }),
+        supabase.from('inquiries').select('*').order('created_at', { ascending: false }),
+        supabase.from('clients').select('*').order('full_name', { ascending: true }),
+      ]);
+      const queryError = bRes.error ?? iRes.error ?? cRes.error;
+      if (queryError) throw queryError;
+      setBookings((bRes.data as BookingRow[]) ?? []);
+      setInquiries((iRes.data as InquiryRow[]) ?? []);
+      setClients((cRes.data as ClientRow[]) ?? []);
+      setLoadError('');
+    } catch (cause) {
+      setLoadError(cause instanceof Error ? cause.message : 'Could not load CRM records. Check your admin access and try again.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
     void loadAll();
+    const client = supabase;
+    if (!client) return;
+    const channel = client
+      .channel('admin-bookings-inquiries')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'inquiries' }, () => void loadAll())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => void loadAll())
+      .subscribe();
+    return () => { void client.removeChannel(channel); };
   }, [loadAll]);
 
   const filteredBookings = useMemo(() => {
@@ -129,10 +154,12 @@ export function AdminBookingsPage() {
       created_by: user?.id ?? null,
     };
 
-    if (editingId) {
-      await supabase.from('bookings').update(payload).eq('id', editingId);
-    } else {
-      await supabase.from('bookings').insert(payload);
+    const saveResult = editingId
+      ? await supabase.from('bookings').update(payload).eq('id', editingId)
+      : await supabase.from('bookings').insert(payload);
+    if (saveResult.error) {
+      setLoadError(`Booking could not be saved: ${saveResult.error.message}`);
+      return;
     }
 
     await supabase.from('activity_logs').insert({
@@ -144,21 +171,28 @@ export function AdminBookingsPage() {
     });
 
     setModalOpen(false);
+    setLoadError('');
+    setActionFeedback(editingId ? 'Booking updated successfully.' : 'Booking created successfully.');
     await loadAll();
   };
 
   const handleArchiveCancel = async (b: BookingRow) => {
     if (!supabase) return;
-    await supabase
+    const { error } = await supabase
       .from('bookings')
       .update({ status: 'CANCELLED', archived_at: new Date().toISOString() })
       .eq('id', b.id);
+    if (error) {
+      setLoadError(`Booking could not be archived: ${error.message}`);
+      return;
+    }
+    setActionFeedback('Booking cancelled and archived.');
     await loadAll();
   };
 
   const convertInquiryToBooking = async (inq: InquiryRow) => {
     if (!supabase) return;
-    const { data: created } = await supabase
+    const { data: created, error: createError } = await supabase
       .from('bookings')
       .insert({
         client_name: inq.name,
@@ -174,11 +208,22 @@ export function AdminBookingsPage() {
       .select('id')
       .single();
 
-    await supabase
-      .from('inquiries')
-      .update({ status: 'CONVERTED', linked_booking_id: created?.id ?? null })
-      .eq('id', inq.id);
+    if (createError || !created?.id) {
+      setLoadError(`Inquiry could not be converted: ${createError?.message ?? 'Booking record was not returned.'}`);
+      return;
+    }
 
+    const { error: linkError } = await supabase
+      .from('inquiries')
+      .update({ status: 'CONVERTED', linked_booking_id: created.id })
+      .eq('id', inq.id);
+    if (linkError) {
+      setLoadError(`Booking was created, but inquiry status could not be updated: ${linkError.message}`);
+      await loadAll();
+      return;
+    }
+
+    setActionFeedback('Inquiry converted to a booking successfully.');
     await loadAll();
     setTab('BOOKINGS');
   };
@@ -193,15 +238,29 @@ export function AdminBookingsPage() {
             <span className="text-[11px] uppercase tracking-widest2 text-copper">CRM &amp; Events</span>
             <h1 className="mt-2 font-serif text-4xl font-light text-ivory">Bookings &amp; Inquiries.</h1>
           </div>
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-2 border border-copper bg-copper px-5 py-3 text-xs font-medium uppercase tracking-editorial text-void"
-          >
-            <Plus className="h-4 w-4" />
-            <span>New Booking</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadAll()}
+              disabled={loading}
+              className="inline-flex items-center gap-2 border border-hairline px-4 py-3 text-xs uppercase tracking-editorial text-ivory hover:border-copper disabled:opacity-50"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 border border-copper bg-copper px-5 py-3 text-xs font-medium uppercase tracking-editorial text-void"
+            >
+              <Plus className="h-4 w-4" />
+              <span>New Booking</span>
+            </button>
+          </div>
         </div>
+
+        {loadError && <div role="alert" className="mt-5 border border-red-400/30 bg-red-400/[0.06] p-4 text-xs text-red-200"><p className="font-semibold">CRM data could not be loaded or saved.</p><p className="mt-1">{loadError}</p><button type="button" onClick={() => void loadAll()} className="mt-3 underline underline-offset-4">Try again</button></div>}
+        {actionFeedback && <p role="status" className="mt-4 border border-emerald-400/20 bg-emerald-400/[0.05] p-3 text-xs text-emerald-200">{actionFeedback}</p>}
 
         {/* Tabs */}
         <div className="mt-6 flex gap-4 border-b border-hairline pb-3">
@@ -265,7 +324,11 @@ export function AdminBookingsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hairline bg-void">
-                  {filteredBookings.map((b) => (
+                  {loading ? (
+                    <tr><td colSpan={6} className="px-4 py-12 text-center text-muted">Loading bookings…</td></tr>
+                  ) : filteredBookings.length === 0 ? (
+                    <tr><td colSpan={6} className="px-4 py-12 text-center"><p className="text-sm text-ivory">{search || statusFilter !== 'ALL' ? 'No bookings match this filter.' : 'No bookings yet.'}</p><p className="mt-1 text-xs text-muted">New public enquiries appear in the Public Inquiries tab after they are submitted.</p></td></tr>
+                  ) : filteredBookings.map((b) => (
                     <tr key={b.id}>
                       <td className="px-4 py-3.5">
                         <p className="font-medium text-ivory">{b.client_name}</p>
@@ -311,7 +374,17 @@ export function AdminBookingsPage() {
           </>
         ) : (
           <div className="mt-6 space-y-4">
-            {inquiries.map((inq) => (
+            {loading ? (
+              <div className="border border-hairline bg-charcoal/30 p-10 text-center text-sm text-muted">Loading public inquiries…</div>
+            ) : loadError ? (
+              <div role="alert" className="border border-red-400/30 bg-red-400/[0.06] p-8 text-center text-sm text-red-200">CRM access failed. Resolve the error above and refresh the list.</div>
+            ) : inquiries.length === 0 ? (
+              <div className="border border-dashed border-hairline bg-charcoal/20 p-10 text-center">
+                <p className="font-serif text-2xl text-ivory">No public inquiries yet.</p>
+                <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-muted">When someone submits the FRAMVIX contact form successfully, the enquiry is saved here automatically. Use Refresh to check again.</p>
+                <button type="button" onClick={() => void loadAll()} className="mt-5 inline-flex items-center gap-2 rounded-full border border-copper/50 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-copper"><RefreshCw className="h-3.5 w-3.5" /> Refresh inquiries</button>
+              </div>
+            ) : inquiries.map((inq) => (
               <div key={inq.id} className="border border-hairline bg-charcoal/40 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>

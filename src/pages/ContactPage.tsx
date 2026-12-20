@@ -95,6 +95,7 @@ export function ContactPage() {
   const whatsappConfigured = whatsappDigits.length >= 8;
   const emailConfigured = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(publicBookingEmail.trim());
   const endpointConfigured = siteConfig.contact.formEndpoint.trim().length > 0;
+  const backendConfigured = endpointConfigured || Boolean(supabase && isSupabaseConfigured);
   const publicInstagramUrl = `https://www.instagram.com/${publicInstagramHandle.replace(/^@/, '')}/`;
   const buildPublicWhatsAppLink = (message: string) => whatsappConfigured
     ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(message)}`
@@ -138,7 +139,7 @@ export function ContactPage() {
       return;
     }
 
-    if (!endpointConfigured && !isSupabaseConfigured) {
+    if (!backendConfigured) {
       // Honest public-only mode: never claim backend email delivery when none is wired
       setStatus('prepared');
       return;
@@ -556,27 +557,6 @@ export function ContactPage() {
                     </button>
                   </div>
 
-                  {/* Delivered via configured backend */}
-                  {status === 'delivered' && (
-                    <div
-                      role="status"
-                      className="mt-6 flex items-start gap-3 border border-copper/50 bg-void p-5 text-sm text-ivory"
-                    >
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
-                      <div>
-                        <p className="font-medium">Thank you—your inquiry has been received.</p>
-                        <p className="mt-1 text-xs text-muted">
-                          FRAMVIX Studio will review your dates and follow up shortly.
-                        </p>
-                        {lastSubmittedWhatsAppLink && (
-                          <a href={lastSubmittedWhatsAppLink} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full border border-copper/40 px-4 py-2 text-xs font-semibold text-copper hover:bg-copper/10">
-                            <MessageCircle className="h-3.5 w-3.5" /> Continue this inquiry on WhatsApp
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
                   {/* Honest public-only mode when no backend endpoint is configured */}
                   {status === 'prepared' && (
                     <div
@@ -660,6 +640,45 @@ export function ContactPage() {
           </div>
         </div>
       </section>
+
+      {status === 'delivered' && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          role="presentation"
+          onClick={() => setStatus('idle')}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="inquiry-success-title"
+            aria-describedby="inquiry-success-description"
+            onClick={(event) => event.stopPropagation()}
+            className="relative w-full max-w-md rounded-3xl border border-copper/30 bg-[#17151a] p-7 text-center shadow-2xl sm:p-9"
+          >
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-300/25 bg-emerald-300/10 text-emerald-200">
+              <Check className="h-7 w-7" />
+            </span>
+            <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-copper">Inquiry received</p>
+            <h2 id="inquiry-success-title" className="mt-2 font-serif text-3xl font-light text-ivory">Thank you for reaching out.</h2>
+            <p id="inquiry-success-description" className="mt-3 text-sm leading-relaxed text-muted">
+              Your booking inquiry has been submitted successfully. The FRAMVIX team will review your event details and get back to you.
+            </p>
+            {lastSubmittedWhatsAppLink && (
+              <a href={lastSubmittedWhatsAppLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full border border-copper/50 px-5 py-3 text-xs font-semibold text-copper hover:bg-copper/10">
+                <MessageCircle className="h-4 w-4" /> Continue on WhatsApp
+              </a>
+            )}
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setStatus('idle')}
+              className="mt-6 block w-full rounded-full bg-copper px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-void transition hover:bg-copper-soft"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

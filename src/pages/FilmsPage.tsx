@@ -9,12 +9,29 @@ import { VideoModal } from '@/components/VideoModal';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { filmCategories, filmsCatalog } from '@/data/films';
+import { usePublicWebsiteContent } from '@/hooks/usePublicWebsiteContent';
 import type { FilmCategory, FilmItem } from '@/types/content';
 
 export function FilmsPage() {
+  const { content: websiteContent, loading: websiteContentLoading } = usePublicWebsiteContent();
   const [activeCategory, setActiveCategory] = useState<FilmCategory>('All');
   const [selectedFilm, setSelectedFilm] = useState<FilmItem | null>(null);
-  const publishedFilms = filmsCatalog.filter((film) => !film.isSampleShowcase && film.sourceType !== 'pending' && !film.poster.includes('/media/placeholders/'));
+  const publishedFilms = useMemo(() => [
+    ...websiteContent.films.filter((film) => film.published).map((film): FilmItem => ({
+      id: film.id,
+      title: film.title,
+      category: film.category,
+      location: film.location,
+      duration: film.duration,
+      description: film.description,
+      poster: film.posterUrl,
+      posterAlt: film.posterAlt,
+      videoUrl: film.videoUrl,
+      sourceType: film.sourceType,
+      featured: film.featured,
+    })),
+    ...filmsCatalog.filter((film) => !film.isSampleShowcase && film.sourceType !== 'pending' && !film.poster.includes('/media/placeholders/')),
+  ], [websiteContent.films]);
 
   const filteredFilms = useMemo(() => {
     if (activeCategory === 'All') return publishedFilms;
@@ -51,7 +68,9 @@ export function FilmsPage() {
             />
           </div>
 
-          {filteredFilms.length === 0 ? (
+          {filteredFilms.length === 0 ? websiteContentLoading ? (
+            <div className="mt-12 fvx-empty-state"><p className="text-sm text-white/60">Loading completed FRAMVIX films…</p></div>
+          ) : (
             <div className="mt-12 fvx-empty-state">
               <div className="max-w-lg">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Film className="h-6 w-6" /></span>
