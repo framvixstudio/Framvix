@@ -29,7 +29,8 @@ export function AdminWebsitePage() {
   const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setLoading(false);
       setFeedback('Supabase is not configured. Homepage content cannot be synced.');
       return;
@@ -37,7 +38,7 @@ export function AdminWebsitePage() {
 
     let active = true;
     const loadContent = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('site_settings')
         .select('value_json')
         .eq('key', 'homepage_content')
