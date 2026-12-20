@@ -11,16 +11,31 @@ export function useHomepageContent(): HomepageContent {
     if (!client) return;
 
     let active = true;
-    const load = async () => {
-      const { data, error } = await client
-        .from('site_settings')
-        .select('value_json')
-        .eq('key', 'homepage_content')
-        .eq('is_public', true)
-        .maybeSingle();
+    let loadInFlight: Promise<void> | null = null;
 
-      if (!active || error || !data?.value_json) return;
-      setContent(normalizeHomepageContent(data.value_json));
+    const load = async () => {
+      if (loadInFlight) return loadInFlight;
+
+      loadInFlight = (async () => {
+        try {
+          const { data, error } = await client
+            .from('site_settings')
+            .select('value_json')
+            .eq('key', 'homepage_content')
+            .eq('is_public', true)
+            .maybeSingle();
+
+          if (!active || error || !data?.value_json) return;
+          setContent(normalizeHomepageContent(data.value_json));
+        } catch (error) {
+          // A failed optional CMS refresh must never crash the public homepage.
+          console.warn('[FRAMVIX] Homepage content refresh failed:', error);
+        } finally {
+          loadInFlight = null;
+        }
+      })();
+
+      return loadInFlight;
     };
 
     void load();
@@ -29,15 +44,6 @@ export function useHomepageContent(): HomepageContent {
       if (document.visibilityState === 'visible') void load();
     };
 
-    const channel = client
-      .channel('homepage-content-live-sync')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'site_settings', filter: 'key=eq.homepage_content' },
-        () => { void load(); },
-      )
-      .subscribe();
-
     window.addEventListener('focus', refreshOnFocus);
     document.addEventListener('visibilitychange', refreshOnFocus);
 
@@ -45,7 +51,6 @@ export function useHomepageContent(): HomepageContent {
       active = false;
       window.removeEventListener('focus', refreshOnFocus);
       document.removeEventListener('visibilitychange', refreshOnFocus);
-      void client.removeChannel(channel);
     };
   }, []);
 
