@@ -8,9 +8,11 @@ import { GalleryGrid } from '@/components/GalleryGrid';
 import { Lightbox } from '@/components/Lightbox';
 import { BookingCTA } from '@/components/BookingCTA';
 import { portfolioCategories, portfolioFrames } from '@/data/portfolio';
+import { usePublicWebsiteContent } from '@/hooks/usePublicWebsiteContent';
 import type { PortfolioCategory } from '@/types/content';
 
 export function WorkPage() {
+  const { content, loading: contentLoading } = usePublicWebsiteContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramCategory = searchParams.get('category') as PortfolioCategory | null;
 
@@ -38,7 +40,19 @@ export function WorkPage() {
     }
   };
 
-  const authenticFrames = portfolioFrames.filter((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
+  const authenticFrames = useMemo(() => [
+    ...content.frames.filter((frame) => frame.published).map((frame) => ({
+      id: frame.id,
+      src: frame.imageUrl,
+      alt: frame.alt,
+      caption: frame.caption || frame.title,
+      category: frame.category,
+      aspect: 'wide' as const,
+      featured: frame.featured,
+      locationLabel: frame.location,
+    })),
+    ...portfolioFrames.filter((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/')),
+  ], [content.frames]);
   const filteredFrames = useMemo(() => {
     if (activeCategory === 'All') return authenticFrames;
     return authenticFrames.filter((frame) => frame.category === activeCategory);
@@ -85,6 +99,8 @@ export function WorkPage() {
           <div className="mt-10">
             {filteredFrames.length > 0 ? (
               <GalleryGrid frames={filteredFrames} onOpenLightbox={(idx) => setLightboxIndex(idx)} />
+            ) : contentLoading ? (
+              <div className="fvx-empty-state"><p className="text-sm text-white/60">Loading the latest FRAMVIX collection…</p></div>
             ) : (
               <div className="fvx-empty-state">
                 <div className="max-w-lg">
