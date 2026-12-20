@@ -93,7 +93,14 @@ export function Footer() {
           <p>&copy; {currentYear} {siteConfig.brandName}. All rights reserved.</p>
           <p className="flex flex-wrap items-center gap-1.5">
             <span>Build and developed by</span>
-            <span className="font-bold text-[#edc08d]">Aastha Creative Corp</span>
+            <a
+              href="https://aslicreative.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-[#edc08d] transition-colors hover:text-white hover:underline"
+            >
+              AsliCreative
+            </a>
           </p>
         </div>
       </div>
