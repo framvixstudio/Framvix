@@ -218,6 +218,10 @@ export function AdminWebsitePage() {
   const saveContent = async (event: FormEvent) => {
     event.preventDefault();
     if (!supabase || !isAdmin || uploading) return;
+    if (content.teamMembers.some((member) => !member.name.trim() || !member.role.trim())) {
+      setFeedback('Please add a name and role for every team member, or remove the unfinished entry.');
+      return;
+    }
     setSaving(true);
     setSaved(false);
     setFeedback('');
@@ -249,9 +253,9 @@ export function AdminWebsitePage() {
     inputKey: string,
   ) => (
     <div className="space-y-2">
-      <div className="fvx-website-image-preview">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-white/10 bg-black/25">
         {value ? (
-          <img src={value} alt={label + ' preview'} loading="lazy" />
+          <img src={value} alt={label + ' preview'} loading="lazy" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center text-white/35"><ImagePlus size={25} /></div>
         )}
