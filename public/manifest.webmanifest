@@ -1,14 +1,17 @@
 {
-  "name": "FRAMVIX Studio",
+  "name": "FRAMVIX",
   "short_name": "FRAMVIX",
-  "description": "Luxury wedding photography, cinematography, private client galleries, and studio management by FRAMVIX Studio.",
+  "description": "Wedding photography, cinematography, private client galleries and studio management by FRAMVIX.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "theme_color": "#0B0B0D",
   "background_color": "#0B0B0D",
-  "categories": ["photography", "lifestyle"],
+  "categories": [
+    "photography",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -34,31 +37,56 @@
       "name": "Portfolio",
       "short_name": "Work",
       "url": "/work",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Wedding Stories",
       "short_name": "Stories",
       "url": "/stories",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Client Portal",
       "short_name": "Portal",
       "url": "/portal/login",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Book Your Date",
       "short_name": "Contact",
       "url": "/contact",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Studio Admin",
       "short_name": "Admin",
       "url": "/admin/login",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
