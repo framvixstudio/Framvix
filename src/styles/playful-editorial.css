@@ -1610,8 +1610,9 @@ h1,h2,h3,h4,h5,h6,.font-serif,.font-sans,.font-editorial,
 .fvx-category-card--4 { background: linear-gradient(145deg,#dff0df,#f2faf0) !important; }
 .fvx-category-card--5 { background: linear-gradient(145deg,#dcecff,#f1f7ff) !important; }
 
-.fvx-category-card h3 {
-  color: #302a35 !important;
+.fvx-public-shell main section.fvx-home-categories-section .fvx-category-card h3 {
+  color: #fff !important;
+  text-shadow: 0 2px 18px rgba(0,0,0,.45);
   font-family: "Outfit",system-ui,sans-serif !important;
   font-size: 1.35rem !important;
   font-weight: 800 !important;
@@ -1619,9 +1620,12 @@ h1,h2,h3,h4,h5,h6,.font-serif,.font-sans,.font-editorial,
   line-height: 1.1;
 }
 
-.fvx-category-card p { color: #665d6d !important; }
-.fvx-category-card > div:first-child span { color: #7654b0 !important; }
-.fvx-category-card > div:first-child svg { color: #7654b0 !important; }
+.fvx-public-shell main section.fvx-home-categories-section .fvx-category-card p {
+  color: rgba(255,255,255,.9) !important;
+  text-shadow: 0 1px 12px rgba(0,0,0,.5);
+}
+.fvx-category-card > div:first-child span { color: #edc08d !important; }
+.fvx-category-card > div:first-child svg { color: rgba(255,255,255,.82) !important; }
 
 .fvx-why-grid {
   display: grid;

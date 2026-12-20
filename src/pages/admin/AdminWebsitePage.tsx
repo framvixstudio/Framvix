@@ -27,11 +27,13 @@ export function AdminWebsitePage() {
   const [uploading, setUploading] = useState('');
   const [saved, setSaved] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [connectionStatus, setConnectionStatus] = useState<'checking' | 'connected' | 'error'>('checking');
 
   useEffect(() => {
     const client = supabase;
     if (!client) {
       setLoading(false);
+      setConnectionStatus('error');
       setFeedback('Supabase is not configured. Homepage content cannot be synced.');
       return;
     }
@@ -46,9 +48,15 @@ export function AdminWebsitePage() {
 
       if (!active) return;
       if (error) {
+        setConnectionStatus('error');
         setFeedback('Could not load website content: ' + error.message);
-      } else if (data?.value_json) {
-        setContent(normalizeHomepageContent(data.value_json));
+      } else {
+        setConnectionStatus('connected');
+        if (data?.value_json) {
+          setContent(normalizeHomepageContent(data.value_json));
+        } else {
+          setFeedback('No saved homepage content was found yet. Default content is ready; save once to publish it.');
+        }
       }
       setLoading(false);
     };
@@ -60,7 +68,8 @@ export function AdminWebsitePage() {
   }, []);
 
   const uploadImage = async (file: File, scope: string): Promise<string> => {
-    if (!supabase) throw new Error('Supabase is not configured.');
+    const client = supabase;
+    if (!client) throw new Error('Supabase is not configured.');
     if (!IMAGE_TYPES.has(file.type)) {
       throw new Error('Use a JPG, PNG, WebP or AVIF image.');
     }
@@ -69,8 +78,10 @@ export function AdminWebsitePage() {
     }
 
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, '-').slice(-90);
-    const path = 'homepage/' + scope + '/' + crypto.randomUUID() + '-' + safeName;
-    const { error } = await supabase.storage
+    // The production Storage RLS policy intentionally allows only home-hero/*.
+    // Keep all public homepage CMS images under that already-approved admin path.
+    const path = 'home-hero/homepage/' + scope + '/' + crypto.randomUUID() + '-' + safeName;
+    const { error } = await client.storage
       .from('framvix-public-site')
       .upload(path, file, {
         upsert: false,
@@ -78,18 +89,19 @@ export function AdminWebsitePage() {
         contentType: file.type,
       });
 
-    if (error) throw new Error(error.message);
-    return supabase.storage.from('framvix-public-site').getPublicUrl(path).data.publicUrl;
+    if (error) throw new Error('Homepage image upload failed: ' + error.message);
+    return client.storage.from('framvix-public-site').getPublicUrl(path).data.publicUrl;
   };
 
   const runUpload = async (
     file: File,
     scope: string,
     onUploaded: (url: string) => void,
+    inputKey = scope,
   ) => {
     setFeedback('');
     setSaved(false);
-    setUploading(scope);
+    setUploading(inputKey);
     try {
       const url = await uploadImage(file, scope);
       onUploaded(url);
@@ -117,7 +129,7 @@ export function AdminWebsitePage() {
           card.id === cardId ? { ...card, imageUrl: url } : card
         ),
       }));
-    });
+    }, 'celebration-' + cardId);
   };
 
   const handleTeamImage = (memberId: string, file?: File) => {
@@ -129,7 +141,7 @@ export function AdminWebsitePage() {
           member.id === memberId ? { ...member, imageUrl: url } : member
         ),
       }));
-    });
+    }, 'team-' + memberId);
   };
 
   const handleFeaturedPhotos = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -218,7 +230,20 @@ export function AdminWebsitePage() {
 
   const saveContent = async (event: FormEvent) => {
     event.preventDefault();
-    if (!supabase || !isAdmin || uploading) return;
+    const client = supabase;
+    if (!client) {
+      setFeedback('Supabase is not configured. Nothing was saved.');
+      setConnectionStatus('error');
+      return;
+    }
+    if (!isAdmin) {
+      setFeedback('Only an ADMIN account can publish homepage changes.');
+      return;
+    }
+    if (uploading) {
+      setFeedback('Wait for the current image upload to finish, then save again.');
+      return;
+    }
     if (content.teamMembers.some((member) => !member.name.trim() || !member.role.trim())) {
       setFeedback('Please add a name and role for every team member, or remove the unfinished entry.');
       return;
@@ -227,24 +252,33 @@ export function AdminWebsitePage() {
     setSaved(false);
     setFeedback('');
 
-    const { error } = await supabase.from('site_settings').upsert(
-      {
-        key: 'homepage_content',
-        category: 'WEBSITE',
-        is_public: true,
-        updated_by: user?.id ?? null,
-        value_json: content,
-      },
-      { onConflict: 'key' },
-    );
+    try {
+      const { data, error } = await client.from('site_settings').upsert(
+        {
+          key: 'homepage_content',
+          category: 'WEBSITE',
+          is_public: true,
+          updated_by: user?.id ?? null,
+          value_json: content,
+        },
+        { onConflict: 'key' },
+      ).select('key, updated_at').single();
 
-    setSaving(false);
-    if (error) {
-      setFeedback('Could not save website content: ' + error.message);
-      return;
+      if (error) throw error;
+      if (!data) throw new Error('The database did not confirm the saved homepage record.');
+
+      setSaved(true);
+      setConnectionStatus('connected');
+      const savedAt = data.updated_at
+        ? new Date(data.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : 'just now';
+      setFeedback('Homepage changes are saved to Supabase at ' + savedAt + '. The public page will refresh when opened or focused.');
+    } catch (error) {
+      setConnectionStatus('error');
+      setFeedback('Could not save website content: ' + (error instanceof Error ? error.message : 'Unknown database error.'));
+    } finally {
+      setSaving(false);
     }
-    setSaved(true);
-    setFeedback('Homepage content saved and synced. Refresh the public website to see the latest content.');
   };
 
   const imageInput = (
@@ -296,7 +330,8 @@ export function AdminWebsitePage() {
             </p>
           </div>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-white/60">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Website connected
+            <span className={'h-2 w-2 rounded-full ' + (connectionStatus === 'connected' ? 'bg-emerald-400' : connectionStatus === 'error' ? 'bg-red-400' : 'bg-amber-400')} />
+            {connectionStatus === 'connected' ? 'Database connected' : connectionStatus === 'error' ? 'Connection issue' : 'Connecting…'}
           </span>
         </div>
 
@@ -341,7 +376,7 @@ export function AdminWebsitePage() {
                         <textarea value={card.description} rows={2} onChange={(event) => updateCelebration(card.id, { description: event.target.value })} className="mt-1.5 w-full resize-y rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white" />
                       </label>
                     </div>
-                    {imageInput(card.label, card.imageUrl, (file) => handleCelebrationImage(card.id, file), 'celebrations')}
+                    {imageInput(card.label, card.imageUrl, (file) => handleCelebrationImage(card.id, file), 'celebration-' + card.id)}
                   </article>
                 ))}
               </div>

@@ -78,14 +78,19 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Let&apos;s connect</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Founder &amp; direction</h3>
             <p className="mt-5 text-sm leading-6 text-white/50">
-              Available for intimate celebrations, grand weddings and destination stories in Patna and across India.
+              The creative vision and cinematography behind FRAMVIX, led by {siteConfig.founderName}.
             </p>
-            <Link to="/contact" className="fvx-button-primary mt-6 w-full sm:w-auto">
-              Tell us about your event <ArrowUpRight className="h-4 w-4" />
-            </Link>
-            <p className="mt-4 text-xs text-white/35">{siteConfig.instagramHandle}</p>
+            <a
+              href={siteConfig.founderInstagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#edc08d] transition-colors hover:text-white"
+            >
+              <Instagram className="h-3.5 w-3.5" /> {siteConfig.founderHandle}
+              <ArrowUpRight className="h-3 w-3" />
+            </a>
           </div>
         </div>
 

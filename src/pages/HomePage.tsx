@@ -9,7 +9,6 @@ import { SectionHeading } from '@/components/SectionHeading';
 import { EditorialImage } from '@/components/EditorialImage';
 import { ProjectCard } from '@/components/ProjectCard';
 import { StoryCard } from '@/components/StoryCard';
-import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { Lightbox } from '@/components/Lightbox';
 import { VideoModal } from '@/components/VideoModal';
@@ -206,7 +205,7 @@ export function HomePage() {
                   className={`fvx-category-card fvx-category-card--${index + 1} group relative isolate flex min-h-[250px] h-full flex-col justify-between overflow-hidden`}
                 >
                   <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 scale-105 bg-cover bg-center blur-[2px] transition-transform duration-700 group-hover:scale-110" style={{ backgroundImage: 'url("' + category.imageUrl + '")' }} />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-t from-black/90 via-black/65 to-black/30" />
                   <div className="relative z-10 flex items-center justify-between">
                     <span className="text-[10px] font-bold tracking-[0.22em] text-[#edc08d]">0{index + 1}</span>
                     <ArrowUpRight className="h-4 w-4 text-white/35 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#edc08d]" />
@@ -381,9 +380,6 @@ export function HomePage() {
       {/* Section 9 — Instagram & Client Reviews */}
       <InstagramPresence />
       <ReviewsSection limit={3} showMoreLink />
-
-      {/* Section 10 — Booking CTA */}
-      <BookingCTA />
 
       {/* Lightbox & Film Modal */}
       <Lightbox

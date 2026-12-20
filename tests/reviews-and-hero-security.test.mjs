@@ -92,3 +92,46 @@ test('Google Business Profile is linked from contact, footer, reviews, and local
   assert.match(reviews, /href={siteConfig\.googleBusinessUrl}/);
   assert.match(seo, /hasMap: siteConfig\.googleBusinessUrl/);
 });
+
+
+test('homepage CMS uploads stay inside the existing admin-only Storage RLS prefix', () => {
+  const cms = read('../src/pages/admin/AdminWebsitePage.tsx');
+  assert.match(cms, /home-hero\/homepage\//);
+  assert.match(migration, /name LIKE 'home-hero\/%'/);
+  assert.match(cms, /Could not save website content/);
+  assert.match(cms, /select\('key, updated_at'\)\.single\(\)/);
+});
+
+test('homepage CMS changes refresh public pages after database updates', () => {
+  const hook = read('../src/hooks/useHomepageContent.ts');
+  assert.match(hook, /postgres_changes/);
+  assert.match(hook, /key=eq\.homepage_content/);
+  assert.match(hook, /visibilitychange/);
+});
+
+test('founder identity and portrait are managed through the homepage CMS', () => {
+  const config = read('../src/data/siteConfig.ts');
+  const about = read('../src/pages/AboutPage.tsx');
+  assert.match(config, /founderName: 'Kaushal Prajapati'/);
+  assert.match(config, /founderHandle: '@HackerKD'/);
+  assert.match(config, /founderInstagramUrl: 'https:\/\/www\.instagram\.com\/HackerKD\/'/);
+  assert.match(about, /useHomepageContent/);
+  assert.match(about, /founderProfile\.imageUrl/);
+  assert.match(about, /founderInstagramUrl/);
+});
+
+test('celebration category card text stays light and readable over photography', () => {
+  const styles = read('../src/styles/playful-editorial.css');
+  assert.match(styles, /section\.fvx-home-categories-section \.fvx-category-card h3[\s\S]*?color: #fff !important/);
+  assert.match(styles, /section\.fvx-home-categories-section \.fvx-category-card p[\s\S]*?rgba\(255,255,255,\.9\)/);
+});
+
+test('homepage and footer avoid repeating multiple contact actions', () => {
+  const home = read('../src/pages/HomePage.tsx');
+  const hero = read('../src/components/CinematicHero.tsx');
+  const footer = read('../src/components/Footer.tsx');
+  assert.doesNotMatch(home, /BookingCTA/);
+  assert.match(hero, /to="\/contact"/);
+  assert.equal((footer.match(/to="\/contact"/g) ?? []).length, 1);
+  assert.doesNotMatch(footer, /Tell us about your event/);
+});
