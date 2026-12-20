@@ -139,7 +139,7 @@ export function PwaManager() {
                 Update Available
               </p>
               <p className="mt-1 text-muted">
-                A newer version of FRAMVIX Studio is ready. Refresh safely when convenient.
+                A newer version of FRAMVIX is ready. Refresh safely when convenient.
               </p>
               <div className="mt-3 flex items-center gap-3">
                 <button
@@ -180,7 +180,7 @@ export function PwaManager() {
             </button>
           </div>
           <p className="mt-2 text-xs text-muted">
-            Install FRAMVIX Studio on your device for instant portal &amp; portfolio access.
+            Install FRAMVIX on your device for instant portal &amp; portfolio access.
           </p>
           <div className="mt-3 flex items-center gap-3">
             <button
@@ -207,7 +207,7 @@ export function PwaManager() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Install FRAMVIX Studio App"
+          aria-label="Install FRAMVIX App"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowInstallModal(false);
           }}
@@ -220,7 +220,7 @@ export function PwaManager() {
                   Progressive Web App
                 </span>
                 <h2 className="mt-1 font-serif text-3xl font-light text-ivory">
-                  Install FRAMVIX Studio
+                  Install FRAMVIX
                 </h2>
               </div>
               <button
@@ -235,7 +235,7 @@ export function PwaManager() {
 
             {isInstalled ? (
               <p className="mt-5 text-sm text-ivory">
-                FRAMVIX Studio is already running in installed standalone app mode on this device.
+                FRAMVIX is already running in installed standalone app mode on this device.
               </p>
             ) : (
               <div className="mt-5 space-y-5 text-sm text-muted">
@@ -286,7 +286,7 @@ export function PwaManager() {
                     Desktop (Chrome / Edge)
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed">
-                    Click the <strong className="text-ivory">Install FRAMVIX Studio</strong> icon inside
+                    Click the <strong className="text-ivory">Install FRAMVIX</strong> icon inside
                     your browser address bar.
                   </p>
                 </div>
