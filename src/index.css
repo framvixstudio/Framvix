@@ -871,7 +871,11 @@
 .fvx-admin-main button:disabled { cursor:not-allowed; opacity:.55; }
 .fvx-admin-main .fvx-empty-state { border-radius:1.4rem; }
 @media (max-width: 1023px) {
-  .fvx-admin-main { padding-bottom:calc(2rem + env(safe-area-inset-bottom)); }
+  .fvx-admin-main {
+    /* Keep the final form controls and action rows clear of the fixed mobile nav. */
+    padding-bottom:calc(8.5rem + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom:calc(8.5rem + env(safe-area-inset-bottom));
+  }
   .fvx-admin-main > div:first-child:has(> h1),
   .fvx-admin-main > div:first-child:has(> div > h1) { padding-bottom:1.2rem; }
 }
@@ -2056,6 +2060,14 @@
 .fvx-portal-main th { color: #b7b2bb; }
 .fvx-portal-main td { color: #e1dce4; }
 .fvx-portal-main .fvx-portal-alert { color: #f2d3ad; }
+
+/* Mobile client portal: leave a full, safe-area-aware scroll runway above the fixed tab bar. */
+@media (max-width: 1279px) {
+  .fvx-portal-main {
+    padding-bottom:calc(9rem + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom:calc(9rem + env(safe-area-inset-bottom));
+  }
+}
 
 .fvx-portal-bottom-nav {
   position: fixed;
