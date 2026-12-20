@@ -29,6 +29,15 @@ export function useHomepageContent(): HomepageContent {
       if (document.visibilityState === 'visible') void load();
     };
 
+    const channel = client
+      .channel('homepage-content-live-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'site_settings', filter: 'key=eq.homepage_content' },
+        () => { void load(); },
+      )
+      .subscribe();
+
     window.addEventListener('focus', refreshOnFocus);
     document.addEventListener('visibilitychange', refreshOnFocus);
 
@@ -36,6 +45,7 @@ export function useHomepageContent(): HomepageContent {
       active = false;
       window.removeEventListener('focus', refreshOnFocus);
       document.removeEventListener('visibilitychange', refreshOnFocus);
+      void client.removeChannel(channel);
     };
   }, []);
 
