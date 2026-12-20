@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import {
   EMPTY_PUBLIC_WEBSITE_CONTENT,
   PUBLIC_WEBSITE_CONTENT_KEY,
+  PRIVATE_WEBSITE_CONTENT_KEY,
   PUBLIC_WEBSITE_MEDIA_BUCKET,
   normalizePublicWebsiteContent,
   type PublicFilmCategory,
@@ -98,13 +99,13 @@ export function AdminContentPage() {
     }
     setError('');
     try {
-      const { data, error: queryError } = await supabase
-        .from('site_settings')
-        .select('value_json')
-        .eq('key', PUBLIC_WEBSITE_CONTENT_KEY)
-        .maybeSingle();
+      const [privateResult, publicResult] = await Promise.all([
+        supabase.from('site_settings').select('value_json').eq('key', PRIVATE_WEBSITE_CONTENT_KEY).maybeSingle(),
+        supabase.from('site_settings').select('value_json').eq('key', PUBLIC_WEBSITE_CONTENT_KEY).maybeSingle(),
+      ]);
+      const queryError = privateResult.error ?? publicResult.error;
       if (queryError) throw queryError;
-      setContent(normalizePublicWebsiteContent(data?.value_json));
+      setContent(normalizePublicWebsiteContent(privateResult.data?.value_json ?? publicResult.data?.value_json));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not load public website content.');
     } finally {
@@ -114,16 +115,31 @@ export function AdminContentPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const saveContent = async (next: PublicWebsiteContent) => {
+  const saveContent = async (next: PublicWebsiteContent): Promise<string> => {
     if (!supabase) throw new Error('Supabase is not configured.');
-    const { error: saveError } = await supabase.from('site_settings').upsert({
-      key: PUBLIC_WEBSITE_CONTENT_KEY,
+    const { error: privateSaveError } = await supabase.from('site_settings').upsert({
+      key: PRIVATE_WEBSITE_CONTENT_KEY,
       category: 'WEBSITE',
       value_json: next,
+      is_public: false,
+      updated_by: user?.id ?? null,
+    }, { onConflict: 'key' });
+    if (privateSaveError) throw privateSaveError;
+
+    // Only published items enter the anonymous-readable setting. Drafts remain private.
+    const publicContent: PublicWebsiteContent = {
+      frames: next.frames.filter((item) => item.published),
+      stories: next.stories.filter((item) => item.published),
+      films: next.films.filter((item) => item.published),
+    };
+    const { error: publicSaveError } = await supabase.from('site_settings').upsert({
+      key: PUBLIC_WEBSITE_CONTENT_KEY,
+      category: 'WEBSITE',
+      value_json: publicContent,
       is_public: true,
       updated_by: user?.id ?? null,
     }, { onConflict: 'key' });
-    if (saveError) throw saveError;
+    return publicSaveError?.message ?? '';
   };
 
   const uploadAsset = async (file: File, kind: ContentKind, id: string, slot: 'image' | 'video') => {
@@ -302,13 +318,15 @@ export function AdminContentPage() {
         if (prior && prior.videoPath !== videoPath) oldPaths.push(prior.videoPath);
       }
 
-      await saveContent(next);
+      const publicSyncError = await saveContent(next);
       setContent(next);
       setDraft(null);
-      const cleanupErrors = await removeAssets(oldPaths);
-      setFeedback(cleanupErrors.length
-        ? 'Content saved and published state updated. Old media cleanup needs attention: ' + cleanupErrors.join('; ')
-        : 'Content saved successfully.');
+      const cleanupErrors = publicSyncError ? [] : await removeAssets(oldPaths);
+      setFeedback(publicSyncError
+        ? 'Content saved in the admin, but the public website update failed: ' + publicSyncError
+        : cleanupErrors.length
+          ? 'Content saved and published state updated. Old media cleanup needs attention: ' + cleanupErrors.join('; ')
+          : 'Content saved successfully.');
     } catch (cause) {
       if (newPaths.length) await removeAssets(newPaths);
       setError(cause instanceof Error ? cause.message : 'Could not save content. Please try again.');
@@ -333,12 +351,14 @@ export function AdminContentPage() {
         ? { ...content, stories: content.stories.filter((item) => item.id !== id) }
         : { ...content, films: content.films.filter((item) => item.id !== id) };
     try {
-      await saveContent(next);
+      const publicSyncError = await saveContent(next);
       setContent(next);
-      const cleanupErrors = await removeAssets(pathsFor(kind, current));
-      setFeedback(cleanupErrors.length
-        ? 'Content removed from the website. Storage cleanup needs attention: ' + cleanupErrors.join('; ')
-        : 'Content deleted successfully.');
+      const cleanupErrors = publicSyncError ? [] : await removeAssets(pathsFor(kind, current));
+      setFeedback(publicSyncError
+        ? 'Content removed from the admin list, but the public website update failed. Old files were kept for safety: ' + publicSyncError
+        : cleanupErrors.length
+          ? 'Content removed from the website. Storage cleanup needs attention: ' + cleanupErrors.join('; ')
+          : 'Content deleted successfully.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not delete this content item.');
     }
