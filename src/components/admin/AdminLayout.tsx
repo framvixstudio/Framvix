@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   CalendarDays,
+  Clapperboard,
   ChevronRight,
   ClipboardCheck,
   ExternalLink,
@@ -30,6 +31,7 @@ import { siteConfig } from '@/data/siteConfig';
 const studioNav = [
   { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard, hint: 'At a glance' },
   { label: 'Website', path: '/admin/website', icon: Globe, hint: 'Homepage & team' },
+  { label: 'Content', path: '/admin/content', icon: Clapperboard, hint: 'Work, stories & films' },
   { label: 'Bookings', path: '/admin/bookings', icon: ClipboardCheck, hint: 'Leads & events' },
   { label: 'Calendar', path: '/admin/calendar', icon: CalendarDays, hint: 'Studio schedule' },
   { label: 'Clients', path: '/admin/clients', icon: Users, hint: 'People & access' },
@@ -99,7 +101,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  const renderLinks = (items: AdminNavItem[]) => items.map((item) => {
+  const renderLinks = (items: AdminNavItem[]) => items.filter((item) => item.path !== '/admin/content' || role === 'ADMIN').map((item) => {
     const Icon = item.icon;
     return (
       <NavLink
