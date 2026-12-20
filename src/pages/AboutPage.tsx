@@ -9,8 +9,7 @@ import { useHomepageContent } from '@/hooks/useHomepageContent';
 
 export function AboutPage() {
   const homepageContent = useHomepageContent();
-  const founderProfile = homepageContent.teamMembers.find((member) => member.id === 'founder-kaushal-prazapati')
-    ?? homepageContent.teamMembers[0];
+  const founderProfile = homepageContent.teamMembers.find((member) => member.id === 'founder-kaushal-prazapati');
   const founderName = founderProfile?.name.trim() || siteConfig.founderName;
   const founderRole = founderProfile?.role.trim() || siteConfig.founderRole;
   const founderBio = founderProfile?.bio.trim()

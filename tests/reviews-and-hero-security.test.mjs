@@ -116,7 +116,7 @@ test('founder identity and portrait are managed through the homepage CMS', () =>
   assert.match(config, /founderHandle: '@HackerKD'/);
   assert.match(config, /founderInstagramUrl: 'https:\/\/www\.instagram\.com\/HackerKD\/'/);
   assert.match(about, /useHomepageContent/);
-  assert.match(about, /founderProfile\.imageUrl/);
+  assert.match(about, /founderProfile\?\.imageUrl/);
   assert.match(about, /founderInstagramUrl/);
 });
 
