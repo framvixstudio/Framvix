@@ -216,6 +216,10 @@ export function AdminContentPage() {
       setError('Confirm that FRAMVIX has permission to publish this media on the public website.');
       return;
     }
+    if (draft.kind === 'story' && content.stories.some((story) => story.slug === slugify(draft.title) && story.id !== draft.id)) {
+      setError('Another published or draft story already uses this title. Choose a unique title.');
+      return;
+    }
     if (draft.kind === 'story' && (draft.intro.trim().length < 20 || slugify(draft.title).length < 3)) {
       setError('A story needs an introduction of at least 20 characters and a valid title.');
       return;
@@ -340,10 +344,6 @@ export function AdminContentPage() {
     }
   };
 
-  const count = (kind: ContentKind) => kind === 'frame'
-    ? content.frames.length
-    : kind === 'story' ? content.stories.length : content.films.length;
-
   const renderStatus = (published: boolean) => (
     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider ${published ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-white/[0.04] text-white/45'}`}>
       {published ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
@@ -440,7 +440,7 @@ export function AdminContentPage() {
         <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:items-center sm:p-6">
           <form onSubmit={handleSave} role="dialog" aria-modal="true" aria-labelledby="content-editor-title" className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-[#17171c] shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 sm:px-7">
-              <div><span className="text-[9px] uppercase tracking-[0.22em] text-[#c69adf]">Public website content</span><h2 id="content-editor-title" className="mt-1 font-serif text-2xl text-white">{draft.id.startsWith('fvx-') ? 'Add' : 'Edit'} {draft.kind === 'frame' ? 'Photograph' : draft.kind === 'story' ? 'Wedding Story' : 'Film'}</h2></div>
+              <div><span className="text-[9px] uppercase tracking-[0.22em] text-[#c69adf]">Public website content</span><h2 id="content-editor-title" className="mt-1 font-serif text-2xl text-white">{(draft.kind === 'frame' ? content.frames.some((item) => item.id === draft.id) : draft.kind === 'story' ? content.stories.some((item) => item.id === draft.id) : content.films.some((item) => item.id === draft.id)) ? 'Edit' : 'Add'} {draft.kind === 'frame' ? 'Photograph' : draft.kind === 'story' ? 'Wedding Story' : 'Film'}</h2></div>
               <button type="button" onClick={() => !saving && setDraft(null)} aria-label="Close editor" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/65"><X className="h-4 w-4" /></button>
             </div>
             <div className="max-h-[min(72dvh,720px)] space-y-4 overflow-y-auto px-5 py-5 sm:px-7">
