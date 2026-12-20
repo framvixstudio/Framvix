@@ -17,7 +17,7 @@ export function StoryDetailPage() {
   const { content: websiteContent, loading: websiteContentLoading } = usePublicWebsiteContent();
   const managedStory = websiteContent.stories.find((item) => item.slug === slug && item.published);
   const staticStory = getStoryBySlug(slug);
-  const story: WeddingStory | undefined = staticStory ?? (managedStory ? {
+  const story: WeddingStory | undefined = useMemo(() => staticStory ?? (managedStory ? {
     slug: managedStory.slug,
     title: managedStory.title,
     subtitle: managedStory.subtitle,
@@ -44,8 +44,8 @@ export function StoryDetailPage() {
       title: managedStory.title + ' | FRAMVIX Studio',
       description: managedStory.intro.slice(0, 155),
     },
-  } : undefined);
-  const nextStory = getNextStory(slug);
+  } : undefined), [staticStory, managedStory]);
+  const nextStory = managedStory ? undefined : getNextStory(slug);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
