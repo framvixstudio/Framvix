@@ -102,11 +102,14 @@ test('homepage CMS uploads stay inside the existing admin-only Storage RLS prefi
   assert.match(cms, /select\('key, updated_at'\)\.single\(\)/);
 });
 
-test('homepage CMS changes refresh public pages after database updates', () => {
+test('homepage CMS refresh avoids duplicate Realtime subscriptions and refreshes on return', () => {
   const hook = read('../src/hooks/useHomepageContent.ts');
-  assert.match(hook, /postgres_changes/);
-  assert.match(hook, /key=eq\.homepage_content/);
+  assert.doesNotMatch(hook, /postgres_changes|\.channel\(/);
+  assert.match(hook, /\.eq\('key', 'homepage_content'\)/);
+  assert.match(hook, /window\.addEventListener\('focus'/);
   assert.match(hook, /visibilitychange/);
+  assert.match(hook, /loadInFlight/);
+  assert.match(hook, /Homepage content refresh failed/);
 });
 
 test('founder identity and portrait are managed through the homepage CMS', () => {
