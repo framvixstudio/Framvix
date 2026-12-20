@@ -255,7 +255,7 @@ export function AdminContentPage() {
 
     setSaving(true);
     const newPaths: string[] = [];
-    let oldPaths: string[] = [];
+    const oldPaths: string[] = [];
     try {
       let imageUrl = draft.imageUrl;
       let imagePath = draft.imagePath;
