@@ -138,3 +138,12 @@ test('homepage and footer avoid repeating multiple contact actions', () => {
   assert.equal((footer.match(/to="\/contact"/g) ?? []).length, 1);
   assert.doesNotMatch(footer, /Tell us about your event/);
 });
+
+
+test('public review feed has only the extra filter-column grants it needs', () => {
+  const grant = read('../supabase/migrations/20261220060209_grant_public_review_filter_columns.sql');
+  assert.match(grant, /GRANT SELECT \(status, publication_consent\)/);
+  assert.match(grant, /TO anon, authenticated/);
+  assert.doesNotMatch(grant, /GRANT SELECT ON TABLE public\.studio_reviews TO anon/);
+  assert.match(migration, /GRANT SELECT \([\s\S]*?public_name,[\s\S]*?is_featured\s*\)\s*ON TABLE public\.studio_reviews TO anon, authenticated/);
+});
