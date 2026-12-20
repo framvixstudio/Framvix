@@ -1,6 +1,7 @@
 import type { FilmCategory, PortfolioCategory } from '@/types/content';
 
 export const PUBLIC_WEBSITE_CONTENT_KEY = 'public_website_content';
+export const PRIVATE_WEBSITE_CONTENT_KEY = 'studio_website_content';
 export const PUBLIC_WEBSITE_MEDIA_BUCKET = 'framvix-public-site';
 
 export type PublicFrameCategory = Exclude<PortfolioCategory, 'All'>;
