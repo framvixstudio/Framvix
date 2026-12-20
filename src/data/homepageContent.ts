@@ -76,7 +76,7 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
   teamMembers: [
     {
       id: 'founder-kaushal-prazapati',
-      name: 'Kaushal Prazapati',
+      name: 'Kaushal Prajapati',
       role: 'Founder & Cinematographer',
       bio: 'Leading the creative direction and visual storytelling behind FRAMVIX.',
       imageUrl: '',
