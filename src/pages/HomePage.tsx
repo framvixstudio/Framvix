@@ -18,6 +18,7 @@ import { weddingStories } from '@/data/stories';
 import { filmsCatalog } from '@/data/films';
 import type { FilmItem, MediaAsset } from '@/types/content';
 import { siteConfig } from '@/data/siteConfig';
+import { useHomepageContent } from '@/hooks/useHomepageContent';
 
 const whyFramvixPillars = [
   {
@@ -61,17 +62,23 @@ const whyFramvixPillars = [
 export function HomePage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeFilm, setActiveFilm] = useState<FilmItem | null>(null);
+  const homepageContent = useHomepageContent();
 
-  const featuredFrames = portfolioFrames.filter((frame) => frame.featured && !frame.isPlaceholder && !frame.src.includes('/media/placeholders/')).slice(0, 6);
+  const curatedFrames: MediaAsset[] = homepageContent.featuredPhotos.map((photo) => ({
+    id: photo.id,
+    src: photo.imageUrl,
+    alt: photo.alt,
+    caption: photo.caption,
+    category: 'Weddings',
+    aspect: 'landscape',
+    featured: true,
+  }));
+  const featuredFrames = curatedFrames.length > 0
+    ? curatedFrames.slice(0, 6)
+    : portfolioFrames.filter((frame) => frame.featured && !frame.isPlaceholder && !frame.src.includes('/media/placeholders/')).slice(0, 6);
   const featuredStories = weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/')).slice(0, 3);
   const featuredFilms = filmsCatalog.filter((film) => film.sourceType !== 'pending' && !film.isSampleShowcase && !film.poster.includes('/media/placeholders/')).slice(0, 3);
-  const homeCategories = [
-    { label: 'Weddings', detail: 'The rituals, the people, the moments in between.', category: 'Weddings' },
-    { label: 'Pre-weddings', detail: 'A little time together before the forever.', category: 'Pre-Weddings' },
-    { label: 'Engagements', detail: 'The beginning of a new chapter.', category: 'Engagements' },
-    { label: 'Mehndi & celebrations', detail: 'Colour, rhythm, details and unfiltered joy.', category: 'Mehndi' },
-    { label: 'Events', detail: 'The gatherings that become family stories.', category: 'Events' },
-  ];
+  const homeCategories = homepageContent.celebrationCards;
 
   const handleOpenProjectLightbox = (item: MediaAsset) => {
     const idx = featuredFrames.findIndex((f) => f.id === item.id);
@@ -193,18 +200,20 @@ export function HomePage() {
           />
           <div className="fvx-home-category-grid mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
             {homeCategories.map((category, index) => (
-              <Reveal key={category.category} delay={index * 0.05}>
+              <Reveal key={category.id} delay={index * 0.05}>
                 <Link
                   to={`/work?category=${encodeURIComponent(category.category)}`}
-                  className={`fvx-category-card fvx-category-card--${index + 1} group flex h-full flex-col justify-between`}
+                  className={`fvx-category-card fvx-category-card--${index + 1} group relative isolate flex min-h-[250px] h-full flex-col justify-between overflow-hidden`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold tracking-[0.22em] text-[#d6a36d]">0{index + 1}</span>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 scale-105 bg-cover bg-center blur-[2px] transition-transform duration-700 group-hover:scale-110" style={{ backgroundImage: 'url("' + category.imageUrl + '")' }} />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="text-[10px] font-bold tracking-[0.22em] text-[#edc08d]">0{index + 1}</span>
                     <ArrowUpRight className="h-4 w-4 text-white/35 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#edc08d]" />
                   </div>
-                  <div>
+                  <div className="relative z-10">
                     <h3 className="font-serif text-2xl font-light text-white">{category.label}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-white/45">{category.detail}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-white/45">{category.description}</p>
                   </div>
                 </Link>
               </Reveal>
@@ -335,6 +344,39 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Studio team — managed from the Website admin screen */}
+      {homepageContent.teamMembers.length > 0 && (
+        <section className="fvx-home-team border-t py-16 sm:py-20">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+            <SectionHeading
+              eyebrow="The people behind the frames"
+              title="A little team. A whole lot of heart."
+              subtitle="Meet the creative people who bring every story to life."
+            />
+            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {[...homepageContent.teamMembers].sort((a, b) => a.sortOrder - b.sortOrder).map((member) => (
+                <article key={member.id} className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.035]">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#17151a]">
+                    {member.imageUrl ? (
+                      <img src={member.imageUrl} alt={member.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_50%_20%,rgba(214,163,109,0.16),transparent_65%)] font-serif text-5xl text-[#edc08d]">
+                        {member.name.split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5 sm:p-6">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d6a36d]">{member.role}</p>
+                    <h3 className="mt-2 font-serif text-2xl font-light text-white">{member.name}</h3>
+                    {member.bio && <p className="mt-3 text-sm leading-relaxed text-white/55">{member.bio}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Section 9 — Instagram & Client Reviews */}
       <InstagramPresence />

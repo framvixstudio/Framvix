@@ -316,6 +316,23 @@ export function ContactPage() {
                       </div>
                     </div>
                   </dl>
+                  <a
+                    href={siteConfig.googleBusinessUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-7 flex items-center justify-between gap-4 border border-copper/35 bg-white/[0.02] p-4 transition-colors hover:border-copper/70"
+                  >
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-copper/10 text-copper">
+                        <MapPin className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium text-ivory">Find FRAMVIX on Google Maps</span>
+                        <span className="mt-1 block text-xs leading-relaxed text-muted">Open our profile, directions and client reviews.</span>
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-editorial text-copper">Open profile ↗</span>
+                  </a>
                 </div>
               </Reveal>
             </div>

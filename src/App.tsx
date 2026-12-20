@@ -52,6 +52,7 @@ import { AdminConsentsPage } from '@/pages/admin/AdminConsentsPage';
 import { AdminDataRequestsPage } from '@/pages/admin/AdminDataRequestsPage';
 import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
 import { AdminReviewsPage } from '@/pages/admin/AdminReviewsPage';
+import { AdminWebsitePage } from '@/pages/admin/AdminWebsitePage';
 
 export function App() {
   return (
@@ -233,6 +234,15 @@ export function App() {
                 element={
                   <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
                     <AdminSettingsPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/admin/website"
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
+                    <AdminWebsitePage />
                   </ProtectedRoute>
                 }
               />

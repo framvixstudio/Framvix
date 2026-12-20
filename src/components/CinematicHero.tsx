@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowRight, ArrowUpRight, Heart, Sparkles } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
 import { supabase } from '@/lib/supabase';
+import { useHomepageContent } from '@/hooks/useHomepageContent';
 
 interface HeroMediaSetting {
   enabled?: boolean;
@@ -16,6 +17,7 @@ const defaultHeroVideo = '/media/placeholders/framvix-hero-reel.mp4';
 
 export function CinematicHero() {
   const reduceMotion = useReducedMotion();
+  const homepageContent = useHomepageContent();
   const [heroMedia, setHeroMedia] = useState<HeroMediaSetting | null>(null);
 
   useEffect(() => {
@@ -119,10 +121,10 @@ export function CinematicHero() {
           <div className="fvx-playful-shape is-lilac" aria-hidden="true" />
           <div className="fvx-playful-shape is-peach" aria-hidden="true" />
           <div className="fvx-playful-frame is-main">
-            <img src="/media/placeholders/hero-wedding.jpg" alt="Wedding photography visual study" fetchPriority="high" />
+            <img src={homepageContent.heroMainImage} alt="FRAMVIX wedding photography" fetchPriority="high" />
           </div>
           <div className="fvx-playful-frame is-small">
-            <img src="/media/placeholders/mehndi-artistry.jpg" alt="Mehndi photography visual study" />
+            <img src={homepageContent.heroSecondaryImage} alt="FRAMVIX celebration photography" loading="lazy" />
           </div>
           <span className="fvx-playful-sticker is-top">hey, you! <Heart className="inline h-3.5 w-3.5" fill="currentColor" /></span>
           <span className="fvx-playful-sticker is-bottom">made with <b>feeling ✳</b></span>

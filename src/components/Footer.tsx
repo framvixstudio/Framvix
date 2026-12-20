@@ -47,6 +47,9 @@ export function Footer() {
               <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="fvx-button-secondary !min-h-0 !px-4 !py-2.5 !text-[9px]">
                 <Instagram className="h-3.5 w-3.5" /> Instagram
               </a>
+              <a href={siteConfig.googleBusinessUrl} target="_blank" rel="noopener noreferrer" className="fvx-button-secondary !min-h-0 !px-4 !py-2.5 !text-[9px]">
+                <MapPin className="h-3.5 w-3.5" /> Google Maps
+              </a>
             </div>
           </div>
 
@@ -89,17 +92,8 @@ export function Footer() {
         <div className="mt-6 flex flex-col gap-3 px-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/30 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {currentYear} {siteConfig.brandName}. All rights reserved.</p>
           <p className="flex flex-wrap items-center gap-1.5">
-            <span>Made with care in {siteConfig.locationShort}</span>
-            <span aria-hidden="true">·</span>
-            <span>Website by</span>
-            <a
-              href="https://aslicreative.in"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-[#edc08d] transition-colors hover:text-white"
-            >
-              AsliCreative
-            </a>
+            <span>Build and developed by</span>
+            <span className="font-bold text-[#edc08d]">Aastha Creative Corp</span>
           </p>
         </div>
       </div>
