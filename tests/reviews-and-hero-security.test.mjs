@@ -105,7 +105,7 @@ test('homepage CMS uploads stay inside the existing admin-only Storage RLS prefi
 test('homepage CMS refresh avoids duplicate Realtime subscriptions and refreshes on return', () => {
   const hook = read('../src/hooks/useHomepageContent.ts');
   assert.doesNotMatch(hook, /postgres_changes|\.channel\(/);
-  assert.match(hook, /key=eq\.homepage_content/);
+  assert.match(hook, /\.eq\('key', 'homepage_content'\)/);
   assert.match(hook, /window\.addEventListener\('focus'/);
   assert.match(hook, /visibilitychange/);
   assert.match(hook, /loadInFlight/);
