@@ -47,6 +47,9 @@ export function Footer() {
               <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="fvx-button-secondary !min-h-0 !px-4 !py-2.5 !text-[9px]">
                 <Instagram className="h-3.5 w-3.5" /> Instagram
               </a>
+              <a href={siteConfig.googleBusinessUrl} target="_blank" rel="noopener noreferrer" className="fvx-button-secondary !min-h-0 !px-4 !py-2.5 !text-[9px]">
+                <MapPin className="h-3.5 w-3.5" /> Google Maps
+              </a>
             </div>
           </div>
 

@@ -20,6 +20,7 @@ export const siteConfig = {
   founderHandle: '@hackerkd',
   instagramHandle: '@framvix_studio',
   instagramUrl: 'https://www.instagram.com/framvix_studio/',
+  googleBusinessUrl: 'https://maps.app.goo.gl/CVj1gtFbSnv6L11x7',
 
   /**
    * Authentic FRAMVIX Studio Brand Assets (located in /public/brand/)

@@ -76,3 +76,19 @@ test('public navigation keeps client login but does not advertise studio admin',
   assert.doesNotMatch(navbar, /\/admin\/login|Studio Admin/);
   assert.doesNotMatch(footer, /Studio admin|\/admin\/login/);
 });
+
+
+test('Google Business Profile is linked from contact, footer, reviews, and local business metadata', () => {
+  const config = read('../src/data/siteConfig.ts');
+  const footer = read('../src/components/Footer.tsx');
+  const contact = read('../src/pages/ContactPage.tsx');
+  const reviews = read('../src/components/ReviewsSection.tsx');
+  const seo = read('../src/components/SEO.tsx');
+
+  assert.match(config, /googleBusinessUrl: 'https:\/\/maps\.app\.goo\.gl\/CVj1gtFbSnv6L11x7'/);
+  assert.match(footer, /href={siteConfig\.googleBusinessUrl}/);
+  assert.match(contact, /Find FRAMVIX on Google Maps/);
+  assert.match(reviews, /Read reviews on Google/);
+  assert.match(reviews, /href={siteConfig\.googleBusinessUrl}/);
+  assert.match(seo, /hasMap: siteConfig\.googleBusinessUrl/);
+});

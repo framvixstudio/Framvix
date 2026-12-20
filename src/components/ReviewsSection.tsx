@@ -4,6 +4,7 @@ import { ArrowRight, MessageSquareQuote, RefreshCw, Star } from 'lucide-react';
 import { SectionHeading } from '@/components/SectionHeading';
 import { Reveal } from '@/components/Reveal';
 import { supabase } from '@/lib/supabase';
+import { siteConfig } from '@/data/siteConfig';
 
 export interface PublicStudioReview {
   id: string;
@@ -125,16 +126,26 @@ export function ReviewsSection({ limit = 3, showMoreLink = true }: ReviewsSectio
           </div>
         )}
 
-        {showMoreLink && (
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link to="/reviews#write-review" className="fvx-button-primary">
-              Share your experience <ArrowRight size={15} />
-            </Link>
-            <Link to="/reviews" className="fvx-button-secondary">
-              Read more reviews <ArrowRight size={15} />
-            </Link>
-          </div>
-        )}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={siteConfig.googleBusinessUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fvx-button-secondary"
+          >
+            <Star size={15} fill="currentColor" /> Read reviews on Google <ArrowRight size={15} />
+          </a>
+          {showMoreLink && (
+            <>
+              <Link to="/reviews#write-review" className="fvx-button-primary">
+                Share your experience <ArrowRight size={15} />
+              </Link>
+              <Link to="/reviews" className="fvx-button-secondary">
+                Read more reviews <ArrowRight size={15} />
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -71,7 +71,8 @@ export function SEO({
         addressRegion: 'Bihar',
         addressCountry: 'IN',
       },
-      sameAs: [siteConfig.instagramUrl],
+      hasMap: siteConfig.googleBusinessUrl,
+      sameAs: [siteConfig.instagramUrl, siteConfig.googleBusinessUrl],
     };
 
     const payload = jsonLd ?? defaultSchema;
