@@ -2162,3 +2162,27 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Keep the smallest supporting labels readable on the dark client surfaces. */
+.fvx-portal-app [class~="text-white/25"],
+.fvx-portal-app [class~="text-white/28"],
+.fvx-portal-app [class~="text-white/35"],
+.fvx-portal-app [class~="text-white/38"],
+.fvx-portal-app [class~="text-white/4"],
+.fvx-portal-app [class~="text-white/42"],
+.fvx-portal-app [class~="text-white/45"],
+.fvx-portal-app [class~="text-white/46"],
+.fvx-portal-app [class~="text-white/48"],
+.fvx-portal-app [class~="text-white/5"],
+.fvx-portal-app [class~="text-white/55"] {
+  color: #aaa5af !important;
+}
+.fvx-portal-page-heading > p,
+.fvx-portal-welcome-copy > p,
+.fvx-portal-empty p,
+.fvx-portal-note p,
+.fvx-portal-gallery-card small,
+.fvx-portal-download-card p {
+  color: #b7b2bb;
+}
