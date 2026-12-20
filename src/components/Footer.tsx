@@ -89,17 +89,8 @@ export function Footer() {
         <div className="mt-6 flex flex-col gap-3 px-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/30 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {currentYear} {siteConfig.brandName}. All rights reserved.</p>
           <p className="flex flex-wrap items-center gap-1.5">
-            <span>Made with care in {siteConfig.locationShort}</span>
-            <span aria-hidden="true">·</span>
-            <span>Website by</span>
-            <a
-              href="https://aslicreative.in"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-[#edc08d] transition-colors hover:text-white"
-            >
-              AsliCreative
-            </a>
+            <span>Build and developed by</span>
+            <span className="font-bold text-[#edc08d]">Aastha Creative Corp</span>
           </p>
         </div>
       </div>
