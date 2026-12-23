@@ -18,8 +18,8 @@ export function SetPasswordPage() {
     event.preventDefault();
     setError('');
 
-    if (password.length < 12) {
-      setError('Use at least 12 characters for your new password.');
+    if (password.length < 8) {
+      setError('Use at least 8 characters for your new password.');
       return;
     }
     if (password !== confirmPassword) {
@@ -101,12 +101,12 @@ export function SetPasswordPage() {
                   id="new-password"
                   type="password"
                   autoComplete="new-password"
-                  minLength={12}
+                  minLength={8}
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   className="fvx-field"
-                  placeholder="At least 12 characters"
+                  placeholder="At least 8 characters"
                 />
               </div>
               <div>
