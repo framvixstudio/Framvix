@@ -69,12 +69,15 @@ test('public review forms and admin moderation use the expected secure paths', (
   assert.match(admin, /publication_consent/);
 });
 
-test('public navigation keeps client login but does not advertise studio admin', () => {
+test('public navigation hands client gallery access to Lens without advertising studio admin', () => {
   const navbar = read('../src/components/Navbar.tsx');
   const footer = read('../src/components/Footer.tsx');
-  assert.match(navbar, /\/portal\/login/);
-  assert.doesNotMatch(navbar, /\/admin\/login|Studio Admin/);
-  assert.doesNotMatch(footer, /Studio admin|\/admin\/login/);
+  assert.ok(navbar.includes('https://lens.framvix.in/client'));
+  assert.ok(footer.includes('https://lens.framvix.in/client'));
+  assert.ok(!navbar.includes('/portal/login'));
+  assert.ok(!navbar.includes('/admin/login'));
+  assert.ok(!footer.includes('/portal/login'));
+  assert.ok(!footer.includes('/admin/login'));
 });
 
 

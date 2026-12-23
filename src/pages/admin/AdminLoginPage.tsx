@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { Shield } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,9 +16,6 @@ export function AdminLoginPage() {
 
   if (user && (role === 'ADMIN' || role === 'STAFF')) {
     return <Navigate to="/admin/dashboard" replace />;
-  }
-  if (user && role === 'CLIENT') {
-    return <Navigate to="/portal/dashboard" replace />;
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -37,7 +34,7 @@ export function AdminLoginPage() {
     if (res.role === 'ADMIN' || res.role === 'STAFF') {
       navigate('/admin/dashboard', { replace: true });
     } else {
-      setError('Admin or Staff role permissions are required to enter the studio console.');
+      setError('This sign-in is for studio administrators and staff. Client galleries are accessed through FRAMVIX Lens.');
     }
   };
 
@@ -122,9 +119,9 @@ export function AdminLoginPage() {
           </form>
 
           <div className="mt-6 flex items-center justify-between border-t border-hairline pt-4 text-xs text-muted">
-            <Link to="/portal/login" className="hover:text-ivory">
-              Client Login
-            </Link>
+            <a href="https://lens.framvix.in/client" className="hover:text-ivory">
+              Client Gallery
+            </a>
             <a href={siteConfig.domain} className="hover:text-ivory">
               Public Website
             </a>

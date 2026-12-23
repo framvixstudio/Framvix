@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Instagram, Lock, MapPin, Shield, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Instagram, MapPin, Shield, Smartphone, Sparkles } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
 import { useConsent } from '@/contexts/ConsentContext';
 import { triggerInstallModal } from './PwaManager';
@@ -65,9 +65,9 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Client &amp; privacy</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Client access</h3>
             <ul className="mt-5 space-y-3.5 text-sm">
-              <li><Link to="/portal/login" className="inline-flex items-center gap-2 text-white/75 hover:text-[#edc08d]"><Lock className="h-3.5 w-3.5 text-[#d6a36d]" /> Client gallery portal</Link></li>
+              <li><a href="https://lens.framvix.in/client" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-white/75 hover:text-[#edc08d]"><ExternalLink className="h-3.5 w-3.5 text-[#d6a36d]" /> Open private client gallery</a></li>
               <li><Link to="/privacy-policy" className="text-white/45 hover:text-white">Privacy policy</Link></li>
               <li><Link to="/cookie-policy" className="text-white/45 hover:text-white">Cookie policy</Link></li>
               <li><Link to="/privacy-center" className="inline-flex items-center gap-2 text-white/45 hover:text-white"><Shield className="h-3.5 w-3.5 text-[#d6a36d]" /> Privacy center</Link></li>

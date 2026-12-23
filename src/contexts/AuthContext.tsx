@@ -9,13 +9,12 @@ import {
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import type { ClientRow, ProfileRow, UserRole } from '@/types/platform';
+import type { ProfileRow, UserRole } from '@/types/platform';
 
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: ProfileRow | null;
-  clientRecord: ClientRow | null;
   role: UserRole | null;
   loading: boolean;
   isConfigured: boolean;
@@ -33,23 +32,20 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
-  const [clientRecord, setClientRecord] = useState<ClientRow | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
 
   const loadAccountContext = useCallback(async (userId: string): Promise<UserRole | null> => {
     if (!supabase) return null;
 
-    const [{ data: profileData }, { data: roleData }, { data: clientData }] = await Promise.all([
+    const [{ data: profileData }, { data: roleData }] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
       supabase.from('user_roles').select('role').eq('user_id', userId).maybeSingle(),
-      supabase.from('clients').select('*').eq('user_id', userId).maybeSingle(),
     ]);
 
     setProfile((profileData as ProfileRow | null) ?? null);
     const resolvedRole = (roleData?.role as UserRole | undefined) ?? null;
     setRole(resolvedRole);
-    setClientRecord((clientData as ClientRow | null) ?? null);
     return resolvedRole;
   }, []);
 
@@ -80,7 +76,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setProfile(null);
         setRole(null);
-        setClientRecord(null);
         setLoading(false);
       }
     });
@@ -126,7 +121,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setRole(null);
-    setClientRecord(null);
   }, []);
 
   const sendPasswordReset = useCallback(async (email: string) => {
@@ -168,7 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isActiveAccount = Boolean(
     session?.user &&
       profile?.account_status === 'ACTIVE' &&
-      (role !== 'CLIENT' || clientRecord?.access_enabled === true)
+      (role === 'ADMIN' || role === 'STAFF')
   );
 
   const value = useMemo<AuthContextValue>(
@@ -176,7 +170,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       profile,
-      clientRecord,
       role,
       loading,
       isConfigured: isSupabaseConfigured,
@@ -191,7 +184,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       session,
       profile,
-      clientRecord,
       role,
       loading,
       isActiveAccount,

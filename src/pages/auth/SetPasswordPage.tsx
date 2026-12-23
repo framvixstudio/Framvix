@@ -44,7 +44,7 @@ export function SetPasswordPage() {
   };
 
   const continueToWorkspace = () => {
-    navigate(role === 'ADMIN' || role === 'STAFF' ? '/admin/dashboard' : '/portal/dashboard', { replace: true });
+    navigate(role === 'ADMIN' || role === 'STAFF' ? '/admin/dashboard' : '/admin/login', { replace: true });
   };
 
   return (
@@ -72,7 +72,7 @@ export function SetPasswordPage() {
           </h1>
           <p className="mt-3 text-sm leading-6 text-white/50">
             {saved
-              ? 'Your FRAMVIX Studio account now has a password. Continue to your workspace.'
+              ? 'Your FRAMVIX Studio admin account now has a password. Continue to your workspace.'
               : 'Choose a strong password to finish setting up your FRAMVIX Studio account.'}
           </p>
 
@@ -80,15 +80,14 @@ export function SetPasswordPage() {
             <p className="mt-7 text-sm text-white/55">Checking your secure invitation session…</p>
           ) : !user || !isActiveAccount ? (
             <div className="mt-7 rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-4 text-sm leading-6 text-amber-100/80">
-              This invitation or recovery session is not active in this browser. Open the latest link from your email again, or request a new invitation from the studio.
+              This studio account recovery session is not active in this browser. Open the latest link from your email again, or request a fresh recovery link.
               <div className="mt-4 flex flex-wrap gap-4 text-xs font-semibold">
                 <Link to="/admin/login" className="text-[#edc08d] hover:text-white">Admin login</Link>
-                <Link to="/portal/login" className="text-[#edc08d] hover:text-white">Client login</Link>
               </div>
             </div>
           ) : saved ? (
             <button type="button" onClick={continueToWorkspace} className="fvx-button-primary mt-7 w-full">
-              Continue to {role === 'ADMIN' || role === 'STAFF' ? 'admin dashboard' : 'client portal'}
+              Continue to admin dashboard
               <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
