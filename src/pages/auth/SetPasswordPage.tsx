@@ -117,7 +117,7 @@ export function SetPasswordPage() {
                   id="confirm-password"
                   type="password"
                   autoComplete="new-password"
-                  minLength={12}
+                  minLength={8}
                   required
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
