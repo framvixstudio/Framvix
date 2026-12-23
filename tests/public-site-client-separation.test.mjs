@@ -64,6 +64,10 @@ test('demo-data cleanup targets client-role records and never deletes studio adm
   assert.match(migration, /WHERE r\.role = 'CLIENT'/);
   assert.match(migration, /DELETE FROM auth\.users[\s\S]*?id = ANY\(demo_client_user_ids\)/);
   assert.match(migration, /DELETE FROM public\.clients[\s\S]*?id = ANY\(demo_client_ids\)/);
+  assert.match(migration, /demo_project_ids uuid\\[\\]/);
+  assert.match(migration, /demo_album_ids uuid\\[\\]/);
+  assert.match(migration, /WHERE album_id = ANY\\(demo_album_ids\\)/);
+  assert.doesNotMatch(migration, /album_id IN \\(SELECT id FROM public\\.albums\\)/);
   assert.doesNotMatch(migration, /DELETE FROM public\.(site_settings|studio_reviews|inquiries|cookie_preferences)/);
   assert.doesNotMatch(migration, /DELETE FROM storage\.objects/);
 });
