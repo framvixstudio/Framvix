@@ -22,18 +22,28 @@ Write-Host 'The public portfolio bucket framvix-public-site is NOT included.' -F
 Write-Host 'This uses the Supabase Storage API; it does not delete storage.objects rows with SQL.'
 Write-Host ''
 
-# Use the standalone Windows CLI installed through Scoop. Avoid npx here:
-# the npm package runner on some Windows setups fails to resolve the executable.
-$SupabaseCommand = Get-Command supabase -ErrorAction SilentlyContinue
-if (-not $SupabaseCommand) {
-    throw "Supabase CLI was not found on PATH. Install it with Scoop: scoop bucket add supabase https://github.com/supabase/scoop-bucket.git; scoop install supabase. Nothing was deleted."
-}
-$SupabaseExecutable = $SupabaseCommand.Source
-if ([string]::IsNullOrWhiteSpace($SupabaseExecutable)) {
-    $SupabaseExecutable = $SupabaseCommand.Name
+# Resolve the npm-installed Windows shim from the user's profile. The cleanup
+# runs in a fresh PowerShell process, so a temporary PATH from the caller is lost.
+$NpmCliBin = Join-Path $env:USERPROFILE '.supabase-cli\node_modules\.bin'
+$NpmCmdShim = Join-Path $NpmCliBin 'supabase.cmd'
+$NpmPsShim = Join-Path $NpmCliBin 'supabase.ps1'
+
+if (Test-Path $NpmCmdShim) {
+    $SupabaseExecutable = $NpmCmdShim
+} elseif (Test-Path $NpmPsShim) {
+    $SupabaseExecutable = $NpmPsShim
+} else {
+    $SupabaseCommand = Get-Command supabase -ErrorAction SilentlyContinue
+    if (-not $SupabaseCommand) {
+        throw "Supabase CLI was not found. Install it with: npm install --prefix `"$env:USERPROFILE\.supabase-cli`" supabase@3.8.0. Nothing was deleted."
+    }
+    $SupabaseExecutable = $SupabaseCommand.Source
+    if ([string]::IsNullOrWhiteSpace($SupabaseExecutable)) {
+        $SupabaseExecutable = $SupabaseCommand.Name
+    }
 }
 
-Write-Host 'Checking installed Supabase CLI...' -ForegroundColor Cyan
+Write-Host "Using Supabase CLI: $SupabaseExecutable" -ForegroundColor Cyan
 & $SupabaseExecutable --version
 if ($LASTEXITCODE -ne 0) {
     throw 'Supabase CLI could not start. Nothing was deleted.'
@@ -57,7 +67,8 @@ if ($Confirmation -cne $ConfirmationText) {
 
 foreach ($Bucket in $ClientDemoBuckets) {
     Write-Host "Removing demo objects from $Bucket ..." -ForegroundColor Yellow
-    & $SupabaseExecutable storage rm -r --experimental "ss:///$Bucket/$DemoAlbumPrefix" "--remote=$ProjectRef"
+    # The script's exact typed confirmation above gates this CLI v3 hosted deletion.
+    & $SupabaseExecutable storage rm -r --experimental "ss:///$Bucket/$DemoAlbumPrefix" "--remote=$ProjectRef" --yes
     if ($LASTEXITCODE -ne 0) {
         throw "Storage API removal failed for $Bucket. Check the bucket in Supabase Dashboard before retrying."
     }
