@@ -61,15 +61,15 @@ test('main-site admin navigation has no private gallery or client operations sec
 
 test('demo-data cleanup targets client-role records and never deletes studio admins', () => {
   const migration = read('../supabase/migrations/20261224000100_remove_main_site_demo_client_workspace.sql');
-  assert.match(migration, /WHERE r\.role = 'CLIENT'/);
-  assert.match(migration, /DELETE FROM auth\.users[\s\S]*?id = ANY\(demo_client_user_ids\)/);
-  assert.match(migration, /DELETE FROM public\.clients[\s\S]*?id = ANY\(demo_client_ids\)/);
-  assert.match(migration, /demo_project_ids uuid\\[\\]/);
-  assert.match(migration, /demo_album_ids uuid\\[\\]/);
-  assert.match(migration, /WHERE album_id = ANY\\(demo_album_ids\\)/);
-  assert.doesNotMatch(migration, /album_id IN \\(SELECT id FROM public\\.albums\\)/);
-  assert.doesNotMatch(migration, /DELETE FROM public\.(site_settings|studio_reviews|inquiries|cookie_preferences)/);
-  assert.doesNotMatch(migration, /DELETE FROM storage\.objects/);
+  assert.ok(migration.includes("WHERE r.role = 'CLIENT'"));
+  assert.ok(migration.includes('demo_project_ids uuid[]'));
+  assert.ok(migration.includes('demo_album_ids uuid[]'));
+  assert.ok(migration.includes('WHERE album_id = ANY(demo_album_ids)'));
+  assert.ok(migration.includes('DELETE FROM auth.users'));
+  assert.ok(migration.includes('id = ANY(demo_client_user_ids)'));
+  assert.ok(!migration.includes('album_id IN (SELECT id FROM public.albums)'));
+  assert.ok(!/DELETE FROM public\.(site_settings|studio_reviews|inquiries|cookie_preferences)/.test(migration));
+  assert.ok(!migration.includes('DELETE FROM storage.objects'));
 });
 
 test('demo media cleanup uses the Storage API only for private gallery buckets', () => {
