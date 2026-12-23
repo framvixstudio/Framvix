@@ -58,3 +58,23 @@ test('main-site admin navigation has no private gallery or client operations sec
     assert.ok(!dashboard.includes(path), `unexpected dashboard link ${path}`);
   }
 });
+
+test('demo-data cleanup targets client-role records and never deletes studio admins', () => {
+  const migration = read('../supabase/migrations/20261224000100_remove_main_site_demo_client_workspace.sql');
+  assert.match(migration, /WHERE r\.role = 'CLIENT'/);
+  assert.match(migration, /DELETE FROM auth\.users[\s\S]*?id = ANY\(demo_client_user_ids\)/);
+  assert.match(migration, /DELETE FROM public\.clients[\s\S]*?id = ANY\(demo_client_ids\)/);
+  assert.doesNotMatch(migration, /DELETE FROM public\.(site_settings|studio_reviews|inquiries|cookie_preferences)/);
+  assert.doesNotMatch(migration, /DELETE FROM storage\.objects/);
+});
+
+test('demo media cleanup uses the Storage API only for private gallery buckets', () => {
+  const script = read('../scripts/cleanup-main-site-demo-client-storage.ps1');
+  const bucketBlock = script.match(/\$ClientDemoBuckets = @\(([\s\S]*?)\)/)?.[1] ?? '';
+  assert.match(bucketBlock, /framvix-originals/);
+  assert.match(bucketBlock, /framvix-previews/);
+  assert.doesNotMatch(bucketBlock, /framvix-public-site/);
+  assert.match(script, /supabase storage rm -r/);
+  assert.match(script, /DELETE FRAMVIX DEMO CLIENT MEDIA/);
+  assert.doesNotMatch(script, /DELETE FROM storage\.objects/i);
+});
