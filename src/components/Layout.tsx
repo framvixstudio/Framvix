@@ -11,11 +11,18 @@ export function Layout() {
   const location = useLocation();
   const prefersReducedMotion = useReducedMotion();
   const { role, loading: authLoading } = useAuth();
+  const isAdminHost = window.location.hostname === 'admin.framvix.in';
   const [maintenanceEnabled, setMaintenanceEnabled] = useState(false);
   const [maintenanceMessage, setMaintenanceMessage] = useState('');
   const [maintenanceLoading, setMaintenanceLoading] = useState(true);
 
   useEffect(() => {
+    // The admin hostname must remain reachable while the public website is in maintenance mode.
+    if (isAdminHost) {
+      setMaintenanceLoading(false);
+      return;
+    }
+
     const client = supabase;
     if (!client) {
       setMaintenanceLoading(false);
@@ -67,13 +74,13 @@ export function Layout() {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, []);
+  }, [isAdminHost]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [location.pathname]);
 
-  if (maintenanceLoading || (maintenanceEnabled && authLoading)) {
+  if (!isAdminHost && (maintenanceLoading || (maintenanceEnabled && authLoading))) {
     return (
       <main className="flex min-h-[100svh] items-center justify-center bg-[#08090b] px-5 text-center text-white/55">
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em]">Checking website availability…</p>
@@ -81,7 +88,7 @@ export function Layout() {
     );
   }
 
-  if (maintenanceEnabled && role !== 'ADMIN') {
+  if (!isAdminHost && maintenanceEnabled && role !== 'ADMIN') {
     return <MaintenancePage message={maintenanceMessage} />;
   }
 
