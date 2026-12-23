@@ -9,7 +9,7 @@ import type { PrivacyIncidentRow } from '@/types/platform';
 
 const DEFAULT_CHECKLIST = [
   { step: 'Contain unauthorized access / revoke exposed tokens or signed URLs', done: false },
-  { step: 'Identify scope of affected client accounts, bookings, or media buckets', done: false },
+  { step: 'Identify affected website users, enquiry records, accounts or public media assets', done: false },
   { step: 'Preserve access & download audit logs for investigation', done: false },
   { step: 'Authorized human review of DPBI & affected Data Principal notification obligations', done: false },
 ];
@@ -168,7 +168,7 @@ export function AdminPrivacyIncidentsPage() {
                 <input
                   value={affectedNotes}
                   onChange={(e) => setAffectedNotes(e.target.value)}
-                  placeholder="Affected client / record notes"
+                  placeholder="Affected website user / record notes"
                   className="w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
                 />
                 <textarea
