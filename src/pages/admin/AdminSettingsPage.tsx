@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, ImagePlus, KeyRound, Lock, ShieldCheck, Trash2, UploadCloud, Video } from 'lucide-react';
+import { Check, Globe, ImagePlus, KeyRound, Lock, Power, ShieldCheck, Trash2, UploadCloud, Video } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -31,12 +31,16 @@ export function AdminSettingsPage() {
   const [heroMediaError, setHeroMediaError] = useState('');
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [passwordSaved, setPasswordSaved] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
+  const [maintenanceEnabled, setMaintenanceEnabled] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState('We are making a few improvements. Please check back shortly.');
+  const [maintenanceSaving, setMaintenanceSaving] = useState(false);
+  const [maintenanceSaved, setMaintenanceSaved] = useState(false);
+  const [maintenanceError, setMaintenanceError] = useState('');
 
   useEffect(() => {
     if (!supabase) return;
@@ -70,6 +74,10 @@ export function AdminSettingsPage() {
             if (val.type === 'image' || val.type === 'video') setHeroMediaType(val.type);
             if (typeof val.enabled === 'boolean') setHeroMediaEnabled(val.enabled);
             if (typeof val.poster === 'string') setHeroMediaPoster(val.poster);
+          }
+          if (row.key === 'public_maintenance_mode') {
+            if (typeof val.enabled === 'boolean') setMaintenanceEnabled(val.enabled);
+            if (typeof val.message === 'string') setMaintenanceMessage(val.message);
           }
           if (row.key === 'retention_policy') {
             if (typeof val.inquiryRetentionMonths === 'number')
@@ -107,30 +115,58 @@ export function AdminSettingsPage() {
     setSaved(false);
   };
 
+  const handleMaintenanceSave = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setMaintenanceError('');
+    setMaintenanceSaved(false);
+
+    if (!supabase || !isAdmin) {
+      setMaintenanceError('Only an admin can change public website availability.');
+      return;
+    }
+    if (maintenanceEnabled && !window.confirm('Enable maintenance mode for public visitors? The admin panel will remain available.')) {
+      return;
+    }
+
+    setMaintenanceSaving(true);
+    const { error } = await supabase.from('site_settings').upsert({
+      key: 'public_maintenance_mode',
+      category: 'WEBSITE',
+      is_public: true,
+      updated_by: user?.id ?? null,
+      value_json: {
+        enabled: maintenanceEnabled,
+        message: maintenanceMessage.trim() || 'We are making a few improvements. Please check back shortly.',
+      },
+    }, { onConflict: 'key' });
+    setMaintenanceSaving(false);
+
+    if (error) {
+      setMaintenanceError(error.message);
+      return;
+    }
+    setMaintenanceSaved(true);
+  };
+
   const handlePasswordChange = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPasswordError('');
     setPasswordSaved(false);
 
-    if (!isAdmin || !user?.email) {
+    if (!isAdmin || !user) {
       setPasswordError('Only the signed-in admin account can change this password.');
       return;
     }
-    if (newPassword.length < 12) {
-      setPasswordError('Use at least 12 characters for your new password.');
+    if (newPassword.length < 8) {
+      setPasswordError('Use at least 8 characters for your new password.');
       return;
     }
     if (newPassword !== confirmNewPassword) {
       setPasswordError('The new password and confirmation do not match.');
       return;
     }
-    if (currentPassword === newPassword) {
-      setPasswordError('Choose a new password that is different from your current password.');
-      return;
-    }
-
     setPasswordSaving(true);
-    const result = await changePassword(currentPassword, newPassword);
+    const result = await changePassword(newPassword);
     setPasswordSaving(false);
 
     if (result.error) {
@@ -138,7 +174,6 @@ export function AdminSettingsPage() {
       return;
     }
 
-    setCurrentPassword('');
     setNewPassword('');
     setConfirmNewPassword('');
     setPasswordSaved(true);
@@ -288,6 +323,38 @@ export function AdminSettingsPage() {
         </div>
 
         {isAdmin && (
+          <form onSubmit={handleMaintenanceSave} className="mt-7 rounded-2xl border border-copper/25 bg-charcoal/45 p-4 shadow-xl sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-copper/20 bg-copper/10 text-copper"><Globe className="h-4 w-4" /></span>
+                <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">Public website control</p>
+                  <h2 className="mt-1 font-serif text-2xl font-light text-ivory">Maintenance mode.</h2>
+                  <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted">Temporarily take the public FRAMVIX website offline while you update it. Admin routes remain available so you can switch the website back on.</p>
+                </div>
+              </div>
+              <span className={maintenanceEnabled ? "inline-flex shrink-0 items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-amber-200" : "inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-emerald-200"}>
+                <span className={maintenanceEnabled ? "h-1.5 w-1.5 rounded-full bg-amber-300" : "h-1.5 w-1.5 rounded-full bg-emerald-300"} />
+                {maintenanceEnabled ? "Maintenance active" : "Website is live"}
+              </span>
+            </div>
+            <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-black/15 p-4">
+              <input type="checkbox" checked={maintenanceEnabled} onChange={(event) => { setMaintenanceEnabled(event.target.checked); setMaintenanceSaved(false); }} className="h-4 w-4 accent-[#d6a36d]" />
+              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-ivory">Enable public maintenance mode</span><span className="mt-1 block text-[10px] leading-relaxed text-muted">Visitors see a maintenance page instead of the public website. Your admin panel is not affected.</span></span>
+              <Power className={maintenanceEnabled ? "h-5 w-5 text-amber-300" : "h-5 w-5 text-muted"} />
+            </label>
+            <div className="mt-4">
+              <label htmlFor="maintenance-message" className="text-[10px] font-semibold uppercase tracking-wider text-muted">Visitor message</label>
+              <textarea id="maintenance-message" rows={3} maxLength={300} value={maintenanceMessage} onChange={(event) => { setMaintenanceMessage(event.target.value); setMaintenanceSaved(false); }} placeholder="We are making a few improvements. Please check back shortly." className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
+              <p className="mt-1 text-right text-[10px] text-muted">{maintenanceMessage.length}/300</p>
+            </div>
+            {maintenanceError && <p role="alert" className="mt-4 rounded-xl border border-red-400/25 bg-red-400/[0.06] px-4 py-3 text-xs text-red-200">Could not update website availability: {maintenanceError}</p>}
+            {maintenanceSaved && <p role="status" className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-4 py-3 text-xs text-emerald-200"><Check className="h-4 w-4" /> Website availability setting saved. Public visitors will see the updated mode.</p>}
+            <div className="mt-4 flex justify-end">
+              <button type="submit" disabled={maintenanceSaving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-copper bg-copper px-6 py-3 text-xs font-semibold uppercase tracking-editorial text-void disabled:opacity-50">{maintenanceSaving ? "Saving…" : "Save website mode"}<Power className="h-4 w-4" /></button>
+            </div>
+          </form>
+        )}
+        {isAdmin && (
           <form
             onSubmit={handlePasswordChange}
             className="mt-7 rounded-2xl border border-copper/20 bg-charcoal/45 p-4 shadow-xl sm:p-6"
@@ -299,17 +366,13 @@ export function AdminSettingsPage() {
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">Account security</p>
                 <h2 className="mt-1 font-serif text-2xl font-light text-ivory">Change admin password.</h2>
-                <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted">Change the password for your currently signed-in admin account from this device. Your current password is verified before the new one is saved.</p>
+                <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted">Change the password for your currently signed-in admin account from this device. Your active admin session authorises the change.</p>
               </div>
             </div>
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div>
-                <label htmlFor="admin-current-password" className="text-[10px] font-semibold uppercase tracking-wider text-muted">Current password</label>
-                <input id="admin-current-password" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="Enter current password" className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
-              </div>
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label htmlFor="admin-new-password" className="text-[10px] font-semibold uppercase tracking-wider text-muted">New password</label>
-                <input id="admin-new-password" type="password" autoComplete="new-password" minLength={12} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="At least 12 characters" className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
+                <input id="admin-new-password" type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="At least 8 characters" className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
               </div>
               <div>
                 <label htmlFor="admin-confirm-password" className="text-[10px] font-semibold uppercase tracking-wider text-muted">Confirm new password</label>
@@ -317,8 +380,8 @@ export function AdminSettingsPage() {
               </div>
             </div>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-xl text-[10px] leading-relaxed text-muted">Use a unique password you do not reuse elsewhere. Minimum 12 characters.</p>
-              <button type="submit" disabled={passwordSaving || !currentPassword || !newPassword || !confirmNewPassword} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-copper bg-copper px-6 py-3 text-xs font-semibold uppercase tracking-editorial text-void disabled:cursor-not-allowed disabled:opacity-50">
+              <p className="max-w-xl text-[10px] leading-relaxed text-muted">Use a unique password you do not reuse elsewhere. Minimum 8 characters.</p>
+              <button type="submit" disabled={passwordSaving || !newPassword || !confirmNewPassword} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-copper bg-copper px-6 py-3 text-xs font-semibold uppercase tracking-editorial text-void disabled:cursor-not-allowed disabled:opacity-50">
                 {passwordSaving ? "Updating password…" : "Update password"}
                 <ShieldCheck className="h-4 w-4" />
               </button>
