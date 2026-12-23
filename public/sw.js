@@ -7,7 +7,7 @@
  *   private buckets, or signed media URLs (`token=` / `storage/v1/object/sign`).
  */
 
-const CACHE_VERSION = 'framvix-public-v1';
+const CACHE_VERSION = 'framvix-public-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -85,9 +85,27 @@ self.addEventListener('fetch', (event) => {
   // Only handle same-origin public navigation and public static assets
   if (url.origin !== self.location.origin) return;
 
+  // Vite production bundles are fingerprinted under /assets/. Always ask the
+  // current Pages deployment for these files before using a cached fallback.
+  // This prevents a previous PWA shell from mixing old CSS/JS with new HTML.
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' })
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('/offline.html')))
+    );
+    return;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();

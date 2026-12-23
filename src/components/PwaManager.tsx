@@ -52,7 +52,7 @@ export function PwaManager() {
     // Register Service Worker safely
     if ('serviceWorker' in navigator && import.meta.env.PROD) {
       navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then((registration) => {
           if (registration.waiting) {
             setWaitingWorker(registration.waiting);
