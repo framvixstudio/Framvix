@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Instagram, LockKeyhole, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Instagram, Menu, X } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
 
 export function Navbar() {
@@ -73,13 +73,14 @@ export function Navbar() {
           </nav>
 
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
-            <Link
-              to="/portal/login"
+            <a
+              href="https://lens.framvix.in/client"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-semibold text-white/70 transition-colors hover:text-white"
             >
-              <LockKeyhole className="h-3.5 w-3.5" />
-              Client Login
-            </Link>
+              Client Gallery <ExternalLink className="h-3.5 w-3.5" />
+            </a>
             <Link to="/contact" className="fvx-button-primary !min-h-0 !px-4 !py-2.5 !text-[10px]">
               Book Your Date
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -146,14 +147,16 @@ export function Navbar() {
             </nav>
 
             <div className="space-y-4 border-t border-white/10 pt-5">
-              <Link
-                to="/portal/login"
+              <a
+                href="https://lens.framvix.in/client"
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
                 className="fvx-button-secondary w-full"
               >
-                <LockKeyhole className="h-4 w-4" />
-                Client Login
-              </Link>
+                <ExternalLink className="h-4 w-4" />
+                Open Client Gallery
+              </a>
               <Link
                 to="/contact"
                 onClick={() => setMobileOpen(false)}
