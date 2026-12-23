@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, ImagePlus, Lock, Trash2, UploadCloud, Video } from 'lucide-react';
+import { Check, ImagePlus, KeyRound, Lock, ShieldCheck, Trash2, UploadCloud, Video } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 
 export function AdminSettingsPage() {
-  const { user, role } = useAuth();
+  const { user, role, changePassword } = useAuth();
   const isAdmin = role === 'ADMIN';
 
   const [brandName, setBrandName] = useState('FRAMVIX Studio');
@@ -31,6 +31,12 @@ export function AdminSettingsPage() {
   const [heroMediaError, setHeroMediaError] = useState('');
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSaved, setPasswordSaved] = useState(false);
+  const [passwordSaving, setPasswordSaving] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -99,6 +105,43 @@ export function AdminSettingsPage() {
     setHeroMediaType(file.type.startsWith('video/') ? 'video' : 'image');
     setHeroMediaEnabled(true);
     setSaved(false);
+  };
+
+  const handlePasswordChange = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPasswordError('');
+    setPasswordSaved(false);
+
+    if (!isAdmin || !user?.email) {
+      setPasswordError('Only the signed-in admin account can change this password.');
+      return;
+    }
+    if (newPassword.length < 12) {
+      setPasswordError('Use at least 12 characters for your new password.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError('The new password and confirmation do not match.');
+      return;
+    }
+    if (currentPassword === newPassword) {
+      setPasswordError('Choose a new password that is different from your current password.');
+      return;
+    }
+
+    setPasswordSaving(true);
+    const result = await changePassword(currentPassword, newPassword);
+    setPasswordSaving(false);
+
+    if (result.error) {
+      setPasswordError(result.error);
+      return;
+    }
+
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setPasswordSaved(true);
   };
 
   const handleSave = async (e: FormEvent) => {
@@ -244,7 +287,48 @@ export function AdminSettingsPage() {
           )}
         </div>
 
-        <form onSubmit={handleSave} className="mt-8 space-y-8">
+        {isAdmin && (
+          <form
+            onSubmit={handlePasswordChange}
+            className="mt-7 rounded-2xl border border-copper/20 bg-charcoal/45 p-4 shadow-xl sm:p-6"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-copper/20 bg-copper/10 text-copper">
+                <KeyRound className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">Account security</p>
+                <h2 className="mt-1 font-serif text-2xl font-light text-ivory">Change admin password.</h2>
+                <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted">Change the password for your currently signed-in admin account from this device. Your current password is verified before the new one is saved.</p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div>
+                <label htmlFor="admin-current-password" className="text-[10px] font-semibold uppercase tracking-wider text-muted">Current password</label>
+                <input id="admin-current-password" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="Enter current password" className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
+              </div>
+              <div>
+                <label htmlFor="admin-new-password" className="text-[10px] font-semibold uppercase tracking-wider text-muted">New password</label>
+                <input id="admin-new-password" type="password" autoComplete="new-password" minLength={12} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="At least 12 characters" className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
+              </div>
+              <div>
+                <label htmlFor="admin-confirm-password" className="text-[10px] font-semibold uppercase tracking-wider text-muted">Confirm new password</label>
+                <input id="admin-confirm-password" type="password" autoComplete="new-password" minLength={12} required value={confirmNewPassword} onChange={(event) => setConfirmNewPassword(event.target.value)} placeholder="Repeat new password" className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
+              </div>
+            </div>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-xl text-[10px] leading-relaxed text-muted">Use a unique password you do not reuse elsewhere. Minimum 12 characters.</p>
+              <button type="submit" disabled={passwordSaving || !currentPassword || !newPassword || !confirmNewPassword} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-copper bg-copper px-6 py-3 text-xs font-semibold uppercase tracking-editorial text-void disabled:cursor-not-allowed disabled:opacity-50">
+                {passwordSaving ? "Updating password…" : "Update password"}
+                <ShieldCheck className="h-4 w-4" />
+              </button>
+            </div>
+            {passwordError && <p role="alert" className="mt-4 rounded-xl border border-red-400/25 bg-red-400/[0.06] px-4 py-3 text-xs text-red-200">{passwordError}</p>}
+            {passwordSaved && <p role="status" className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-4 py-3 text-xs text-emerald-200"><Check className="h-4 w-4" /> Admin password updated successfully. This device remains signed in.</p>}
+          </form>
+        )}
+
+        <form onSubmit={handleSave} className="mt-7 space-y-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <fieldset disabled={!isAdmin} className="fvx-admin-hero-settings space-y-4 border border-hairline bg-charcoal/40 p-6 lg:col-span-2">
               <legend className="px-2 text-xs uppercase tracking-widest2 text-copper">

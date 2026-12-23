@@ -587,6 +587,7 @@
   --admin-text: #f5f1eb;
   --admin-muted: #8e8b91;
   --admin-copper: #d6a36d;
+  min-height:100dvh;
   position: relative;
   isolation: isolate;
   background:
@@ -872,9 +873,9 @@
 .fvx-admin-main .fvx-empty-state { border-radius:1.4rem; }
 @media (max-width: 1023px) {
   .fvx-admin-main {
-    /* Keep the final form controls and action rows clear of the fixed mobile nav. */
-    padding-bottom:calc(8.5rem + env(safe-area-inset-bottom)) !important;
-    scroll-padding-bottom:calc(8.5rem + env(safe-area-inset-bottom));
+    /* Keep page actions clear of the fixed admin tab bar on short phones and mobile browsers. */
+    padding-bottom:calc(10.5rem + max(env(safe-area-inset-bottom), .5rem)) !important;
+    scroll-padding-bottom:calc(10.5rem + max(env(safe-area-inset-bottom), .5rem));
   }
   .fvx-admin-main > div:first-child:has(> h1),
   .fvx-admin-main > div:first-child:has(> div > h1) { padding-bottom:1.2rem; }
