@@ -51,7 +51,9 @@ test('public enquiry inbox exposes errors, empty states and safe status updates'
   assert.match(admin, /setLoadError/);
   assert.match(admin, /Your inbox is clear/);
   assert.match(admin, /loadInquiries/);
-  assert.match(admin, /from\\('inquiries'\\)\\.update/);
+  assert.ok(admin.includes("from('inquiries').update"));
   assert.match(admin, /ARCHIVED/);
-  assert.doesNotMatch(admin, /from\\('clients'\\)|from\\('albums'\\)|from\\('media_assets'\\)/);
+  assert.ok(!admin.includes("from('clients')"));
+  assert.ok(!admin.includes("from('albums')"));
+  assert.ok(!admin.includes("from('media_assets')"));
 });
