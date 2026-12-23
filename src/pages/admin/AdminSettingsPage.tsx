@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, ImagePlus, Lock, Trash2, UploadCloud, Video } from 'lucide-react';
+import { Check, ImagePlus, KeyRound, Lock, ShieldCheck, Trash2, UploadCloud, Video } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 
 export function AdminSettingsPage() {
-  const { user, role } = useAuth();
+  const { user, role, changePassword } = useAuth();
   const isAdmin = role === 'ADMIN';
 
   const [brandName, setBrandName] = useState('FRAMVIX Studio');
@@ -31,6 +31,12 @@ export function AdminSettingsPage() {
   const [heroMediaError, setHeroMediaError] = useState('');
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSaved, setPasswordSaved] = useState(false);
+  const [passwordSaving, setPasswordSaving] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -99,6 +105,43 @@ export function AdminSettingsPage() {
     setHeroMediaType(file.type.startsWith('video/') ? 'video' : 'image');
     setHeroMediaEnabled(true);
     setSaved(false);
+  };
+
+  const handlePasswordChange = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPasswordError('');
+    setPasswordSaved(false);
+
+    if (!isAdmin || !user?.email) {
+      setPasswordError('Only the signed-in admin account can change this password.');
+      return;
+    }
+    if (newPassword.length < 12) {
+      setPasswordError('Use at least 12 characters for your new password.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError('The new password and confirmation do not match.');
+      return;
+    }
+    if (currentPassword === newPassword) {
+      setPasswordError('Choose a new password that is different from your current password.');
+      return;
+    }
+
+    setPasswordSaving(true);
+    const result = await changePassword(currentPassword, newPassword);
+    setPasswordSaving(false);
+
+    if (result.error) {
+      setPasswordError(result.error);
+      return;
+    }
+
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setPasswordSaved(true);
   };
 
   const handleSave = async (e: FormEvent) => {
