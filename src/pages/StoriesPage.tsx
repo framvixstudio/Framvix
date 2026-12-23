@@ -13,6 +13,7 @@ import { usePublicWebsiteContent } from '@/hooks/usePublicWebsiteContent';
 
 export function StoriesPage() {
   const { content: websiteContent, loading: websiteContentLoading } = usePublicWebsiteContent();
+  const publishedStories = useMemo(() => weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/')), []);
   const managedStories = useMemo(() => websiteContent.stories.filter((story) => story.published), [websiteContent.stories]);
 
   const categories = useMemo(() => {
