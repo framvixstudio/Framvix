@@ -25,7 +25,7 @@ export function ProtectedRoute({ allowedRoles, redirectTo, children }: Protected
             Supabase Not Connected Yet
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Protected Admin and Client Portal routes require live Supabase authentication. Add{' '}
+            Protected studio routes require live Supabase authentication. Add{' '}
             <code className="text-ivory">VITE_SUPABASE_URL</code> and{' '}
             <code className="text-ivory">VITE_SUPABASE_ANON_KEY</code> in your{' '}
             <code className="text-ivory">.env.local</code> file.
@@ -78,8 +78,7 @@ export function ProtectedRoute({ allowedRoles, redirectTo, children }: Protected
   }
 
   if (!role || !allowedRoles.includes(role)) {
-    const fallback = role === 'CLIENT' ? '/portal/dashboard' : '/';
-    return <Navigate to={fallback} replace />;
+    return <Navigate to={redirectTo || '/admin/login'} replace />;
   }
 
   return <>{children}</>;
