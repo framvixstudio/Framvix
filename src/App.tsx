@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -39,6 +40,23 @@ import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
 import { AdminReviewsPage } from '@/pages/admin/AdminReviewsPage';
 import { AdminWebsitePage } from '@/pages/admin/AdminWebsitePage';
 
+function LegacyClientHandoff() {
+  useEffect(() => {
+    window.location.replace('https://lens.framvix.in/client');
+  }, []);
+
+  return (
+    <main className="grid min-h-screen place-items-center bg-[#fffaf4] px-5 py-12 text-center text-[#302a35]">
+      <section className="max-w-md rounded-3xl border border-[#e9e1e9] bg-white p-8 shadow-xl">
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#9270bf]">FRAMVIX / Client access</p>
+        <h1 className="mt-4 font-serif text-3xl">Your private galleries now live in Lens.</h1>
+        <p className="mt-3 text-sm leading-6 text-[#776f7b]">Continue to FRAMVIX Lens to open your event gallery.</p>
+        <a href="https://lens.framvix.in/client" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-[#7652b4] px-6 py-3 text-sm font-bold text-white">Open Client Gallery</a>
+      </section>
+    </main>
+  );
+}
+
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
@@ -68,7 +86,7 @@ export function App() {
               <Route path="/auth/set-password" element={<SetPasswordPage />} />
 
               {/* Legacy client links hand off to the dedicated FRAMVIX Lens workspace. */}
-              <Route path="/portal/*" element={<Navigate to="https://lens.framvix.in/client" replace />} />
+              <Route path="/portal/*" element={<LegacyClientHandoff />} />
 
               {/* Admin Login */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
