@@ -228,8 +228,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Primary admin navigation"
-        className="fixed inset-x-0 bottom-0 z-[65] grid grid-cols-5 gap-1 border-t border-white/10 bg-[#0d0e12]/95 px-2 pt-2 shadow-2xl backdrop-blur-xl lg:hidden"
-        style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))' }}
+        className="fvx-admin-bottom-nav fixed inset-x-0 bottom-0 z-[40] grid grid-cols-5 gap-1 border-t border-white/10 bg-[#0d0e12]/95 px-2 pt-2 shadow-2xl backdrop-blur-xl lg:hidden"
+        style={{ paddingBottom: 'max(0.85rem, env(safe-area-inset-bottom))' }}
       >
         {mobileNavItems.map((item) => {
           const Icon = item.icon;
