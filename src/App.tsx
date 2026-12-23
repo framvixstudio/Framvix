@@ -34,7 +34,6 @@ import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminInquiriesPage } from '@/pages/admin/AdminInquiriesPage';
 import { AdminContentPage } from '@/pages/admin/AdminContentPage';
 import { AdminPrivacyIncidentsPage } from '@/pages/admin/AdminPrivacyIncidentsPage';
-import { AdminConsentsPage } from '@/pages/admin/AdminConsentsPage';
 import { AdminDataRequestsPage } from '@/pages/admin/AdminDataRequestsPage';
 import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
 import { AdminReviewsPage } from '@/pages/admin/AdminReviewsPage';
@@ -102,11 +101,6 @@ export function App() {
                 }
               />
 
-
-
-
-
-
               <Route
                 path="/admin/privacy"
                 element={
@@ -115,14 +109,7 @@ export function App() {
                   </ProtectedRoute>
                 }
               />
-              <Route
-                path="/admin/consents"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminConsentsPage />
-                  </ProtectedRoute>
-                }
-              />
+
               <Route
                 path="/admin/data-requests"
                 element={
