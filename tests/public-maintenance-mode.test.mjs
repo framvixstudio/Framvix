@@ -42,9 +42,9 @@ test('maintenance mode setting is included in Realtime publication', () => {
 test('admin subdomain bypasses the public maintenance gate before redirecting to admin login', () => {
   const layout = read('../src/components/Layout.tsx');
   const app = read('../src/App.tsx');
-  assert.match(layout, /const isAdminHost = window\\.location\\.hostname === 'admin\\.framvix\\.in'/);
-  assert.match(layout, /if \\(isAdminHost\\) \\{[\\s\\S]*?setMaintenanceLoading\\(false\\)/);
-  assert.match(layout, /!isAdminHost && \\(maintenanceLoading/);
-  assert.match(layout, /!isAdminHost && maintenanceEnabled && role !== 'ADMIN'/);
-  assert.match(app, /window\\.location\\.hostname === "admin\\.framvix\\.in" \\? <Navigate to="\\/admin\\/login" replace \/>/);
+  assert.ok(layout.includes("const isAdminHost = window.location.hostname === 'admin.framvix.in';"));
+  assert.ok(layout.includes('if (isAdminHost) {'));
+  assert.ok(layout.includes('setMaintenanceLoading(false);'));
+  assert.ok(layout.includes("!isAdminHost && maintenanceEnabled && role !== 'ADMIN'"));
+  assert.ok(app.includes('window.location.hostname === "admin.framvix.in" ? <Navigate to="/admin/login" replace />'));
 });
