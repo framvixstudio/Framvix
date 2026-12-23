@@ -28,17 +28,23 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/data/siteConfig';
 
-const studioNav = [
+const dailyNav = [
   { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard, hint: 'At a glance' },
+  { label: 'Bookings', path: '/admin/bookings', icon: ClipboardCheck, hint: 'New enquiries & events' },
+  { label: 'Calendar', path: '/admin/calendar', icon: CalendarDays, hint: 'Upcoming dates' },
+  { label: 'Clients', path: '/admin/clients', icon: Users, hint: 'People & access' },
+];
+
+const workspaceNav = [
+  { label: 'Projects', path: '/admin/projects', icon: FolderKanban, hint: 'Studio productions' },
+  { label: 'Galleries', path: '/admin/galleries', icon: Images, hint: 'Private albums' },
+  { label: 'Media studio', path: '/admin/media', icon: UploadCloud, hint: 'Upload & organise' },
+  { label: 'Deliveries', path: '/admin/deliveries', icon: PackageCheck, hint: 'Client handover' },
+];
+
+const websiteNav = [
   { label: 'Website', path: '/admin/website', icon: Globe, hint: 'Homepage & team' },
   { label: 'Content', path: '/admin/content', icon: Clapperboard, hint: 'Work, stories & films' },
-  { label: 'Bookings', path: '/admin/bookings', icon: ClipboardCheck, hint: 'Leads & events' },
-  { label: 'Calendar', path: '/admin/calendar', icon: CalendarDays, hint: 'Studio schedule' },
-  { label: 'Clients', path: '/admin/clients', icon: Users, hint: 'People & access' },
-  { label: 'Projects', path: '/admin/projects', icon: FolderKanban, hint: 'Productions' },
-  { label: 'Galleries', path: '/admin/galleries', icon: Images, hint: 'Private albums' },
-  { label: 'Media studio', path: '/admin/media', icon: UploadCloud, hint: 'Upload & curate' },
-  { label: 'Deliveries', path: '/admin/deliveries', icon: PackageCheck, hint: 'Client handover' },
   { label: 'Reviews', path: '/admin/reviews', icon: Star, hint: 'Client feedback' },
 ];
 
@@ -49,7 +55,7 @@ const trustNav = [
   { label: 'Settings', path: '/admin/settings', icon: Settings, hint: 'Studio configuration' },
 ];
 
-const allNav = [...studioNav, ...trustNav];
+const allNav = [...dailyNav, ...workspaceNav, ...websiteNav, ...trustNav];
 type AdminNavItem = { label: string; path: string; icon: LucideIcon; hint: string };
 
 const mobileNavItems: AdminNavItem[] = [
@@ -138,14 +144,33 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       </div>
 
       <div className="mt-7">
-        <p className="fvx-admin-navgroup">Manage studio</p>
-        <nav aria-label="Studio navigation" className="mt-2 space-y-1">{renderLinks(studioNav)}</nav>
+        <p className="fvx-admin-navgroup">Daily work</p>
+        <nav aria-label="Daily work navigation" className="mt-2 space-y-1">{renderLinks(dailyNav)}</nav>
       </div>
 
-      <div className="mt-7">
-        <p className="fvx-admin-navgroup">Trust & governance</p>
+      <details className="mt-5 group">
+        <summary className="fvx-admin-navgroup flex cursor-pointer list-none items-center justify-between rounded-lg px-1 py-2">
+          <span>Workspace tools</span>
+          <span className="text-xs transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <nav aria-label="Projects, galleries and media navigation" className="mt-2 space-y-1">{renderLinks(workspaceNav)}</nav>
+      </details>
+
+      <details className="mt-2 group">
+        <summary className="fvx-admin-navgroup flex cursor-pointer list-none items-center justify-between rounded-lg px-1 py-2">
+          <span>Website & content</span>
+          <span className="text-xs transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <nav aria-label="Website management navigation" className="mt-2 space-y-1">{renderLinks(websiteNav)}</nav>
+      </details>
+
+      <details className="mt-2 group">
+        <summary className="fvx-admin-navgroup flex cursor-pointer list-none items-center justify-between rounded-lg px-1 py-2">
+          <span>Privacy & settings</span>
+          <span className="text-xs transition-transform group-open:rotate-45">+</span>
+        </summary>
         <nav aria-label="Privacy and settings navigation" className="mt-2 space-y-1">{renderLinks(trustNav)}</nav>
-      </div>
+      </details>
 
       <div className="mt-auto pt-8">
         <div className="fvx-admin-side-note">

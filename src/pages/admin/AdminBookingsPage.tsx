@@ -434,6 +434,7 @@ export function AdminBookingsPage() {
                 </button>
               </div>
 
+              <p className="mt-2 text-xs leading-relaxed text-muted">Start with the essentials. Optional production and payment notes are tucked into Additional details.</p>
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="text-[11px] uppercase tracking-editorial text-muted">
@@ -509,6 +510,22 @@ export function AdminBookingsPage() {
                     className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
                   />
                 </div>
+                                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Location *
+                  </label>
+                  <input
+                    required
+                    value={form.location}
+                    onChange={(e) => setForm({ ...form, location: e.target.value })}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+                <details className="sm:col-span-2 rounded-xl border border-[#e9e1e9] bg-white p-3">
+                  <summary className="cursor-pointer list-none text-xs font-semibold text-[#735d8f]">
+                    Additional details <span className="ml-1 font-normal text-[#9a909e]">· time, package, payment and internal notes</span>
+                  </summary>
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="text-[11px] uppercase tracking-editorial text-muted">
                     Event Time
@@ -520,17 +537,7 @@ export function AdminBookingsPage() {
                     className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
                   />
                 </div>
-                <div>
-                  <label className="text-[11px] uppercase tracking-editorial text-muted">
-                    Location *
-                  </label>
-                  <input
-                    required
-                    value={form.location}
-                    onChange={(e) => setForm({ ...form, location: e.target.value })}
-                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
-                  />
-                </div>
+
                 <div>
                   <label className="text-[11px] uppercase tracking-editorial text-muted">
                     Booking Status
@@ -599,6 +606,8 @@ export function AdminBookingsPage() {
                     className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
                   />
                 </div>
+                  </div>
+                </details>
               </div>
 
               <div className="mt-6 flex justify-end gap-3">
