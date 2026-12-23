@@ -22,19 +22,27 @@ Write-Host 'The public portfolio bucket framvix-public-site is NOT included.' -F
 Write-Host 'This uses the Supabase Storage API; it does not delete storage.objects rows with SQL.'
 Write-Host ''
 
-# Use the official npm CLI package explicitly. --yes prevents an interactive
-# package-install prompt when npx needs to download the CLI.
-Write-Host 'Checking Supabase CLI...' -ForegroundColor Cyan
-& npx --yes supabase@latest --version
-if ($LASTEXITCODE -ne 0) {
-    throw 'Supabase CLI could not start through npx. Nothing was deleted. Install the CLI with Scoop or repair npm, then retry.'
+# Use the standalone Windows CLI installed through Scoop. Avoid npx here:
+# the npm package runner on some Windows setups fails to resolve the executable.
+$SupabaseCommand = Get-Command supabase -ErrorAction SilentlyContinue
+if (-not $SupabaseCommand) {
+    throw "Supabase CLI was not found on PATH. Install it with Scoop: scoop bucket add supabase https://github.com/supabase/scoop-bucket.git; scoop install supabase. Nothing was deleted."
+}
+$SupabaseExecutable = $SupabaseCommand.Source
+if ([string]::IsNullOrWhiteSpace($SupabaseExecutable)) {
+    $SupabaseExecutable = $SupabaseCommand.Name
 }
 
-# Storage CLI commands currently require the --experimental flag.
+Write-Host 'Checking installed Supabase CLI...' -ForegroundColor Cyan
+& $SupabaseExecutable --version
+if ($LASTEXITCODE -ne 0) {
+    throw 'Supabase CLI could not start. Nothing was deleted.'
+}
+
 # List both exact prefixes first. No deletion occurs in this section.
 foreach ($Bucket in $ClientDemoBuckets) {
     Write-Host "Checking ss:///$Bucket ..." -ForegroundColor Cyan
-    & npx --yes supabase@latest storage ls -r --experimental "ss:///$Bucket/$DemoAlbumPrefix" "--remote=$ProjectRef"
+    & $SupabaseExecutable storage ls -r --experimental "ss:///$Bucket/$DemoAlbumPrefix" "--remote=$ProjectRef"
     if ($LASTEXITCODE -ne 0) {
         throw "Could not list bucket $Bucket. Check Supabase CLI login and project access. Nothing was deleted."
     }
@@ -49,7 +57,7 @@ if ($Confirmation -cne $ConfirmationText) {
 
 foreach ($Bucket in $ClientDemoBuckets) {
     Write-Host "Removing demo objects from $Bucket ..." -ForegroundColor Yellow
-    & npx --yes supabase@latest storage rm -r --experimental "ss:///$Bucket/$DemoAlbumPrefix" "--remote=$ProjectRef"
+    & $SupabaseExecutable storage rm -r --experimental "ss:///$Bucket/$DemoAlbumPrefix" "--remote=$ProjectRef"
     if ($LASTEXITCODE -ne 0) {
         throw "Storage API removal failed for $Bucket. Check the bucket in Supabase Dashboard before retrying."
     }
