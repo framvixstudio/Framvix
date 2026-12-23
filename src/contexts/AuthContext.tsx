@@ -140,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updatePassword = useCallback(async (newPassword: string) => {
+    if (newPassword.length < 8) return { error: 'Password must be at least 8 characters.' };
     if (!supabase) {
       return { error: 'Supabase authentication is not configured yet.' };
     }
@@ -148,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const changePassword = useCallback(async (newPassword: string) => {
+    if (newPassword.length < 8) return { error: 'Password must be at least 8 characters.' };
     if (!supabase || !session?.user) {
       return { error: 'Your active sign-in session could not be verified. Sign in again and retry.' };
     }
