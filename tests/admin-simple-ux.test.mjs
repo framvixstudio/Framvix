@@ -30,3 +30,16 @@ test('admin navigation keeps daily tasks visible and groups advanced tools', () 
   assert.match(layout, /Privacy & settings/);
   assert.match(layout, /role === 'ADMIN'/);
 });
+
+test('booking form keeps required essentials visible and groups optional operational fields', () => {
+  const bookings = read('../src/pages/admin/AdminBookingsPage.tsx');
+  assert.match(bookings, /Client Name \*/);
+  assert.match(bookings, /Phone \*/);
+  assert.match(bookings, /Email \*/);
+  assert.match(bookings, /Event Type \*/);
+  assert.match(bookings, /Event Date \*/);
+  assert.match(bookings, /Location \*/);
+  assert.match(bookings, /<details className="sm:col-span-2/);
+  assert.match(bookings, /form\.offline_payment_notes/);
+  assert.match(bookings, /form\.internal_notes/);
+});
