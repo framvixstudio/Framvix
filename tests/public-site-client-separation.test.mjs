@@ -79,7 +79,8 @@ test('demo media cleanup is restricted to the exact private demo album prefix', 
   assert.match(bucketBlock, /framvix-previews/);
   assert.doesNotMatch(bucketBlock, /framvix-public-site/);
   assert.ok(script.includes("cec04aec-5493-42a0-9926-7076778e218f/b973538e-9276-44ca-918c-065fadef77ef"));
-  assert.match(script, /supabase storage rm -r/);
+  assert.match(script, /\$SupabaseExecutable storage rm -r/);
+  assert.doesNotMatch(script, /npx supabase/);
   assert.match(script, /DELETE FRAMVIX DEMO CLIENT MEDIA/);
   assert.doesNotMatch(script, /DELETE FROM storage\.objects/i);
   assert.ok(!script.includes('storage rm -r "ss:///$Bucket" '));
