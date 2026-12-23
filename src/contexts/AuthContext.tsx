@@ -24,6 +24,7 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<{ error: string | null }>;
   updatePassword: (newPassword: string) => Promise<{ error: string | null }>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ error: string | null }>;
   refreshProfile: () => Promise<void>;
 }
 
@@ -146,6 +147,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null };
   }, []);
 
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const activeUser = session?.user;
+    if (!supabase || !activeUser?.email) {
+      return { error: 'Your active account session could not be verified. Sign in again and retry.' };
+    }
+
+    // Verify ownership of the currently signed-in account before changing its credential.
+    const { data: verified, error: verificationError } = await supabase.auth.signInWithPassword({
+      email: activeUser.email,
+      password: currentPassword,
+    });
+
+    if (verificationError || verified.user?.id !== activeUser.id) {
+      return { error: 'Current password is incorrect. Your password has not been changed.' };
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+    return { error: updateError?.message ?? null };
+  }, [session?.user]);
+
   const refreshProfile = useCallback(async () => {
     if (session?.user) {
       await loadAccountContext(session.user.id);
@@ -172,6 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       sendPasswordReset,
       updatePassword,
+      changePassword,
       refreshProfile,
     }),
     [
@@ -185,6 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       sendPasswordReset,
       updatePassword,
+      changePassword,
       refreshProfile,
     ]
   );
