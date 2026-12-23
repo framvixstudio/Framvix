@@ -14,7 +14,8 @@ import type { ProfileRow, UserRole } from '@/types/platform';
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
-  profile: ProfileRow | null;  role: UserRole | null;
+  profile: ProfileRow | null;
+  role: UserRole | null;
   loading: boolean;
   isConfigured: boolean;
   isActiveAccount: boolean;
@@ -30,7 +31,8 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<ProfileRow | null>(null);  const [role, setRole] = useState<UserRole | null>(null);
+  const [profile, setProfile] = useState<ProfileRow | null>(null);
+  const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
 
   const loadAccountContext = useCallback(async (userId: string): Promise<UserRole | null> => {
@@ -43,7 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setProfile((profileData as ProfileRow | null) ?? null);
     const resolvedRole = (roleData?.role as UserRole | undefined) ?? null;
-    setRole(resolvedRole);    return resolvedRole;
+    setRole(resolvedRole);
+    return resolvedRole;
   }, []);
 
   useEffect(() => {
@@ -72,7 +75,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       } else {
         setProfile(null);
-        setRole(null);        setLoading(false);
+        setRole(null);
+        setLoading(false);
       }
     });
 
@@ -116,7 +120,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setSession(null);
     setProfile(null);
-    setRole(null);  }, []);
+    setRole(null);
+  }, []);
 
   const sendPasswordReset = useCallback(async (email: string) => {
     if (!supabase) {
@@ -156,14 +161,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isActiveAccount = Boolean(
     session?.user &&
-      profile?.account_status === 'ACTIVE' &&(role === 'ADMIN' || role === 'STAFF')
+      profile?.account_status === 'ACTIVE' &&
+      (role === 'ADMIN' || role === 'STAFF')
   );
 
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
       user: session?.user ?? null,
-      profile,      role,
+      profile,
+      role,
       loading,
       isConfigured: isSupabaseConfigured,
       isActiveAccount,
@@ -176,7 +183,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       session,
-      profile,      role,
+      profile,
+      role,
       loading,
       isActiveAccount,
       signIn,
