@@ -46,11 +46,12 @@ test('contact form identifies Supabase as a delivery path and confirms successfu
   assert.match(contact, /Inquiry received/);
 });
 
-test('admin CRM exposes query failures, empty states and realtime inquiry refresh', () => {
-  const admin = read('../src/pages/admin/AdminBookingsPage.tsx');
-  const migration = read('../supabase/migrations/20261221000100_public_website_content_cms.sql');
+test('public enquiry inbox exposes errors, empty states and safe status updates', () => {
+  const admin = read('../src/pages/admin/AdminInquiriesPage.tsx');
   assert.match(admin, /setLoadError/);
-  assert.match(admin, /No public inquiries yet/);
-  assert.match(admin, /postgres_changes/);
-  assert.match(migration, /ALTER PUBLICATION supabase_realtime ADD TABLE public\.inquiries/);
+  assert.match(admin, /Your inbox is clear/);
+  assert.match(admin, /loadInquiries/);
+  assert.match(admin, /from\\('inquiries'\\)\\.update/);
+  assert.match(admin, /ARCHIVED/);
+  assert.doesNotMatch(admin, /from\\('clients'\\)|from\\('albums'\\)|from\\('media_assets'\\)/);
 });
