@@ -28,7 +28,9 @@ test('maintenance notice is no-index and uses the stored visitor message as text
   const page = read('../src/components/MaintenancePage.tsx');
   assert.match(page, /noIndex/);
   assert.match(page, /\{displayMessage\}/);
-  assert.match(page, /Scheduled maintenance/);
+  assert.match(page, /A little refresh in progress/);
+  assert.match(page, /bg-\[#fffaf4\]/);
+  assert.doesNotMatch(page, /bg-\[#08090b\]|film-grain/);
 });
 
 test('maintenance mode setting is included in Realtime publication', () => {
