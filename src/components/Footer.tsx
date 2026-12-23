@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ExternalLink, Instagram, Lock, MapPin, Shield, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Instagram, MapPin, Shield, Smartphone, Sparkles } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
 import { useConsent } from '@/contexts/ConsentContext';
 import { triggerInstallModal } from './PwaManager';
