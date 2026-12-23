@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Archive, ExternalLink, Mail, MessageCircle, RefreshCw, Search, Inbox } from 'lucide-react';
+import { Archive, Mail, MessageCircle, RefreshCw, Search, Inbox } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
