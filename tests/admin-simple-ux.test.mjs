@@ -11,35 +11,36 @@ test('TypeScript aliases avoid deprecated baseUrl', () => {
   assert.deepEqual(config.compilerOptions.paths['@/*'], ['./src/*']);
 });
 
-test('dashboard prioritizes quick actions and collapses secondary metrics', () => {
+test('public-site dashboard prioritizes website enquiries and content actions', () => {
   const dashboard = read('../src/pages/admin/AdminDashboardPage.tsx');
   const welcome = dashboard.indexOf('fvx-dashboard-hero');
   const quickActions = dashboard.indexOf('Quick actions');
-  const metrics = dashboard.indexOf('Studio pulse');
+  const metrics = dashboard.indexOf('Website pulse');
   assert.ok(welcome >= 0 && quickActions > welcome && metrics > quickActions);
-  assert.match(dashboard, /statCards\.slice\(0, 4\)/);
-  assert.match(dashboard, /More studio numbers/);
+  assert.match(dashboard, /View enquiries/);
+  assert.match(dashboard, /Edit homepage/);
+  assert.match(dashboard, /Update portfolio/);
+  assert.match(dashboard, /Manage reviews/);
+  assert.match(dashboard, /from\('inquiries'\)/);
+  assert.doesNotMatch(dashboard, /from\('bookings'\)|from\('clients'\)|from\('albums'\)|from\('media_assets'\)/);
 });
 
-test('admin navigation keeps daily tasks visible and groups advanced tools', () => {
+test('admin navigation is limited to daily website work and governance', () => {
   const layout = read('../src/components/admin/AdminLayout.tsx');
   assert.match(layout, /const dailyNav = \[/);
-  assert.match(layout, /const workspaceNav = \[/);
   assert.match(layout, /const websiteNav = \[/);
-  assert.match(layout, /<details className="mt-5 group">/);
-  assert.match(layout, /Privacy & settings/);
+  assert.match(layout, /const trustNav = \[/);
   assert.match(layout, /role === 'ADMIN'/);
+  for (const path of ['/admin/clients', '/admin/projects', '/admin/galleries', '/admin/media', '/admin/deliveries', '/admin/calendar', '/admin/bookings', '/admin/consents']) {
+    assert.ok(!layout.includes(path), `unexpected private workspace path ${path}`);
+  }
 });
 
-test('booking form keeps required essentials visible and groups optional operational fields', () => {
-  const bookings = read('../src/pages/admin/AdminBookingsPage.tsx');
-  assert.match(bookings, /Client Name \*/);
-  assert.match(bookings, /Phone \*/);
-  assert.match(bookings, /Email \*/);
-  assert.match(bookings, /Event Type \*/);
-  assert.match(bookings, /Event Date \*/);
-  assert.match(bookings, /Location \*/);
-  assert.match(bookings, /<details className="sm:col-span-2/);
-  assert.match(bookings, /form\.offline_payment_notes/);
-  assert.match(bookings, /form\.internal_notes/);
+test('enquiry inbox keeps operational details on the public website side only', () => {
+  const inbox = read('../src/pages/admin/AdminInquiriesPage.tsx');
+  assert.match(inbox, /from\('inquiries'\)/);
+  assert.match(inbox, /mailto:/);
+  assert.match(inbox, /wa\.me/);
+  assert.match(inbox, /ARCHIVED/);
+  assert.doesNotMatch(inbox, /from\('clients'\)|from\('projects'\)|from\('albums'\)|from\('media_assets'\)/);
 });
