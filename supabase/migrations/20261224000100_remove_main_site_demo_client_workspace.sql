@@ -6,6 +6,8 @@ DO $$
 DECLARE
   demo_client_ids uuid[] := ARRAY[]::uuid[];
   demo_client_user_ids uuid[] := ARRAY[]::uuid[];
+  demo_project_ids uuid[] := ARRAY[]::uuid[];
+  demo_album_ids uuid[] := ARRAY[]::uuid[];
 BEGIN
   SELECT COALESCE(array_agg(id), ARRAY[]::uuid[])
     INTO demo_client_ids
@@ -17,6 +19,16 @@ BEGIN
     JOIN public.user_roles AS r ON r.user_id = p.id
    WHERE r.role = 'CLIENT';
 
+  SELECT COALESCE(array_agg(id), ARRAY[]::uuid[])
+    INTO demo_project_ids
+    FROM public.projects
+   WHERE client_id = ANY(demo_client_ids);
+
+  SELECT COALESCE(array_agg(id), ARRAY[]::uuid[])
+    INTO demo_album_ids
+    FROM public.albums
+   WHERE project_id = ANY(demo_project_ids);
+
   -- Consent records tied to the demo client workspace are removed.
   DELETE FROM public.privacy_consents
    WHERE client_id = ANY(demo_client_ids)
@@ -27,7 +39,7 @@ BEGIN
       OR user_id = ANY(demo_client_user_ids);
 
   DELETE FROM private.gallery_passcode_attempts
-   WHERE album_id IN (SELECT id FROM public.albums)
+   WHERE album_id = ANY(demo_album_ids)
       OR user_id = ANY(demo_client_user_ids);
 
   DELETE FROM public.media_publication_permissions
