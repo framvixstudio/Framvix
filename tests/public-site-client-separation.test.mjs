@@ -72,13 +72,15 @@ test('demo-data cleanup targets client-role records and never deletes studio adm
   assert.ok(!migration.includes('DELETE FROM storage.objects'));
 });
 
-test('demo media cleanup uses the Storage API only for private gallery buckets', () => {
+test('demo media cleanup is restricted to the exact private demo album prefix', () => {
   const script = read('../scripts/cleanup-main-site-demo-client-storage.ps1');
   const bucketBlock = script.match(/\$ClientDemoBuckets = @\(([\s\S]*?)\)/)?.[1] ?? '';
   assert.match(bucketBlock, /framvix-originals/);
   assert.match(bucketBlock, /framvix-previews/);
   assert.doesNotMatch(bucketBlock, /framvix-public-site/);
+  assert.ok(script.includes("cec04aec-5493-42a0-9926-7076778e218f/b973538e-9276-44ca-918c-065fadef77ef"));
   assert.match(script, /supabase storage rm -r/);
   assert.match(script, /DELETE FRAMVIX DEMO CLIENT MEDIA/);
   assert.doesNotMatch(script, /DELETE FROM storage\.objects/i);
+  assert.ok(!script.includes('storage rm -r "ss:///$Bucket" '));
 });
