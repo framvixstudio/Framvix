@@ -14,7 +14,7 @@ test('service worker retires the previous public shell cache', () => {
 test('Vite CSS and JavaScript bundles are revalidated instead of served cache-first', () => {
   const worker = read('../public/sw.js');
   const assetStart = worker.indexOf("url.pathname.startsWith('/assets/')");
-  const navigationStart = worker.indexOf("if (request.mode === 'navigate')");
+  const navigationStart = worker.indexOf("if (request.mode === 'navigate')", assetStart);
   assert.ok(assetStart >= 0);
   assert.ok(navigationStart > assetStart);
   const assetHandler = worker.slice(assetStart, navigationStart);
