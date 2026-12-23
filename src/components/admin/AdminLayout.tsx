@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ClipboardCheck,
   ExternalLink,
-  FileCheck2,
   FolderKanban,
   Globe,
   Images,
@@ -41,7 +40,6 @@ const websiteNav = [
 
 const trustNav = [
   { label: 'Privacy incidents', path: '/admin/privacy', icon: AlertTriangle, hint: 'Security response' },
-  { label: 'Consent ledger', path: '/admin/consents', icon: FileCheck2, hint: 'Publication records' },
   { label: 'Data requests', path: '/admin/data-requests', icon: ShieldAlert, hint: 'Privacy requests' },
   { label: 'Settings', path: '/admin/settings', icon: Settings, hint: 'Studio configuration' },
 ];
