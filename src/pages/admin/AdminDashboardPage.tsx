@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   CalendarCheck2,
   CalendarDays,
-  Camera,
   CheckCircle2,
   Clock3,
   FolderKanban,
