@@ -17,10 +17,9 @@ test('public-site dashboard prioritizes website enquiries and content actions', 
   const quickActions = dashboard.indexOf('Quick actions');
   const metrics = dashboard.indexOf('Website pulse');
   assert.ok(welcome >= 0 && quickActions > welcome && metrics > quickActions);
-  assert.match(dashboard, /View enquiries/);
-  assert.match(dashboard, /Edit homepage/);
-  assert.match(dashboard, /Update portfolio/);
-  assert.match(dashboard, /Manage reviews/);
+  for (const action of ['View enquiries', 'Edit homepage', 'Update portfolio', 'Manage reviews']) {
+    assert.ok(dashboard.includes(action), `missing dashboard action: ${action}`);
+  }
   assert.match(dashboard, /from\('inquiries'\)/);
   assert.doesNotMatch(dashboard, /from\('bookings'\)|from\('clients'\)|from\('albums'\)|from\('media_assets'\)/);
 });
