@@ -12,7 +12,6 @@ import { HomePage } from '@/pages/HomePage';
 import { WorkPage } from '@/pages/WorkPage';
 import { StoriesPage } from '@/pages/StoriesPage';
 import { StoryDetailPage } from '@/pages/StoryDetailPage';
-import { PublicProjectStoryPage } from '@/pages/PublicProjectStoryPage';
 import { FilmsPage } from '@/pages/FilmsPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { ContactPage } from '@/pages/ContactPage';
@@ -26,28 +25,14 @@ import { PrivacyCenterPage } from '@/pages/legal/PrivacyCenterPage';
 import { PrivacyRequestsPage } from '@/pages/legal/PrivacyRequestsPage';
 import { GrievanceRedressalPage } from '@/pages/legal/GrievanceRedressalPage';
 
-// Client Portal
-import { PortalLoginPage } from '@/pages/portal/PortalLoginPage';
+// Password recovery for studio accounts
 import { SetPasswordPage } from '@/pages/auth/SetPasswordPage';
-import { PortalForgotPasswordPage } from '@/pages/portal/PortalForgotPasswordPage';
-import { PortalDashboardPage } from '@/pages/portal/PortalDashboardPage';
-import { PortalEventsPage } from '@/pages/portal/PortalEventsPage';
-import { PortalGalleriesPage } from '@/pages/portal/PortalGalleriesPage';
-import { PortalGalleryDetailPage } from '@/pages/portal/PortalGalleryDetailPage';
-import { PortalDownloadsPage } from '@/pages/portal/PortalDownloadsPage';
-import { PortalSettingsPage } from '@/pages/portal/PortalSettingsPage';
 
 // Admin Dashboard
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
-import { AdminBookingsPage } from '@/pages/admin/AdminBookingsPage';
+import { AdminInquiriesPage } from '@/pages/admin/AdminInquiriesPage';
 import { AdminContentPage } from '@/pages/admin/AdminContentPage';
-import { AdminCalendarPage } from '@/pages/admin/AdminCalendarPage';
-import { AdminClientsPage } from '@/pages/admin/AdminClientsPage';
-import { AdminProjectsPage } from '@/pages/admin/AdminProjectsPage';
-import { AdminGalleriesPage } from '@/pages/admin/AdminGalleriesPage';
-import { AdminMediaPage } from '@/pages/admin/AdminMediaPage';
-import { AdminDeliveriesPage } from '@/pages/admin/AdminDeliveriesPage';
 import { AdminPrivacyIncidentsPage } from '@/pages/admin/AdminPrivacyIncidentsPage';
 import { AdminConsentsPage } from '@/pages/admin/AdminConsentsPage';
 import { AdminDataRequestsPage } from '@/pages/admin/AdminDataRequestsPage';
@@ -67,7 +52,6 @@ export function App() {
                 <Route path="/" element={window.location.hostname === "admin.framvix.in" ? <Navigate to="/admin/login" replace /> : <HomePage />} />
                 <Route path="/work" element={<WorkPage />} />
                 <Route path="/stories" element={<StoriesPage />} />
-                <Route path="/stories/project/:slug" element={<PublicProjectStoryPage />} />
                 <Route path="/stories/:slug" element={<StoryDetailPage />} />
                 <Route path="/films" element={<FilmsPage />} />
                 <Route path="/about" element={<AboutPage />} />
@@ -84,59 +68,8 @@ export function App() {
               {/* Invitation and password recovery completion */}
               <Route path="/auth/set-password" element={<SetPasswordPage />} />
 
-              {/* Client Portal Authentication */}
-              <Route path="/portal/login" element={<PortalLoginPage />} />
-              <Route path="/portal/forgot-password" element={<PortalForgotPasswordPage />} />
-
-              {/* Protected Client Portal Routes */}
-              <Route
-                path="/portal/dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalDashboardPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/my-events"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalEventsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/galleries"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalGalleriesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/gallery/:id"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalGalleryDetailPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/downloads"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalDownloadsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/portal/settings"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT']} redirectTo="/portal/login">
-                    <PortalSettingsPage />
-                  </ProtectedRoute>
-                }
-              />
+              {/* Legacy client links hand off to the dedicated FRAMVIX Lens workspace. */}
+              <Route path="/portal/*" element={<Navigate to="https://lens.framvix.in/client" replace />} />
 
               {/* Admin Login */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -150,14 +83,16 @@ export function App() {
                   </ProtectedRoute>
                 }
               />
+
               <Route
-                path="/admin/bookings"
+                path="/admin/inquiries"
                 element={
                   <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminBookingsPage />
+                    <AdminInquiriesPage />
                   </ProtectedRoute>
                 }
               />
+
               <Route
                 path="/admin/content"
                 element={
@@ -166,54 +101,12 @@ export function App() {
                   </ProtectedRoute>
                 }
               />
-              <Route
-                path="/admin/calendar"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminCalendarPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/clients"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminClientsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/projects"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminProjectsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/galleries"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminGalleriesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/media"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminMediaPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/deliveries"
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN', 'STAFF']} redirectTo="/admin/login">
-                    <AdminDeliveriesPage />
-                  </ProtectedRoute>
-                }
-              />
+
+
+
+
+
+
               <Route
                 path="/admin/privacy"
                 element={
