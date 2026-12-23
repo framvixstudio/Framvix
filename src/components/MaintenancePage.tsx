@@ -12,34 +12,36 @@ export function MaintenancePage({ message }: MaintenancePageProps) {
   return (
     <>
       <SEO
-        title="Temporarily Unavailable — FRAMVIX Studio"
-        description="FRAMVIX Studio is carrying out scheduled website maintenance."
+        title="A Little Refresh — FRAMVIX Studio"
+        description="FRAMVIX Studio is making a few improvements. Please check back shortly."
         path="/"
         noIndex
       />
-      <main className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-[#08090b] px-5 py-16 text-center text-[#f5f1eb]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(214,163,109,.15),transparent_55%)]" />
-        <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-0" />
-        <section className="relative z-10 mx-auto w-full max-w-xl">
+      <main className="relative grid min-h-[100svh] place-items-center overflow-hidden bg-[#fffaf4] px-5 py-16 text-center text-[#302a35]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_8%,rgba(220,200,255,.48),transparent_34rem),radial-gradient(ellipse_at_92%_88%,rgba(255,203,181,.42),transparent_32rem)]"
+        />
+        <section className="relative mx-auto w-full max-w-xl rounded-[2rem] border border-[#ece3e9] bg-white/85 px-6 py-10 shadow-[0_24px_80px_rgba(63,48,69,.08)] backdrop-blur-sm sm:px-12 sm:py-14">
           <img
             src={siteConfig.assets.logoHorizontal}
             alt="FRAMVIX Studio"
-            className="mx-auto h-9 w-auto max-w-[220px] object-contain"
+            className="mx-auto h-10 w-auto max-w-[230px] object-contain"
           />
-          <span className="mx-auto mt-12 inline-flex items-center gap-2 rounded-full border border-[#d6a36d]/25 bg-[#d6a36d]/[0.08] px-4 py-2 text-[9px] font-bold uppercase tracking-[0.24em] text-[#edc08d]">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#edc08d]" />
-            Scheduled maintenance
+          <span className="mx-auto mt-10 inline-flex items-center gap-2 rounded-full border border-[#e7dcef] bg-[#f7f0ff] px-4 py-2 text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#7958ae]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#9a78ca]" />
+            A little refresh in progress
           </span>
-          <h1 className="mt-7 font-serif text-4xl font-light leading-tight tracking-tight sm:text-6xl">
-            A little pause.<br />
-            <span className="italic text-[#d6a36d]">A better frame.</span>
+          <h1 className="mt-7 font-serif text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
+            We’ll be back
+            <span className="mt-1 block font-medium italic text-[#9876c4]">in a little while.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-white/55 sm:text-base">
+          <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-[#776f7b] sm:text-base">
             {displayMessage}
           </p>
-          <div className="mx-auto mt-10 h-px w-20 bg-gradient-to-r from-transparent via-[#d6a36d]/70 to-transparent" />
-          <p className="mt-6 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/30">
-            FRAMVIX Studio · Photography &amp; Films
+          <div className="mx-auto mt-9 h-px w-20 bg-gradient-to-r from-transparent via-[#d9c6ec] to-transparent" />
+          <p className="mt-6 text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#a097a4]">
+            FRAMVIX Studio · Stories worth reliving
           </p>
         </section>
       </main>
