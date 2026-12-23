@@ -579,15 +579,15 @@
    FRAMVIX ADMIN — Atelier workspace system
    Deep ink, warm metal, editorial typography and quiet operational hierarchy.
    ========================================================================== */
- .fvx-admin-app {
+.fvx-admin-app {
   --admin-bg: #08090b;
-  min-height:100dvh;
   --admin-panel: #101115;
   --admin-panel-raised: #15161b;
   --admin-line: rgba(255,255,255,.075);
   --admin-text: #f5f1eb;
   --admin-muted: #8e8b91;
   --admin-copper: #d6a36d;
+  min-height:100dvh;
   position: relative;
   isolation: isolate;
   background:
@@ -873,7 +873,6 @@
 .fvx-admin-main .fvx-empty-state { border-radius:1.4rem; }
 @media (max-width: 1023px) {
   .fvx-admin-main {
-    /* Keep the final form controls and action rows clear of the fixed mobile nav. */
     /* Keep page actions clear of the fixed admin tab bar on short phones and mobile browsers. */
     padding-bottom:calc(10.5rem + max(env(safe-area-inset-bottom), .5rem)) !important;
     scroll-padding-bottom:calc(10.5rem + max(env(safe-area-inset-bottom), .5rem));
