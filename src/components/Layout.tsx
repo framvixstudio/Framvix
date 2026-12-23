@@ -16,14 +16,15 @@ export function Layout() {
   const [maintenanceLoading, setMaintenanceLoading] = useState(true);
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setMaintenanceLoading(false);
       return;
     }
 
     let active = true;
     const loadMaintenance = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('site_settings')
         .select('value_json')
         .eq('key', 'public_maintenance_mode')
@@ -44,7 +45,7 @@ export function Layout() {
     };
 
     void loadMaintenance();
-    const channel = supabase
+    const channel = client
       .channel('public-maintenance-mode')
       .on(
         'postgres_changes',
@@ -62,7 +63,7 @@ export function Layout() {
 
     return () => {
       active = false;
-      void supabase.removeChannel(channel);
+      void client.removeChannel(channel);
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
