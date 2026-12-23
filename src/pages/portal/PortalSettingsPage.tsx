@@ -266,6 +266,8 @@ export function PortalSettingsPage() {
               </label>
               <input
                 type="password"
+                minLength={8}
+                required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="mt-1.5 w-full border border-hairline bg-void px-3.5 py-2.5 text-sm text-ivory"

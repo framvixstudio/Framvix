@@ -4,26 +4,28 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('admin password change is available from the signed-in settings page only to admins', () => {
+test('signed-in admin can change their password without entering the current password', () => {
   const page = read('../src/pages/admin/AdminSettingsPage.tsx');
   assert.match(page, /\{isAdmin && \([\s\S]*?handlePasswordChange/);
-  assert.match(page, /autoComplete="current-password"/);
-  assert.match(page, /autoComplete="new-password"/);
-  assert.match(page, /minLength=\{12\}/);
-  assert.match(page, /changePassword\(currentPassword, newPassword\)/);
+  assert.doesNotMatch(page, /admin-current-password|currentPassword/);
+  assert.match(page, /minLength=\{8\}/);
+  assert.match(page, /changePassword\(newPassword\)/);
   assert.match(page, /Admin password updated successfully/);
 });
 
-test('password update verifies the current signed-in identity before changing the password', () => {
+test('password update uses the active Supabase session and does not reauthenticate with a password', () => {
   const auth = read('../src/contexts/AuthContext.tsx');
   const start = auth.indexOf('const changePassword = useCallback');
   assert.notEqual(start, -1);
   const changeBlock = auth.slice(start, auth.indexOf('const refreshProfile', start));
-  const verifyAt = changeBlock.indexOf('signInWithPassword');
-  const updateAt = changeBlock.indexOf('updateUser({ password: newPassword })');
-  assert.ok(verifyAt >= 0, 'current password must be re-verified');
-  assert.ok(updateAt > verifyAt, 'new password must only be saved after re-verification');
-  assert.match(changeBlock, /verified\.user\?\.id !== activeUser\.id/);
-  assert.match(changeBlock, /Current password is incorrect/);
-  assert.match(auth, /changePassword: \(currentPassword: string, newPassword: string\)/);
+  assert.match(changeBlock, /supabase\.auth\.updateUser\(\{ password: newPassword \}\)/);
+  assert.doesNotMatch(changeBlock, /signInWithPassword|currentPassword/);
+  assert.match(auth, /changePassword: \(newPassword: string\)/);
+});
+
+test('invitation and recovery password creation also accepts passwords from 8 characters', () => {
+  const page = read('../src/pages/auth/SetPasswordPage.tsx');
+  assert.match(page, /password\.length < 8/);
+  assert.match(page, /minLength=\{8\}/);
+  assert.match(page, /Use at least 8 characters/);
 });
