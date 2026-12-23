@@ -160,36 +160,49 @@ export function AdminDashboardPage() {
       <AdminLayout>
         <section className="fvx-dashboard-hero">
           <div className="fvx-dashboard-hero-content">
-            <span className="fvx-kicker">Your studio, in focus</span>
+            <span className="fvx-kicker">Studio overview</span>
             <h1>Good to see you, <em>{firstName}.</em></h1>
-            <p>Keep every production moving. Your bookings, clients and wedding stories are all connected here.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <Link to="/admin/bookings" className="fvx-button-primary">
-                <Plus className="h-4 w-4" /> New booking
-              </Link>
-              <Link to="/admin/projects" className="fvx-dashboard-hero-secondary">
-                Explore projects <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-          <div className="fvx-dashboard-hero-art" aria-hidden="true">
-            <div className="fvx-dashboard-orbit fvx-dashboard-orbit-one" />
-            <div className="fvx-dashboard-orbit fvx-dashboard-orbit-two" />
-            <div className="fvx-dashboard-emblem">
-              <Camera className="h-8 w-8" strokeWidth={1.15} />
-              <span>F</span>
-            </div>
-            <span className="fvx-dashboard-art-label">FRAMVIX / STUDIO</span>
-            <span className="fvx-dashboard-art-caption">Stories worth reliving.</span>
+            <p>Here is your studio at a glance. Start with today’s bookings, then move on to the next task.</p>
           </div>
           <div className="fvx-dashboard-date">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#e9bc8e]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e9e1e9] bg-white text-[#9270bf]">
               <CalendarDays className="h-4 w-4" />
             </span>
             <span>
-              <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-white/38">Today</span>
-              <span className="mt-1 block text-[11px] font-semibold text-white/78">{todayLabel}</span>
+              <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[#978d99]">Today</span>
+              <span className="mt-1 block text-[11px] font-semibold text-[#4b4350]">{todayLabel}</span>
             </span>
+          </div>
+        </section>
+
+        <section className="mt-8">
+          <div className="fvx-dashboard-section-head">
+            <div>
+              <span className="fvx-kicker">Move things forward</span>
+              <h2>Quick actions<span>.</span></h2>
+            </div>
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Link to="/admin/bookings" className="fvx-dashboard-action">
+              <span className="fvx-dashboard-action-icon"><Plus className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><strong>New booking</strong><small>Capture a client enquiry</small></span>
+              <ArrowUpRight className="h-4 w-4 text-white/28" />
+            </Link>
+            <Link to="/admin/clients" className="fvx-dashboard-action">
+              <span className="fvx-dashboard-action-icon is-blue"><Users className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><strong>Add a client</strong><small>Build your client roster</small></span>
+              <ArrowUpRight className="h-4 w-4 text-white/28" />
+            </Link>
+            <Link to="/admin/projects" className="fvx-dashboard-action">
+              <span className="fvx-dashboard-action-icon is-violet"><FolderKanban className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><strong>Create project</strong><small>Start a new production</small></span>
+              <ArrowUpRight className="h-4 w-4 text-white/28" />
+            </Link>
+            <Link to="/admin/media" className="fvx-dashboard-action">
+              <span className="fvx-dashboard-action-icon is-green"><Images className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><strong>Media studio</strong><small>Upload and curate media</small></span>
+              <ArrowUpRight className="h-4 w-4 text-white/28" />
+            </Link>
           </div>
         </section>
 
@@ -209,7 +222,7 @@ export function AdminDashboardPage() {
           )}
 
           <div className="fvx-dashboard-stats mt-5">
-            {statCards.map((card, index) => {
+            {statCards.slice(0, 4).map((card, index) => {
               const Icon = card.icon;
               return (
                 <Link key={card.label} to={card.to} className={`fvx-dashboard-stat fvx-tone-${card.tone}`} style={{ animationDelay: `${index * 45}ms` }}>
@@ -226,6 +239,26 @@ export function AdminDashboardPage() {
               );
             })}
           </div>
+          <details className="mt-4 rounded-2xl border border-[#e9e1e9] bg-white px-4 py-3 shadow-sm">
+            <summary className="cursor-pointer list-none text-xs font-semibold text-[#766d7b]">
+              More studio numbers <span className="ml-1 text-[#9a78ca]">({statCards.length - 4})</span>
+            </summary>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {statCards.slice(4).map((card) => {
+                const Icon = card.icon;
+                return (
+                  <Link key={card.label} to={card.to} className="fvx-dashboard-action !p-3">
+                    <span className="fvx-dashboard-action-icon"><Icon className="h-4 w-4" /></span>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block text-xs">{card.label}</strong>
+                      <small className="mt-1 block text-[10px] text-[#978d99]">{loading ? '—' : card.value} · {card.note}</small>
+                    </span>
+                    <ArrowUpRight className="h-4 w-4 text-[#a49aa7]" />
+                  </Link>
+                );
+              })}
+            </div>
+          </details>
         </section>
 
         <section className="mt-9 grid grid-cols-1 gap-5 xl:grid-cols-[1.08fr_.92fr]">
@@ -312,36 +345,7 @@ export function AdminDashboardPage() {
           </div>
         </section>
 
-        <section className="mt-8">
-          <div className="fvx-dashboard-section-head">
-            <div>
-              <span className="fvx-kicker">Move things forward</span>
-              <h2>Quick actions<span>.</span></h2>
-            </div>
-          </div>
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Link to="/admin/bookings" className="fvx-dashboard-action">
-              <span className="fvx-dashboard-action-icon"><Plus className="h-4 w-4" /></span>
-              <span className="min-w-0 flex-1"><strong>New booking</strong><small>Capture a client enquiry</small></span>
-              <ArrowUpRight className="h-4 w-4 text-white/28" />
-            </Link>
-            <Link to="/admin/clients" className="fvx-dashboard-action">
-              <span className="fvx-dashboard-action-icon is-blue"><Users className="h-4 w-4" /></span>
-              <span className="min-w-0 flex-1"><strong>Add a client</strong><small>Build your client roster</small></span>
-              <ArrowUpRight className="h-4 w-4 text-white/28" />
-            </Link>
-            <Link to="/admin/projects" className="fvx-dashboard-action">
-              <span className="fvx-dashboard-action-icon is-violet"><FolderKanban className="h-4 w-4" /></span>
-              <span className="min-w-0 flex-1"><strong>Create project</strong><small>Start a new production</small></span>
-              <ArrowUpRight className="h-4 w-4 text-white/28" />
-            </Link>
-            <Link to="/admin/media" className="fvx-dashboard-action">
-              <span className="fvx-dashboard-action-icon is-green"><Images className="h-4 w-4" /></span>
-              <span className="min-w-0 flex-1"><strong>Media studio</strong><small>Upload and curate media</small></span>
-              <ArrowUpRight className="h-4 w-4 text-white/28" />
-            </Link>
-          </div>
-        </section>
+
 
         <footer className="mt-10 flex flex-col gap-2 border-t border-white/[0.07] pt-5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/25 sm:flex-row sm:items-center sm:justify-between">
           <span>FRAMVIX Studio / Operations</span>
