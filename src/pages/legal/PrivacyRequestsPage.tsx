@@ -14,10 +14,10 @@ const REQUEST_TYPES = [
 ] as const;
 
 export function PrivacyRequestsPage() {
-  const { user, clientRecord } = useAuth();
-  const [name, setName] = useState(clientRecord?.full_name ?? '');
+  const { user } = useAuth();
+  const [name, setName] = useState('');
   const [email, setEmail] = useState(user?.email ?? '');
-  const [phone, setPhone] = useState(clientRecord?.phone ?? '');
+  const [phone, setPhone] = useState('');
   const [requestType, setRequestType] = useState<string>('ACCESS');
   const [details, setDetails] = useState('');
   const [error, setError] = useState('');
@@ -51,7 +51,6 @@ export function PrivacyRequestsPage() {
         const { error: dbErr } = await supabase.from('privacy_requests').insert({
           reference_number: refNo,
           user_id: user?.id ?? null,
-          client_id: clientRecord?.id ?? null,
           requester_name: name.trim(),
           requester_email: email.trim(),
           requester_phone: phone.trim() || null,
@@ -185,7 +184,7 @@ export function PrivacyRequestsPage() {
                     required
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
-                    placeholder="Describe the data, gallery, or consent preference your request relates to..."
+                    placeholder="Describe the personal data, public website content, or privacy preference your request relates to..."
                     className="mt-2 w-full border border-hairline bg-void px-4 py-3 text-sm text-ivory focus:border-copper focus:outline-none"
                   />
                 </div>
