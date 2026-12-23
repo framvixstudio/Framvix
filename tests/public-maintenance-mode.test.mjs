@@ -19,7 +19,7 @@ test('public routes read the published maintenance setting and preserve admin ac
   assert.match(layout, /\.eq\('key', 'public_maintenance_mode'\)/);
   assert.match(layout, /\.eq\('is_public', true\)/);
   assert.match(layout, /MaintenancePage message=\{maintenanceMessage\}/);
-  assert.match(layout, /maintenanceEnabled && role !== 'ADMIN'/);
+  assert.match(layout, /!isAdminHost && maintenanceEnabled && role !== 'ADMIN'/);
   assert.match(app, /<Route element=\{<Layout \/>\}>[\s\S]*?path="\/"/);
   assert.match(app, /path="\/admin\/settings"[\s\S]*?AdminSettingsPage/);
 });
@@ -37,4 +37,14 @@ test('maintenance mode setting is included in Realtime publication', () => {
   const migration = read('../supabase/migrations/20261223000100_public_maintenance_mode_realtime.sql');
   assert.match(migration, /supabase_realtime/);
   assert.match(migration, /ALTER PUBLICATION supabase_realtime ADD TABLE public\.site_settings/);
+});
+
+test('admin subdomain bypasses the public maintenance gate before redirecting to admin login', () => {
+  const layout = read('../src/components/Layout.tsx');
+  const app = read('../src/App.tsx');
+  assert.ok(layout.includes("const isAdminHost = window.location.hostname === 'admin.framvix.in';"));
+  assert.ok(layout.includes('if (isAdminHost) {'));
+  assert.ok(layout.includes('setMaintenanceLoading(false);'));
+  assert.ok(layout.includes("!isAdminHost && maintenanceEnabled && role !== 'ADMIN'"));
+  assert.ok(app.includes('window.location.hostname === "admin.framvix.in" ? <Navigate to="/admin/login" replace />'));
 });
