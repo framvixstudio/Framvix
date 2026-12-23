@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { SEO } from '@/components/SEO';
@@ -9,32 +9,10 @@ import { EditorialImage } from '@/components/EditorialImage';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { weddingStories } from '@/data/stories';
-import { supabase } from '@/lib/supabase';
 import { usePublicWebsiteContent } from '@/hooks/usePublicWebsiteContent';
-import type { PublicStorySummary } from '@/types/publicStories';
 
 export function StoriesPage() {
   const { content: websiteContent, loading: websiteContentLoading } = usePublicWebsiteContent();
-  const [publicStories, setPublicStories] = useState<PublicStorySummary[]>([]);
-  const [publicStoriesLoading, setPublicStoriesLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    const loadPublicStories = async () => {
-      if (!supabase) {
-        setPublicStoriesLoading(false);
-        return;
-      }
-      const { data, error } = await supabase.functions.invoke('public-wedding-stories', { body: {} });
-      if (!active) return;
-      setPublicStories(error ? [] : ((data?.stories as PublicStorySummary[]) ?? []));
-      setPublicStoriesLoading(false);
-    };
-    void loadPublicStories();
-    return () => { active = false; };
-  }, []);
-
-  const publishedStories = useMemo(() => weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/')), []);
   const managedStories = useMemo(() => websiteContent.stories.filter((story) => story.published), [websiteContent.stories]);
 
   const categories = useMemo(() => {
@@ -69,7 +47,7 @@ export function StoriesPage() {
             title="Every love story"
             accent="has its own frame."
             description="Step inside full celebrations through intimate visual chapters—from quiet beginnings to the final moments on the dance floor."
-            imageSrc={publishedStories[0]?.coverImage ?? managedStories[0]?.coverUrl ?? publicStories[0]?.coverUrl}
+            imageSrc={publishedStories[0]?.coverImage ?? managedStories[0]?.coverUrl}
             imageAlt={publishedStories[0]?.coverAlt ?? "FRAMVIX Studio wedding journal"}
             imageLabel="The wedding journals"
             meta="Real celebrations · Told with care"
@@ -84,42 +62,6 @@ export function StoriesPage() {
             />
           </div>
 
-          {publicStories.length > 0 && (
-            <section className="mt-14">
-              <div className="flex flex-col justify-between gap-3 border-b border-hairline pb-5 sm:flex-row sm:items-end">
-                <div>
-                  <span className="text-[11px] uppercase tracking-widest2 text-copper">Real Client Stories</span>
-                  <h2 className="mt-2 font-serif text-3xl font-light text-ivory sm:text-4xl">Captured With Permission.</h2>
-                </div>
-                <p className="max-w-md text-xs leading-relaxed text-muted">Published wedding stories from selected FRAMVIX assignments.</p>
-              </div>
-              <div className="mt-7 grid grid-cols-1 gap-7 md:grid-cols-2">
-                {publicStories.map((story, idx) => (
-                  <Reveal key={story.slug} delay={idx * 0.05}>
-                    <article className="group h-full overflow-hidden border border-hairline bg-charcoal/50">
-                      <Link to={`/stories/project/${story.slug}`} className="block">
-                        <EditorialImage src={story.coverUrl} alt={story.title} aspect="wide" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
-                      </Link>
-                      <div className="p-6 sm:p-7">
-                        <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-widest2 text-copper">
-                          <span>{story.eventType}</span>
-                          <span>{story.mediaCount} selected frames</span>
-                        </div>
-                        <Link to={`/stories/project/${story.slug}`} className="mt-3 block">
-                          <h3 className="font-serif text-2xl font-light text-ivory transition-colors group-hover:text-copper sm:text-3xl">{story.title}</h3>
-                        </Link>
-                        {story.subtitle && <p className="mt-1 font-serif text-base italic text-muted">{story.subtitle}</p>}
-                        <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-muted">{story.intro}</p>
-                        <Link to={`/stories/project/${story.slug}`} className="mt-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-editorial text-copper hover:text-ivory">
-                          Explore Wedding Story <ArrowUpRight className="h-4 w-4" />
-                        </Link>
-                      </div>
-                    </article>
-                  </Reveal>
-                ))}
-              </div>
-            </section>
-          )}
           {filteredManagedStories.length > 0 && (
             <section className="mt-14">
               <div className="flex flex-col justify-between gap-3 border-b border-hairline pb-5 sm:flex-row sm:items-end">
@@ -155,9 +97,7 @@ export function StoriesPage() {
               </div>
             </section>
           )}
-          {publicStoriesLoading && (
-            <p className="mt-10 text-center text-[11px] uppercase tracking-editorial text-muted">Loading published stories…</p>
-          )}
+
 
           {featuredLead && (
             <Reveal className="mt-12">
@@ -229,7 +169,7 @@ export function StoriesPage() {
               ))}
             </div>
           )}
-          {!featuredLead && publicStories.length === 0 && filteredManagedStories.length === 0 && !publicStoriesLoading && !websiteContentLoading && (
+          {!featuredLead && filteredManagedStories.length === 0 && !websiteContentLoading && (
             <div className="mt-12 fvx-empty-state">
               <div className="max-w-lg">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><BookOpen className="h-6 w-6" /></span>
