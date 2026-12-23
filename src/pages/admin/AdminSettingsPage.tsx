@@ -376,7 +376,7 @@ export function AdminSettingsPage() {
               </div>
               <div>
                 <label htmlFor="admin-confirm-password" className="text-[10px] font-semibold uppercase tracking-wider text-muted">Confirm new password</label>
-                <input id="admin-confirm-password" type="password" autoComplete="new-password" minLength={12} required value={confirmNewPassword} onChange={(event) => setConfirmNewPassword(event.target.value)} placeholder="Repeat new password" className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
+                <input id="admin-confirm-password" type="password" autoComplete="new-password" minLength={8} required value={confirmNewPassword} onChange={(event) => setConfirmNewPassword(event.target.value)} placeholder="Repeat new password" className="mt-2 w-full border border-hairline bg-void px-3 py-3 text-sm text-ivory" />
               </div>
             </div>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
